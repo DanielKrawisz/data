@@ -108,7 +108,7 @@ add_executable (
     # geometry
 )
 
-target_link_libraries (unit_tests PRIVATE crypto numbers gtest_main gmock)
+target_link_libraries (unit_tests PRIVATE data gtest_main gmock)
 
 gtest_discover_tests (unit_tests)
 
