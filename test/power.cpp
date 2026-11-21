@@ -31,9 +31,7 @@ namespace data {
     TYPED_TEST_SUITE (Power, power_test_cases);
 
     TYPED_TEST (Power, Power) {
-
         test_power<typename TestFixture::number> ();
-
     }
 
     using pow_mod_small_test_cases = ::testing::Types<

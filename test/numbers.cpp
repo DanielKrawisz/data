@@ -541,7 +541,11 @@ namespace data {
         uint256, int256, int256_little, uint256_little, int256_big, uint256_big,
         uint384, int384, int384_little, uint384_little, int384_big, uint384_big,
         uint512, int512, int512_little, uint512_little, int512_big, uint512_big,
-        N, Z, N_bytes_little, N_bytes_big, Z_bytes_little, Z_bytes_big,
+        N, Z,
+#if DATA_CRYPTO
+        CryptoPP::Z, OpenSSL::Z,
+#endif
+        N_bytes_little, N_bytes_big, Z_bytes_little, Z_bytes_big,
         Z_bytes_BC_little, Z_bytes_BC_big,
         dec_uint, dec_int, hex_uint, hex_int, hex_int_BC, base58_uint>;
 
@@ -549,12 +553,14 @@ namespace data {
 
     TYPED_TEST (Numbers, DefaultIsZero) {
         using N = typename TestFixture::N;
+
         EXPECT_EQ (N {}, N {0});
         EXPECT_EQ (N {}, 0);
     }
 
     TYPED_TEST (Numbers, Abs) {
         using N = typename TestFixture::N;
+
         EXPECT_EQ (abs (N {0}), N {0});
         EXPECT_EQ (abs (N {1}), N {1});
         EXPECT_EQ (abs (N {2}), N {2});
@@ -563,6 +569,7 @@ namespace data {
 
     TYPED_TEST (Numbers, Square) {
         using N = typename TestFixture::N;
+
         EXPECT_EQ (square (N {0}), N {0});
         EXPECT_EQ (square (N {1}), N {1});
         EXPECT_EQ (square (N {2}), N {4});
@@ -583,6 +590,7 @@ namespace data {
 
     TYPED_TEST (Numbers, Multiply) {
         using N = typename TestFixture::N;
+
         EXPECT_EQ (N {0} * N {0}, N {0});
         EXPECT_EQ (N {0} * N {1}, N {0});
         EXPECT_EQ (N {1} * N {0}, N {0});
@@ -595,16 +603,19 @@ namespace data {
 
     TYPED_TEST (Numbers, IncrementIsOne) {
         using N = typename TestFixture::N;
+
         EXPECT_EQ (increment (N {}), N {1});
     }
 
     TYPED_TEST (Numbers, DecrementOneIsZero) {
         using N = typename TestFixture::N;
+
         EXPECT_EQ (decrement (N {1}), N {0});
     }
 
     TYPED_TEST (Numbers, Odd) {
         using N = typename TestFixture::N;
+
         EXPECT_TRUE (odd (N {987654321}));
         EXPECT_FALSE (even (N {987654321}));
     }
@@ -625,7 +636,11 @@ namespace data {
         int256, int256_little, int256_big,
         int384, int384_little, int384_big,
         int512, int512_little, int512_big,
-        Z, Z_bytes_little, Z_bytes_big,
+        Z,
+#if DATA_CRYPTO
+        CryptoPP::Z, OpenSSL::Z,
+#endif
+        Z_bytes_little, Z_bytes_big,
         Z_bytes_BC_little, Z_bytes_BC_big,
         dec_int, hex_int, hex_int_BC>;
 
@@ -762,13 +777,18 @@ namespace data {
         int256, int256_little, int256_big,
         int384, int384_little, int384_big,
         int512, int512_little, int512_big,
-        Z, Z_bytes_little, Z_bytes_big,
+        Z,
+#if DATA_CRYPTO
+        CryptoPP::Z, OpenSSL::Z,
+#endif
+        Z_bytes_little, Z_bytes_big,
         dec_int, hex_int>;
 
     TYPED_TEST_SUITE (IntegersTwos, integers_twos);
 
     TYPED_TEST (IntegersTwos, BitAnd) {
         using Z = typename TestFixture::Z;
+
         EXPECT_EQ (-Z (1) & -Z (1), -Z (1));
         EXPECT_EQ (-Z (1) & Z (0), Z (0));
         EXPECT_EQ (-Z (2) & Z (1), Z (0));
@@ -781,6 +801,7 @@ namespace data {
 
     TYPED_TEST (IntegersTwos, BitOr) {
         using Z = typename TestFixture::Z;
+
         EXPECT_EQ (-Z (1) | -Z (1), -Z (1));
         EXPECT_EQ (-Z (1) | Z (0), -Z (1));
         EXPECT_EQ (-Z (2) | Z (1), -Z (1));
@@ -793,6 +814,7 @@ namespace data {
 
     TYPED_TEST (IntegersTwos, BitXor) {
         using Z = typename TestFixture::Z;
+
         EXPECT_EQ (-Z (1) ^ -Z (1), Z (0));
         EXPECT_EQ (-Z (1) ^ Z (0), -Z (1));
         EXPECT_EQ (-Z (2) ^ Z (1), -Z (1));
@@ -805,6 +827,7 @@ namespace data {
 
     TYPED_TEST (IntegersTwos, BitNegate) {
         using Z = typename TestFixture::Z;
+
         EXPECT_EQ (~Z (0), -Z (1));
         EXPECT_EQ (~Z (-1), Z (0));
         EXPECT_EQ (~Z (1), -Z (2));
@@ -823,6 +846,7 @@ namespace data {
 
     TYPED_TEST (IntegersBC, BitAnd) {
         using Z = typename TestFixture::Z;
+
         EXPECT_EQ (-Z (1) & -Z (1), -Z (1));
         EXPECT_EQ (-Z (1) & Z (0), Z (0));
         EXPECT_EQ (-Z (5) & Z (3), Z (1));
@@ -832,6 +856,7 @@ namespace data {
 
     TYPED_TEST (IntegersBC, BitOr) {
         using Z = typename TestFixture::Z;
+
         EXPECT_EQ (-Z (1) | -Z (1), -Z (1));
         EXPECT_EQ (-Z (1) | Z (0), -Z (1));
         EXPECT_EQ (-Z (5) | Z (2), -Z (7));
@@ -842,6 +867,7 @@ namespace data {
 
     TYPED_TEST (IntegersBC, BitXor) {
         using Z = typename TestFixture::Z;
+
         EXPECT_TRUE (is_positive_zero (-Z (1) ^ -Z (1)));
         EXPECT_EQ (-Z (1) ^ Z (0), -Z (1));
         EXPECT_EQ (-Z (2) ^ Z (1), -Z (3));
@@ -857,6 +883,7 @@ namespace data {
 
     TYPED_TEST (IntegersTwos, BitWidth) {
         using Z = typename TestFixture::Z;
+
         EXPECT_EQ (bit_width (Z {0}), 1);
         EXPECT_EQ (bit_width (Z {1}), 2);
         EXPECT_EQ (bit_width (Z {2}), 3);
@@ -870,6 +897,7 @@ namespace data {
 
     TYPED_TEST (IntegersBC, BitWidth) {
         using Z = typename TestFixture::Z;
+
         EXPECT_EQ (bit_width (Z {0}), 1);
         EXPECT_EQ (bit_width (Z {1}), 2);
         EXPECT_EQ (bit_width (Z {2}), 3);
@@ -885,6 +913,7 @@ namespace data {
     // same as multiplication by powers of 2.
     TYPED_TEST (Numbers, LeftShift) {
         using N = typename TestFixture::N;
+
         N test_val_1 {1};
         EXPECT_EQ (test_val_1 << 0, 1);
         EXPECT_EQ (mul_2_pow (test_val_1, 0), 1);
@@ -912,6 +941,7 @@ namespace data {
     // same as division by powers of 2.
     TYPED_TEST (Numbers, RightShift) {
         using N = typename TestFixture::N;
+
         N test_val_1 {10000000};
         EXPECT_EQ (test_val_1 >> 0, div_2_pow (test_val_1, 0));
         EXPECT_EQ (test_val_1 >> 1, div_2_pow (test_val_1, 1));
@@ -1081,7 +1111,11 @@ namespace data {
         uint256, int256, int256_little, uint256_little, int256_big, uint256_big,
         uint384, int384, int384_little, uint384_little, int384_big, uint384_big,
         uint512, int512, int512_little, uint512_little, int512_big, uint512_big,
-        N, Z, N_bytes_little, N_bytes_big, Z_bytes_little, Z_bytes_big,
+        N, Z,
+#if DATA_CRYPTO
+        CryptoPP::Z, OpenSSL::Z,
+#endif
+        N_bytes_little, N_bytes_big, Z_bytes_little, Z_bytes_big,
         Z_bytes_BC_little, Z_bytes_BC_big,
         dec_uint, dec_int, hex_uint, hex_int, hex_int_BC, base58_uint>;
 

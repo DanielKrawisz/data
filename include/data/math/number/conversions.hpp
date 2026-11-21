@@ -310,7 +310,7 @@ namespace data::math::def {
             // For positive values, we can discard the source's sign bit.
             else if constexpr (FromNeg != negativity::nones && ToNeg == negativity::nones) {
                 if (negative) throw negative_to_unsigned {};
-                --bits;
+                    --bits;
             }
 
             // Two's complement -> sign-and-magnitude.

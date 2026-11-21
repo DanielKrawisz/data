@@ -167,6 +167,36 @@ namespace OpenSSL {
         return result;
     }
 
+    Z &operator += (Z &z, const Z &x) {
+        if (!BN_add (z.Value, z.Value, x.Value))
+            throw data::exception {} << "OpenSSL addition failed";
+
+        return z;
+    }
+
+    Z &operator -= (Z &z, const Z &x) {
+        if (!BN_sub (z.Value, z.Value, x.Value))
+            throw data::exception {} << "OpenSSL subtraction failed";
+
+        return z;
+    }
+
+    Z &operator *= (Z &z, const Z &x) {
+        BN_CTX *ctx = BN_CTX_new ();
+
+        if (!ctx)
+            throw data::exception {} << "cannot allocate OpenSSL BN_CTX";
+
+        int success = BN_mul (z.Value, z.Value, x.Value, ctx);
+
+        BN_CTX_free(ctx);
+
+        if (!success)
+            throw data::exception {} << "OpenSSL multiplication failed";
+
+        return z;
+    }
+
 }
 
 namespace data::math::def {
@@ -185,11 +215,7 @@ namespace data::math::def {
         if (!BN_is_negative (x.Value))
             return BN_num_bits (x.Value) + 1;
 
-        OpenSSL::Z z = data::abs (x);
-
-        if (!BN_sub_word (z.Value, 1)) {
-            throw std::runtime_error {"BN_sub_word failed"};
-        }
+        OpenSSL::Z z = data::abs (x) - 1;
 
         unsigned int result = BN_num_bits (z.Value) + 1;
 
@@ -200,6 +226,8 @@ namespace data::math::def {
         const OpenSSL::Z &a,
         const nonzero<OpenSSL::Z> &b
     ) {
+        if (b.Value == 0) throw division_by_zero {};
+
         OpenSSL::Z q {BN_new ()};
         OpenSSL::Z r {BN_new ()};
         BN_CTX *ctx = BN_CTX_new ();
@@ -275,6 +303,14 @@ namespace data::math::def {
         const nonzero<OpenSSL::Z> &m
     ) {
         return OpenSSL::pow_mod (x, y, m.Value);
+    }
+
+    OpenSSL::Z div_2_pow<OpenSSL::Z>::operator() (OpenSSL::Z const &x, uint32 n) {
+        OpenSSL::Z result;
+        BN_copy(result.Value, x.Value);
+        BN_set_negative(result.Value, 0);
+        BN_rshift(result.Value, result.Value, static_cast<int>(n));
+        return result;
     }
 
 }

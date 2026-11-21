@@ -1020,6 +1020,10 @@ namespace data::math::def {
         return NTL::conv<dec_uint> (z.Value);
     }
 
+    dec_int inline convert<dec_int, Z>::operator () (const Z &z) const {
+        return dec_int (z);
+    }
+
     template <endian r, negativity neg, Word word>
     number::Z_bytes<r, neg, word> inline convert<number::Z_bytes<r, neg, word>, Z>::operator () (const Z &z) const {
         return number::Z_bytes<r, neg, word> (z);

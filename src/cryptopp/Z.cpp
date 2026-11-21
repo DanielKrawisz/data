@@ -18,13 +18,69 @@ namespace CryptoPP {
         return std::strong_ordering::equal;
     }
 
+    Z &operator >>= (Z &z, size_t n) {
+        if (z.IsNegative ()) {
+            Z result = ~z;
+            result >>= n;
+            z = ~result;
+        } else {
+            static_cast<Integer &> (z) >>= (n);
+        }
+
+        return z;
+    }
+
+    Z operator >> (const Z &x, size_t n) {
+        if (x.IsNegative ())
+            return ~((~x) >> n);
+
+        Z result {x};
+        result.CryptoPP::Integer::operator >>= (n);
+        return result;
+    }
+
+    Z operator & (const Z &a, const Z &b) {
+        bool a_is_non_negative = !a.IsNegative ();
+        bool b_is_non_negative = !b.IsNegative ();
+
+        if (a_is_non_negative && b_is_non_negative)
+            return Z (static_cast<const CryptoPP::Integer &>(a) &
+            static_cast<const CryptoPP::Integer &>(b));
+
+        if (!a_is_non_negative && !b_is_non_negative)
+            return ~(~a | ~b);
+
+        if (!b_is_non_negative)
+            return a - (a & ~b);
+
+        return b - (~a & b);
+    }
+
+    Z operator | (const Z &a, const Z &b) {
+        bool a_is_non_negative = !a.IsNegative ();
+        bool b_is_non_negative = !b.IsNegative ();
+
+        if (a_is_non_negative && b_is_non_negative)
+            return Z (static_cast<const CryptoPP::Integer &>(a) |
+            static_cast<const CryptoPP::Integer &>(b));
+
+        return ~(~a & ~b);
+    }
+
+    Z operator ^ (const Z &a, const Z &b) {
+        bool a_is_non_negative = !a.IsNegative ();
+        bool b_is_non_negative = !b.IsNegative ();
+
+        if (a_is_non_negative && b_is_non_negative)
+            return Z (static_cast<const CryptoPP::Integer &>(a) ^
+            static_cast<const CryptoPP::Integer &>(b));
+
+        return (~a & b) | (a & ~b);
+    }
+
 }
 
 namespace data::math::def {
-
-    CryptoPP::Z abs<CryptoPP::Z>::operator () (const CryptoPP::Z &x) {
-        return x.IsNegative () ? -x : x;
-    }
 
     size_t size_in_base<CryptoPP::Z, 2>::operator () (const CryptoPP::Z &x) {
         if (x.IsNegative ())
@@ -49,6 +105,12 @@ namespace data::math::def {
             result += modulus;
 
         return CryptoPP::Z {std::move (result)};
+    }
+
+    CryptoPP::Z div_2_pow<CryptoPP::Z>::operator() (CryptoPP::Z const &x, uint32 n) {
+        CryptoPP::Z result {x};
+        result.CryptoPP::Integer::operator >>= (n);
+        return result;
     }
 
 }

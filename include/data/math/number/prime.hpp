@@ -23,24 +23,26 @@ namespace data::math::number {
     template <Number N> factorization<N> operator * (const prime<N> &, const prime<N> &);
     template <Number N> factorization<N> operator * (factorization<N>, factorization<N>);
 
+    constexpr const static unsigned DefaultMillerRabinTrials = 64;
+
     // test primality with Miller-Rabin + trial division.
-    template <Number N> prime<N> is_prime (random::source &, const N &, int rounds = 25);
+    template <Number N> prime<N> is_prime (random::source &, const N &, maybe<unsigned> rounds = {});
 
     // a safe prime is of the form 2 p + 1 where p is also prime.
-    template <Number N> prime<N> is_safe (random::source &, const prime<N> &, int rounds = 25);
+    template <Number N> prime<N> is_safe (random::source &, const prime<N> &, maybe<unsigned> rounds = {});
 
     struct generate_prime_parameters {
-        int rounds = 25;
-        bool safe = false;
+        maybe<unsigned> Rounds = {};
+        bool Safe = false;
     };
 
     // use miller rabin + trial division, fails with a vanishingly small probability
     template <Number N> prime<N> generate_random_prime (random::source &, uint32 digits, generate_prime_parameters = {});
 
     // use Maurer’s algorithm. Slower but 100% chance of success.
-    template <Number N> prime<N> generate_Maurer (random::source &, uint32 digits, int rounds);
+    template <Number N> prime<N> generate_Maurer (random::source &, uint32 digits);
 
-    template <Number N> prime<N> next_prime (const N &, uint32 trials = 25);
+    template <Number N> prime<N> next_prime (const N &, uint32 trials = DefaultMillerRabinTrials);
 
     enum likelihood {
         certain,
@@ -85,9 +87,9 @@ namespace data::math::number {
         friend struct AKS<N>;
         template <Number M> friend struct prime;
         friend factorization<N> factorize<N> (nonzero<N>, eratosthenes<N> &);
-        friend prime<N> is_prime<N> (random::source &, const N &, int rounds);
+        friend prime<N> is_prime<N> (random::source &, const N &, maybe<unsigned> rounds);
         friend prime<N> generate_random_prime<N> (random::source &, uint32 digits, generate_prime_parameters);
-        friend prime<N> generate_Maurer<N> (random::source &, uint32 digits, int rounds);
+        friend prime<N> generate_Maurer<N> (random::source &, uint32 digits);
         friend prime<N> next_prime<N> (const N &, uint32 trials);
     };
 
@@ -96,7 +98,8 @@ namespace data::math::number {
         return o << "prime {" << p.Value << "}";
     }
 
-    template <Number N> prime<N> inline is_safe (random::source &e, const prime<N> &p, int rounds) {
+    template <Number N> prime<N> inline is_safe (random::source &e, const prime<N> &p, maybe<unsigned> rounds) {
+        unsigned actual_rounds = bool (rounds) ? *rounds : DefaultMillerRabinTrials;
         return is_prime<N> (e, (p.Value - 1u) / 2u, rounds);
     }
 

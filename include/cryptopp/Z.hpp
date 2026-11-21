@@ -186,9 +186,90 @@ namespace CryptoPP {
     template <negativity neg, data::hex_case zz> inline Z::operator hex::integer<neg, zz> () const {
         return convert<hex::integer<neg, zz>> (*this);
     }
+
+    Z inline &operator += (Z &z, const Z &x) {
+        static_cast<Integer &> (z) += (x);
+        return z;
+    }
+
+    Z inline &operator -= (Z &z, const Z &x) {
+        static_cast<Integer &> (z) -= (x);
+        return z;
+    }
+
+    Z inline &operator *= (Z &z, const Z &x) {
+        static_cast<Integer &> (z) *= (x);
+        return z;
+    }
+
+    Z inline operator << (const Z &x, size_t n) {
+        Z result {x};
+        result.CryptoPP::Integer::operator <<= (n);
+        return result;
+    }
+
+    Z inline &operator <<= (Z &x, size_t n) {
+        x.CryptoPP::Integer::operator <<= (n);
+        return x;
+    }
+
+    Z inline operator ~ (const Z &x) {
+        return -x - 1;
+    }
+
+    template <std::integral I> I inline operator % (const Z &z, I x) {
+        return I (z % Z (x));
+    }
+
+    template <std::integral I> Z inline operator / (const Z &z, I x) {
+        return z / Z (x);
+    }
+
+    template <std::integral I> Z inline &operator |= (Z &z, I x) {
+        return z |= Z (x);
+    }
+
+    Z inline &operator |= (Z &z, const Z &x) {
+        return z = z | x;
+    }
+
+    Z inline &operator &= (Z &z, const Z &x) {
+        return z = z & x;
+    }
+
+    Z inline &operator ^= (Z &z, const Z &x) {
+        return z = z ^ x;
+    }
+}
+
+namespace data::math::number {
+
+    CryptoPP::Z inline increment<CryptoPP::Z>::operator () (const CryptoPP::Z &z) {
+        return z + 1;
+    }
+
+    CryptoPP::Z inline decrement<CryptoPP::Z>::operator () (const CryptoPP::Z &z) {
+        return z - 1;
+    }
 }
 
 namespace data::math::def {
+
+    CryptoPP::Z inline times<CryptoPP::Z, CryptoPP::Z>::operator () (const CryptoPP::Z &a, const CryptoPP::Z &b) {
+        return a * b;
+    }
+
+    CryptoPP::Z inline bit_xor<CryptoPP::Z, CryptoPP::Z>::operator () (const CryptoPP::Z &a, const CryptoPP::Z &b) {
+        return a ^ b;
+    }
+
+    nonzero<CryptoPP::Z> inline times<CryptoPP::Z, CryptoPP::Z>::operator () (const nonzero<CryptoPP::Z> &a, const nonzero<CryptoPP::Z> &b) {
+        return nonzero<CryptoPP::Z> {a.Value * b.Value};
+    }
+
+    CryptoPP::Z inline mod_2<CryptoPP::Z>::operator () (const CryptoPP::Z &x) {
+        return x.IsOdd() ? 1 : 0;
+    }
 
     CryptoPP::Z inline convert<CryptoPP::Z, Z>::operator () (const Z &u) const {
         return CryptoPP::Z (Z_bytes<endian::little, uint64> (u));
@@ -208,6 +289,10 @@ namespace data::math::def {
 
     dec_int inline convert<dec_int, CryptoPP::Z>::operator () (const CryptoPP::Z &z) const {
         return CryptoPP::export_dec (z);
+    }
+
+    base58_uint inline convert<base58_uint, CryptoPP::Z>::operator () (const CryptoPP::Z &z) const {
+        return encoding::base58::encode (z);
     }
 
     template <std::integral I>
@@ -327,9 +412,21 @@ namespace data::math::def {
         CryptoPP::Z q;
         CryptoPP::Z r;
 
+        if (b.Value == 0)
+            throw division_by_zero {};
+
         CryptoPP::Integer::Divide (r, q, a, b.Value);
 
         return {q, r};
+    }
+
+    template <negativity neg, hex_case zz>
+    hex::integer<neg, zz> inline convert<hex::integer<neg, zz>, CryptoPP::Z>::operator () (const CryptoPP::Z &z) const {
+        return encoding::hexidecimal::write<zz> (number::Z_bytes<endian::big, neg, byte> (z));
+    }
+
+    CryptoPP::Z inline abs<CryptoPP::Z>::operator () (const CryptoPP::Z &x) {
+        return x.IsNegative () ? -x : x;
     }
 }
 
@@ -426,6 +523,14 @@ namespace CryptoPP {
     template <endian r, negativity neg, Word word>
     std::strong_ordering inline operator <=> (const Z &a, const Z_bytes<r, neg, word> &b) {
         return a <=> Z (b);
+    }
+
+    CryptoPP::Z inline &operator %= (CryptoPP::Z &a, CryptoPP::Z const &b) {
+        return a = a % b;
+    }
+
+    std::strong_ordering inline operator <=> (const CryptoPP::Z &a, const data::math::number::Z &b) {
+        return a <=> data::math::convert<CryptoPP::Z> (b);
     }
 
     template <Word U> Integer import_bin (

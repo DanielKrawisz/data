@@ -6,6 +6,15 @@
 
 #include <data/math/numbers.hpp>
 
+#include <data/math/number/NTL/prime.hpp>
+#include <data/math/number/NTL/random.hpp>
+
+#if DATA_CRYPTO
+#include <data/math/number/OpenSSL/random.hpp>
+#include <data/math/number/CryptoPP/prime.hpp>
+#include <data/math/number/CryptoPP/random.hpp>
+#endif
+
 namespace data {
     // we use a wrapper around NTL for natural numbers and integers.
     // naturals are N, integers are Z.
@@ -65,6 +74,10 @@ namespace data {
 
     static_assert (Natural<base58_uint>);
 
+#if DATA_CRYPTO
+    static_assert (Number<CryptoPP::Z>);
+    static_assert (Number<OpenSSL::Z>);
+#endif
 }
 
 namespace data::math::number {

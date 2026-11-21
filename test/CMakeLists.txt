@@ -108,6 +108,20 @@ add_executable (
     # geometry
 )
 
+if (DATA_CRYPTO)
+
+  target_sources (
+    unit_tests
+
+    PRIVATE
+
+    RSA.cpp
+    Rabin.cpp
+
+  )
+
+endif ()
+
 target_link_libraries (unit_tests PRIVATE data gtest_main gmock)
 
 gtest_discover_tests (unit_tests)

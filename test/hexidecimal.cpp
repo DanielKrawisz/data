@@ -528,8 +528,6 @@ namespace data::math::number {
             auto gbl = Z_bytes<endian::little, n>::read (given);
             auto ebl = Z_bytes<endian::little, n>::read (expected);
 
-            std::cout << "try to increment " << gbl << " to " << ebl << std::endl;
-
             auto ibl = data::increment (gbl);
 
             EXPECT_EQ (static_cast<bytes> (ibl), static_cast<bytes> (ebl)) << "expected " << ibl << " === " << ebl;
@@ -543,7 +541,6 @@ namespace data::math::number {
             EXPECT_TRUE (is_minimal (Z_bytes<endian::big, n> (ibb)));
 
             auto dbl = data::decrement (ibl);
-            std::cout << "try to decrement " << ibl << " to get " << gbl << "; " << n << "; result: " << dbl << std::endl;
             EXPECT_EQ (dbl, gbl) << "expected " << dbl << " == " << gbl;
             EXPECT_TRUE (is_minimal (dbl));
 

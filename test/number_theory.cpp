@@ -176,7 +176,7 @@ namespace data {
 
     template <typename N> void power_mod_test_case (N mod, N base, N exp, N expected) {
         EXPECT_EQ ((data::pow_mod<N> (base, exp, math::nonzero {mod})), expected) <<
-        "expected " << base << " ^ " << exp << " % " << mod << " == " << expected;
+            "expected " << base << " ^ " << exp << " % " << mod << " == " << expected;
     }
 
     template <typename N> void test_power_mod () {
@@ -194,20 +194,10 @@ namespace data {
     }
 
     TYPED_TEST (TheoryNumbers, PowerMod) {
+
+        using N = typename TestFixture::number;
+
         test_power_mod<N> ();
-        test_power_mod<N_bytes_little> ();
-        test_power_mod<N_bytes_big> ();
-        test_power_mod<uint64> ();
-        test_power_mod<uint64_little> ();
-        test_power_mod<uint64_big> ();
-        test_power_mod<uint80> ();
-        test_power_mod<uint80_little> ();
-        test_power_mod<uint80_big> ();
-        test_power_mod<uint256> ();
-        test_power_mod<uint256_little> ();
-        test_power_mod<uint256_big> ();
-        test_power_mod<dec_uint> ();
-        test_power_mod<hex_uint> ();
     }
 
     template <WholeNumber N> math::number::eratosthenes<N> e {};
@@ -304,7 +294,7 @@ namespace data {
         EXPECT_FALSE (math::number::is_prime (source, rn, rounds));
 
         // generate random prime
-        math::number::prime<N> rp = math::number::generate_random_prime<N> (source, bits, {.rounds = rounds});
+        math::number::prime<N> rp = math::number::generate_random_prime<N> (source, bits, {.Rounds = rounds});
 
         EXPECT_EQ (rp.Value, N {dec_int {"977795739113"}});
 
@@ -315,7 +305,7 @@ namespace data {
         EXPECT_EQ (np.Value, N {dec_int {"977795739127"}});
 
         // generate safe prime
-        math::number::prime<N> rp_safe = math::number::generate_random_prime<N> (source, bits, {.rounds = rounds, .safe = true});
+        math::number::prime<N> rp_safe = math::number::generate_random_prime<N> (source, bits, {.Rounds = rounds, .Safe = true});
 
         EXPECT_EQ (rp_safe.Value, N {dec_int {"888729816323"}});
 

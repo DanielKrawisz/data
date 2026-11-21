@@ -2069,6 +2069,10 @@ namespace data::math::def {
         dec_uint operator () (const Z &) const;
     };
 
+    template <> struct convert<dec_int, Z> {
+        dec_int operator () (const Z &) const;
+    };
+
     template <negativity neg, hex_case zz> struct convert<hex::integer<neg, zz>, Z> {
         hex::integer<neg, zz> operator () (const Z &) const;
     };
@@ -2885,8 +2889,8 @@ namespace CryptoPP {
     Z operator & (const Z &, const Z &);
     Z operator ^ (const Z &, const Z &);
 
-    Z operator << (const Z &, int);
-    Z operator >> (const Z &, int);
+    Z operator << (const Z &, size_t);
+    Z operator >> (const Z &, size_t);
 
     Z &operator &= (Z &, const Z &);
     Z &operator |= (Z &, const Z &);
@@ -2896,8 +2900,8 @@ namespace CryptoPP {
     template <std::integral I> Z &operator |= (Z &, I);
     template <std::integral I> Z &operator ^= (Z &, I);
 
-    Z &operator <<= (Z &, int);
-    Z &operator >>= (Z &, int);
+    Z &operator <<= (Z &, size_t);
+    Z &operator >>= (Z &, size_t);
 
     Z operator - (const Z &);
 
@@ -3306,6 +3310,18 @@ namespace data::math::def {
 
     template <negativity neg, hex_case zz> struct convert<hex::integer<neg, zz>, OpenSSL::Z> {
         hex::integer<neg, zz> operator () (const OpenSSL::Z &) const;
+    };
+
+    template <> struct times<CryptoPP::Z, CryptoPP::Z> {
+        CryptoPP::Z operator () (const CryptoPP::Z &a, const CryptoPP::Z &b);
+
+        nonzero<CryptoPP::Z> operator () (const nonzero<CryptoPP::Z> &a, const nonzero<CryptoPP::Z> &b);
+    };
+
+    template <> struct times<OpenSSL::Z, OpenSSL::Z> {
+        OpenSSL::Z operator () (const OpenSSL::Z &a, const OpenSSL::Z &b);
+
+        nonzero<OpenSSL::Z> operator () (const nonzero<OpenSSL::Z> &a, const nonzero<OpenSSL::Z> &b);
     };
 }
 

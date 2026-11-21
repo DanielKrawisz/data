@@ -555,6 +555,10 @@ namespace data::math {
             Z_bytes<endian::little, uint64>,
             Z_bytes_BC<endian::little, uint64>,
 
+            N_bytes<endian::big, byte>,
+            Z_bytes<endian::big, uint16>,
+            Z_bytes_BC<endian::big, uint32>,
+
             ubound<endian::little, 1, byte>,
             ubound<endian::little, 2, byte>,
             ubound<endian::little, 3, byte>,
@@ -590,6 +594,11 @@ namespace data::math {
 
             bound<endian::little, 1, uint64>,
             bound<endian::little, 2, uint64>,
+
+            uint160,
+            int160,
+            uint160_big,
+            int160_big,
 
             N, Z
 #if DATA_CRYPTO
@@ -645,6 +654,8 @@ namespace data::math {
 
             N_bytes<endian::little, uint64>,
 
+            N_bytes<endian::big, byte>,
+
             ubound<endian::little, 1, byte>,
             ubound<endian::little, 2, byte>,
             ubound<endian::little, 3, byte>,
@@ -662,6 +673,9 @@ namespace data::math {
 
             ubound<endian::little, 1, uint64>,
             ubound<endian::little, 2, uint64>,
+
+            uint160,
+            uint160_big,
 
             N>;
 
@@ -1135,7 +1149,7 @@ namespace data::math {
 
         using accept_int_128_lesser = difference_t<all_types, reject_int_128_lesser>;
 
-        // -170141183460469231731687303715884105729 to -infinity
+        // -170141183460469231731687303715884105729 to -730750818665451459101842416358141509827966271488
 
         test_case<
             accept_int_128_lesser,
@@ -1149,19 +1163,37 @@ namespace data::math {
 
         using accept_uint_128_greater = difference_t<all_types, reject_uint_128_greater>;
 
-        // 340282366920938463463374607431768211456 to infinity
+        // 340282366920938463463374607431768211456 to 730750818665451459101842416358141509827966271487
 
         test_case<
             accept_uint_128_greater,
             reject_uint_128_greater> {dec_int {"340282366920938463463374607431768211456"}};
 
-        test_case<
-            accept_uint_128_greater,
-            reject_uint_128_greater> {dec_int {"115792089237316195423570985008687907852837564279074904382605163141518161494337"}};
+        using reject_int_160_greater = union_t<reject_uint_128_greater, type_list<int160, int160_big>>;
+
+        using accept_int_160_greater = difference_t<all_types, reject_int_160_greater>;
+
+        // 730750818665451459101842416358141509827966271488 to 1461501637330902918203684832716283019655932542975
+
+        using reject_int_160_lesser = union_t<reject_int_160_greater, unsigned_types>;
+
+        using accept_int_160_lesser = difference_t<all_types, reject_int_160_lesser>;
+
+        // -730750818665451459101842416358141509827966271489 to -infinity
+
+        using reject_uint_160_greater = union_t<reject_int_160_greater, type_list<uint160, uint160_big>>;
+
+        using accept_uint_160_greater = difference_t<all_types, reject_uint_160_greater>;
+
+        // 1461501637330902918203684832716283019655932542976 to infinity
 
         test_case<
-            accept_uint_128_greater,
-            reject_uint_128_greater> {dec_int {"115792089237316195423570985008687907853269984665640564039457584007908834671663"}};
+            accept_uint_160_greater,
+            reject_uint_160_greater> {dec_int {"115792089237316195423570985008687907852837564279074904382605163141518161494337"}};
+
+        test_case<
+            accept_uint_160_greater,
+            reject_uint_160_greater> {dec_int {"115792089237316195423570985008687907853269984665640564039457584007908834671663"}};
 
     }
 
@@ -1359,7 +1391,7 @@ namespace data::math {
     test_case<
         type_list<InputTypes...>,
         type_list<InvalidOutputTypes...>
-    >::test_case (const dec_int & value) {
+    >::test_case (const dec_int &value) {
 
         std::tuple<InputTypes...> inputs {
             construct_value<InputTypes> (value)...

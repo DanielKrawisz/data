@@ -202,9 +202,87 @@ namespace OpenSSL {
     template <negativity neg, data::hex_case zz> inline Z::operator hex::integer<neg, zz> () const {
         return convert<hex::integer<neg, zz>> (*this);
     }
+
+    Z inline operator ~ (const Z &x) {
+        return -x - 1;
+    }
+
+    template <std::integral I> I inline operator % (const Z &z, I x) {
+        return I (z % Z (x));
+    }
+
+    template <std::integral I> Z inline operator / (const Z &z, I x) {
+        return z / Z (x);
+    }
+
+    template <std::integral I> Z inline &operator |= (Z &z, I x) {
+        return z |= Z (x);
+    }
+
+    std::strong_ordering inline operator <=> (const Z &a, const data::math::number::Z &b) {
+        return a <=> data::math::convert<Z> (b);
+    }
+
+    Z inline &operator %= (Z &a, Z const &b) {
+        return a = a % b;
+    }
+
+    template <std::integral I> Z inline &operator *= (Z &z, I x) {
+        return z *= Z (x);
+    }
+
+    Z inline operator << (const Z &x, int n) {
+        Z result;
+        BN_lshift (result.Value, x.Value, n);
+        return result;
+    }
+
+    Z inline operator >> (const Z &x, int n) {
+        Z result;
+        BN_rshift (result.Value, x.Value, n);
+        return result;
+    }
+
+    Z inline &operator <<= (Z &x, int n) {
+        BN_lshift (x.Value, x.Value, n);
+        return x;
+    }
+
+    Z inline &operator >>= (Z &x, int n) {
+        BN_rshift (x.Value, x.Value, n);
+        return x;
+    }
+}
+
+namespace data::math::number {
+
+    OpenSSL::Z inline increment<OpenSSL::Z>::operator () (const OpenSSL::Z &z) {
+        return z + 1;
+    }
+
+    OpenSSL::Z inline decrement<OpenSSL::Z>::operator () (const OpenSSL::Z &z) {
+        return z - 1;
+    }
+
 }
 
 namespace data::math::def {
+
+    OpenSSL::Z inline times<OpenSSL::Z, OpenSSL::Z>::operator () (const OpenSSL::Z &a, const OpenSSL::Z &b) {
+        return a * b;
+    }
+
+    OpenSSL::Z inline bit_xor<OpenSSL::Z, OpenSSL::Z>::operator () (const OpenSSL::Z &a, const OpenSSL::Z &b) {
+        return a ^ b;
+    }
+
+    nonzero<OpenSSL::Z> inline times<OpenSSL::Z, OpenSSL::Z>::operator () (const nonzero<OpenSSL::Z> &a, const nonzero<OpenSSL::Z> &b) {
+        return nonzero<OpenSSL::Z> {a.Value * b.Value};
+    }
+
+    OpenSSL::Z inline mod_2<OpenSSL::Z>::operator () (const OpenSSL::Z &x) {
+        return BN_is_odd (x.Value) ? 1 : 0;
+    }
 
     OpenSSL::Z inline convert<OpenSSL::Z, Z>::operator () (const Z &u) const {
         return OpenSSL::Z (Z_bytes<endian::little, uint64> (u));
@@ -314,11 +392,6 @@ namespace data::math::def {
         return x;
     }
 
-    template <negativity neg, hex_case zz>
-    OpenSSL::Z convert<OpenSSL::Z, hex::integer<neg, zz>>::operator () (const hex::integer<neg, zz> &u) const {
-        return encoding::hexidecimal::write<zz> (Z_bytes_big (u));
-    }
-
     OpenSSL::Z inline convert<OpenSSL::Z, dec_uint>::operator () (const dec_uint &u) const {
         if (!u.valid ()) throw exception {} << "try to read integer from invalid dec_int " << u;
         return OpenSSL::Z {std::move (OpenSSL::import_dec (u))};
@@ -333,6 +406,26 @@ namespace data::math::def {
         auto decoded = encoding::base58::decode<OpenSSL::Z> (u);
         if (!decoded) throw exception {} << "try to read integer from invalid base58 string " << u;
         return *decoded;
+    }
+
+    template <negativity neg, hex_case zz>
+    OpenSSL::Z inline convert<OpenSSL::Z, hex::integer<neg, zz>>::operator () (const hex::integer<neg, zz> &u) const {
+        return OpenSSL::Z (number::Z_bytes<endian::big, neg, byte> (u));
+    }
+
+    template <negativity neg, hex_case zz>
+    hex::integer<neg, zz> inline convert<hex::integer<neg, zz>, OpenSSL::Z>::operator () (const OpenSSL::Z &z) const {
+        std::cout << "Convert OpenSSL::Z " << z << " to hex" << std::endl;
+        return encoding::hexidecimal::write<zz> (number::Z_bytes<endian::big, neg, byte> (z));
+    }
+
+    dec_uint inline convert<dec_uint, OpenSSL::Z>::operator () (const OpenSSL::Z &z) const {
+        if (z < 0) throw exception {} << "negative";
+        return dec_uint {OpenSSL::export_dec (z.Value)};
+    }
+
+    base58_uint inline convert<base58_uint, OpenSSL::Z>::operator () (const OpenSSL::Z &z) const {
+        return encoding::base58::encode (z);
     }
 }
 
@@ -414,6 +507,18 @@ namespace OpenSSL {
     template <endian r, negativity neg, Word word>
     std::strong_ordering inline operator <=> (const Z &a, const Z_bytes<r, neg, word> &b) {
         return a <=> Z (b);
+    }
+
+    Z inline operator & (Z const& a, Z const& b) {
+        return data::math::convert<Z> (data::math::convert<data::Z> (a) & data::math::convert<data::Z> (b));
+    }
+
+    Z inline operator ^ (Z const& a, Z const& b) {
+        return data::math::convert<Z> (data::math::convert<data::Z> (a) ^ data::math::convert<data::Z> (b));
+    }
+
+    Z inline operator | (Z const& a, Z const& b) {
+        return data::math::convert<Z> (data::math::convert<data::Z> (a) | data::math::convert<data::Z> (b));
     }
 
     template <Word U>

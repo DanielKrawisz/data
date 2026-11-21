@@ -89,15 +89,16 @@ target_link_libraries (
   Data::string
   ctre
   NTL::NTL
+  GMP::GMP
 
   PRIVATE
 
-  GMP::GMP
   rotella
   gmpxx
 )
 
-target_compile_definitions (numbers
+target_compile_definitions (
+  numbers
   PUBLIC
   DATA_CRYPTO=$<BOOL:${DATA_CRYPTO}>
 )
@@ -121,6 +122,8 @@ if (DATA_CRYPTO)
 
     ../openssl/Z.cpp
     ../cryptopp/Z.cpp
+    math/number/CryptoPP/random.cpp
+    math/number/OpenSSL/random.cpp
 
   )
 
