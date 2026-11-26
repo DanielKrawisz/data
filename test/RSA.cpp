@@ -43,26 +43,26 @@ namespace data::crypto {
         EXPECT_EQ (m1, pow_mod (encrypted21, secret2.D, math::nonzero {pubkey2.N}));
         EXPECT_EQ (m2, pow_mod (encrypted22, secret2.D, math::nonzero {pubkey2.N}));
 
-        auto decrypted111 = secret1.decrypt (encrypted11);
-        auto decrypted112 = secret1.decrypt (encrypted12);
+        auto decrypted111 = secret1.decrypt (encrypted11, oo);
+        auto decrypted112 = secret1.decrypt (encrypted12, oo);
 
         EXPECT_EQ (m1, decrypted111);
         EXPECT_EQ (m2, decrypted112);
 
-        auto decrypted121 = secret1.decrypt (encrypted21);
-        auto decrypted122 = secret1.decrypt (encrypted22);
+        auto decrypted121 = secret1.decrypt (encrypted21, oo);
+        auto decrypted122 = secret1.decrypt (encrypted22, oo);
 
         EXPECT_NE (m1, decrypted121);
         EXPECT_NE (m2, decrypted122);
 
-        auto decrypted211 = secret2.decrypt (encrypted11);
-        auto decrypted212 = secret2.decrypt (encrypted12);
+        auto decrypted211 = secret2.decrypt (encrypted11, oo);
+        auto decrypted212 = secret2.decrypt (encrypted12, oo);
 
         EXPECT_NE (m1, decrypted211);
         EXPECT_NE (m2, decrypted212);
 
-        auto decrypted221 = secret2.decrypt (encrypted21);
-        auto decrypted222 = secret2.decrypt (encrypted22);
+        auto decrypted221 = secret2.decrypt (encrypted21, oo);
+        auto decrypted222 = secret2.decrypt (encrypted22, oo);
 
         EXPECT_EQ (m1, decrypted221);
         EXPECT_EQ (m2, decrypted222);

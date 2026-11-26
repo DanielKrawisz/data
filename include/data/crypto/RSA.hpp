@@ -30,7 +30,7 @@ namespace data::crypto {
         static secret generate (random::source &, const natural &e = 65537);
 
         static encrypted encrypt (const message &, const pubkey &);
-        static message decrypt (const encrypted &, const secret &);
+        static message decrypt (const encrypted &, const secret &, random::source &);
 
         struct pubkey {
             natural N;
@@ -63,8 +63,8 @@ namespace data::crypto {
                 return P.Value == z.P.Value && Q.Value == z.Q.Value && D == z.D;
             }
 
-            message decrypt (const encrypted &c) const {
-                return RSA::decrypt (c, *this);
+            message decrypt (const encrypted &c, random::source &oo) const {
+                return RSA::decrypt (c, *this, oo);
             }
 
             friend std::ostream &operator << (std::ostream &o, const secret &z) {
@@ -75,7 +75,7 @@ namespace data::crypto {
             natural DP;
             natural DQ;
             natural Q_;
-            friend message RSA::decrypt (const encrypted &, const secret &);
+            friend message RSA::decrypt (const encrypted &, const secret &, random::source &oo);
         };
     };
 
@@ -193,7 +193,7 @@ namespace data::crypto {
         const N &q_
     ) {
         return math::convert<N> (
-            calculate_inverse (
+            RSA_inverse (
                 source,
                 math::convert<CryptoPP::Z> (x),
                 math::convert<CryptoPP::Z> (n),
@@ -221,25 +221,35 @@ namespace data::crypto {
         const CryptoPP::Z &dq,
         const CryptoPP::Z &q_
     ) {
-        CryptoPP::to_crypto_pp_RNG rng {source};
 
-        CryptoPP::InvertibleRSAFunction rsa;
+        try {
+            CryptoPP::to_crypto_pp_RNG rng {source};
 
-        rsa.Initialize (n, e, d, p, q, dp, dq, q_);
+            CryptoPP::InvertibleRSAFunction rsa;
 
-        return CryptoPP::Z {
-            rsa.CalculateInverse (rng, x)
-        };
+            rsa.Initialize (n, e, d, p, q, dp, dq, q_);
+
+            return CryptoPP::Z {
+                rsa.CalculateInverse (rng, x)
+            };
+        } catch (const CryptoPP::Exception &) {
+            return 0;
+        }
     }
 
     // TODO we can use the chinese remainder theorem to optimize this.
     template <Number num, size_t bits>
-    RSA<num, bits>::message RSA<num, bits>::decrypt (const encrypted &c, const secret &sk) {
+    RSA<num, bits>::message RSA<num, bits>::decrypt (const encrypted &c, const secret &sk, random::source &source) {
+        pubkey p = sk.to_public ();
+
+        return RSA_inverse (source, c, p.N, p.E, sk.D, sk.P.Value, sk.Q.Value, sk.DP, sk.DQ, sk.Q_);
+/*
         auto mp = pow_mod (c, sk.DP, sk.P);
         auto mq = pow_mod (c, sk.DQ, sk.Q);
 
         // this cannot be zero because P and Q are distinct primes.
         return mod (mq + sk.Q.Value * sk.Q_ * (mp - mq), sk.P);
+*/
 
         // the result ought to be the same as this.
         // return pow_mod (c, sk.D, math::nonzero {natural (sk.P * sk.Q)});

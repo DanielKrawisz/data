@@ -166,7 +166,7 @@ namespace data::crypto {
 
         if (P.Value % 4 != 3 || Q.Value % 4 != 3) return false;
 
-        natural n = P * Q;
+        natural n = P.Value * Q.Value;
 
         // make sure their product as the right size. It must be bits bits.
         if constexpr (Natural<nat>) {
