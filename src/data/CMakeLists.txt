@@ -136,7 +136,7 @@ if (DATA_CRYPTO)
     Data::core
     OpenSSL::SSL
     OpenSSL::Crypto
-    PkgConfig::cryptopp
+    CryptoPP::CryptoPP
   )
 endif ()
 

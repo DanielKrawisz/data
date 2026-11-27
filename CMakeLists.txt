@@ -179,20 +179,35 @@ set_target_properties (NTL::NTL PROPERTIES
 # ---------------------------------------------------------
 # module crypto
 # ---------------------------------------------------------
-
 option (DATA_CRYPTO "Enable crypto" OFF)
 
 if (DATA_CRYPTO)
-    find_package (OpenSSL REQUIRED Crypto SSL)
-    # if we do not have openssl
-    #   * on linux, `sudo apt-get install libssl-dev`
+    find_package (OpenSSL REQUIRED COMPONENTS Crypto SSL)
 
-    if (WIN32)
-    pkg_check_modules (cryptopp REQUIRED IMPORTED_TARGET cryptopp)
-    else ()
-    pkg_check_modules (cryptopp REQUIRED IMPORTED_TARGET libcrypto++)
-    # If we do not have crypto++, `sudo apt install libcrypto++-dev`
+    find_path (CRYPTOPP_INCLUDE_DIR
+        NAMES cryptopp/cryptlib.h
+        HINTS "${CRYPTOPP_ROOT}"
+        PATH_SUFFIXES include
+    )
+
+    find_library (CRYPTOPP_LIBRARY
+        NAMES cryptopp
+        HINTS "${CRYPTOPP_ROOT}"
+        PATH_SUFFIXES lib lib64
+    )
+
+    if (NOT CRYPTOPP_INCLUDE_DIR OR NOT CRYPTOPP_LIBRARY)
+        message (FATAL_ERROR
+            "Crypto++ not found. Set CRYPTOPP_ROOT to its installation prefix."
+        )
     endif ()
+
+    add_library (CryptoPP::CryptoPP UNKNOWN IMPORTED)
+
+    set_target_properties (CryptoPP::CryptoPP PROPERTIES
+        IMPORTED_LOCATION "${CRYPTOPP_LIBRARY}"
+        INTERFACE_INCLUDE_DIRECTORIES "${CRYPTOPP_INCLUDE_DIR}"
+    )
 endif ()
 
 # ---------------------------------------------------------

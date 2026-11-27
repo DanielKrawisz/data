@@ -23,6 +23,14 @@ BUILD_TYPE="Release"
 PACKAGE_TESTS="ON"
 JOBS=4
 
+DATA_CRYPTO="OFF"
+
+CRYPTOPP_VERSION="8.9.0"
+CRYPTOPP_TAG="CRYPTOPP_8_9_0"
+CRYPTOPP_ARCHIVE="cryptopp-${CRYPTOPP_VERSION}.tar.gz"
+CRYPTOPP_SOURCE="cryptopp-${CRYPTOPP_VERSION}"
+CRYPTOPP_URL="https://github.com/weidai11/cryptopp/archive/refs/tags/${CRYPTOPP_TAG}.tar.gz"
+
 # ---------------------------------------------------------
 # Command-line arguments
 # ---------------------------------------------------------
@@ -36,6 +44,9 @@ Options:
     --install-prefix PATH  data installation prefix (default: /usr/local)
     --no-tests             Disable data tests
     --build-type TYPE      CMake build type (default: Release)
+    --crypto Enable cryptography (OpenSSL and Crypto++)
+    --no-crypto Disable cryptography (default)
+    --openssl-prefix PATH OpenSSL installation prefix
     -h, --help             Show this help
 
 Compiler selection can be overridden using CC and CXX environment variables.
@@ -48,30 +59,52 @@ while [[ $# -gt 0 ]]; do
             NTL_PREFIX="$2"
             shift 2
             ;;
+
         --install-prefix)
             INSTALL_PREFIX="$2"
             shift 2
             ;;
+
         --no-tests)
             PACKAGE_TESTS="OFF"
             shift
             ;;
+
         --build-type)
             BUILD_TYPE="$2"
             shift 2
             ;;
+
         -h|--help)
             usage
             exit 0
             ;;
+
         -j|--jobs)
             JOBS="$2"
             shift 2
             ;;
+
         --jobs=*)
             JOBS="${1#*=}"
             shift
             ;;
+
+        --crypto)
+            DATA_CRYPTO="ON"
+            shift
+            ;;
+
+        --no-crypto)
+            DATA_CRYPTO="OFF"
+            shift
+            ;;
+
+        --openssl-prefix)
+            OPENSSL_PREFIX="$2"
+            shift 2
+            ;;
+
         *)
             echo "Unknown option: $1"
             usage
@@ -148,6 +181,38 @@ echo "Compiler: $("$CXX" --version | head -n 1)"
 echo "NTL prefix: $NTL_PREFIX"
 echo "Install prefix: $INSTALL_PREFIX"
 echo "Tests: $PACKAGE_TESTS"
+
+if [[ "$DATA_CRYPTO" == "ON" ]]; then
+
+    echo "Checking cryptography dependencies..."
+
+    require_command pkg-config
+
+    pkg-config --exists libcrypto++ ||
+        die "Crypto++ development files not found (libcrypto++)."
+
+    echo "Crypto++: $(pkg-config --modversion libcrypto++)"
+
+    OPENSSL_BIN="$(command -v openssl)" ||
+        die "OpenSSL executable not found."
+
+    echo "OpenSSL: $("$OPENSSL_BIN" version)"
+
+    "$OPENSSL_BIN" ecparam -name sect163r2 -noout >/dev/null 2>&1 ||
+        die "OpenSSL does not support sect163r2."
+
+    echo "OpenSSL: $("$OPENSSL_BIN" version)"
+
+    # Check for the NIST binary curve sect163r2.
+
+    "$OPENSSL_BIN" ecparam \
+        -name sect163r2 \
+        -noout >/dev/null 2>&1 ||
+        die "OpenSSL does not support sect163r2."
+
+    echo "OpenSSL binary elliptic curves: available"
+
+fi
 
 # ---------------------------------------------------------
 # Prepare directories
@@ -254,6 +319,50 @@ make check
 install_prefix make install
 
 # ---------------------------------------------------------
+# Build Crypto++
+# ---------------------------------------------------------
+
+echo
+echo "========================================"
+echo "Building Crypto++ $CRYPTOPP_VERSION"
+echo "========================================"
+
+if [[ ! -f "$CRYPTOPP_ARCHIVE" ]] ||
+    ! gzip -t "$CRYPTOPP_ARCHIVE" 2>/dev/null; then
+
+    rm -f "$CRYPTOPP_ARCHIVE"
+    download "$CRYPTOPP_URL" "$CRYPTOPP_ARCHIVE"
+
+fi
+
+if [[ ! -d "$CRYPTOPP_SOURCE" ]]; then
+    mkdir -p "$CRYPTOPP_SOURCE"
+    tar -xzf "$CRYPTOPP_ARCHIVE" \
+        --strip-components=1 \
+        -C "$CRYPTOPP_SOURCE"
+fi
+
+cd "$CRYPTOPP_SOURCE"
+
+# Remove any artifacts from an earlier build.
+make distclean
+
+# Build static and shared libraries, along with the test executable.
+make -j"$JOBS" \
+    CXX="$CXX" \
+    libcryptopp.a \
+    libcryptopp.so \
+    cryptest.exe
+
+# Run Crypto++ self-tests.
+./cryptest.exe v
+
+# Install.
+install_prefix make install PREFIX="$NTL_PREFIX"
+
+cd ..
+
+# ---------------------------------------------------------
 # Configure data
 # ---------------------------------------------------------
 
@@ -273,9 +382,10 @@ cmake -S . -B "$BUILD_DIR" -G Ninja \
     -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
     -DCMAKE_INSTALL_PREFIX="$INSTALL_PREFIX" \
     -DNTL_PREFIX="$NTL_PREFIX" \
-    -DPACKAGE_TESTS="$PACKAGE_TESTS" \
     -DCMAKE_COLOR_DIAGNOSTICS=ON \
-    -DCMAKE_CXX_FLAGS=-fdiagnostics-color=always
+    -DCMAKE_CXX_FLAGS=-fdiagnostics-color=always \
+    -DPACKAGE_TESTS="$PACKAGE_TESTS" \
+    -DDATA_CRYPTO="$DATA_CRYPTO"
 
 # ---------------------------------------------------------
 # Build data
