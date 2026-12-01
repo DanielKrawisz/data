@@ -451,11 +451,8 @@ namespace data::math::number {
     template <endian r, negativity negl, negativity negr, Word word> requires (negl != negr)
     bool operator == (const Z_bytes<r, negl, word> &, const Z_bytes<r, negr, word> &);
 
-    template <endian r, negativity neg, Word word>
-    std::weak_ordering operator <=> (const Z_bytes<r, neg, word> &, const Z_bytes<r, neg, word> &);
-
-    template <endian r, negativity cl, negativity cr, Word word> requires (cl != cr)
-    std::weak_ordering operator <=> (const Z_bytes<r, cl, word> &, const Z_bytes<r, cr, word> &);
+    template <endian rl, endian rr, negativity cl, negativity cr, Word wl, Word wr>
+    std::weak_ordering operator <=> (const Z_bytes<rl, cl, wl> &a, const Z_bytes<rr, cr, wr> &b);
 
     // bounded
     template <bool x, endian r, size_t n, bool y, endian o, size_t z, Word word>

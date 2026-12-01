@@ -76,6 +76,8 @@ namespace CryptoPP {
 
         template <negativity neg, data::hex_case zz> explicit operator hex::integer<neg, zz> () const;
 
+        explicit operator bool ();
+
     };
 
     static_assert (data::NumberSystem<Z, Z>);
@@ -337,7 +339,6 @@ namespace data::math::def {
         if (data::is_zero (u))
             return number::Z_bytes<r, neg, word> {};
 
-        number::Z_bytes<r, neg, word> x;
         size_t new_size;
         size_t bit_width = data::bit_width (u);
         constexpr const size_t word_bits = sizeof (word) * CHAR_BIT;
@@ -352,7 +353,7 @@ namespace data::math::def {
             new_size = (bit_width + word_bits - 1) / word_bits;
         }
 
-        x.resize (new_size);
+        auto x = number::Z_bytes<r, neg, word>::zero (new_size);
         CryptoPP::export_bin (slice<word> {x.data (), x.size ()}, u, r, endian::native, neg);
         return x;
     }
@@ -554,7 +555,7 @@ namespace CryptoPP {
             neg == negativity::nones ? Integer::UNSIGNED : Integer::SIGNED,
             word_order == endian::little ? LITTLE_ENDIAN_ORDER : BIG_ENDIAN_ORDER);
 
-        data::bytestring<U> bytes (input.size ());
+        data::bytestring<U> bytes (input.size (), 0);
 
         // everything goes to native endian so that we
         // can use BC::negate below if we have to.

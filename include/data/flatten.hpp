@@ -177,6 +177,25 @@ namespace data {
         struct product_first_n<0, First, Rest...> {
             static constexpr size_t value = 1;
         };
+
+        template <typename X, size_t depth, size_t product, size_t... size>
+        struct flatten_array_type;
+
+        template <typename X, size_t product, size_t... size>
+        struct flatten_array_type<X, 0, product, size...> {
+            using type = array<X, product, size...>;
+        };
+
+        template <typename X, size_t depth, size_t product, size_t first, size_t... rest>
+        requires (depth != 0)
+        struct flatten_array_type<X, depth, product, first, rest...> {
+            using type = typename flatten_array_type<
+                X,
+                depth - 1,
+                product * first,
+                rest...
+            >::type;
+        };
     }
 
     template <typename X> auto inline flatten (const stack<X> x) {
@@ -207,30 +226,43 @@ namespace data {
         return result;
     }
 
-    template <size_t depth, typename X> auto flatten (const cross<X> &x) {
-        flatten_result_type<cross<X>, depth> result;
+    template <size_t depth, typename X>
+    auto flatten (const cross<X> &x) {
+        using result_type = flatten_result_type<cross<X>, depth>;
+
+        std::vector<wrapped<typename result_type::value_type>> result;
+
         for_each<depth> ([&result] (auto &&n) {
-            result.push_back (n);
+            result.push_back (std::forward<decltype(n)> (n));
         }, x);
-        return result;
+
+        return result_type {std::move (result)};
     }
 
     template <typename X, size_t... size> array<X, array<X, size...>::Size> flatten (const array<X, size...> &x) {
         array<X, array<X, size...>::Size> result;
+
         for_each ([](auto &&r, auto &&i) {
             r = i;
         }, result, x);
+
         return result;
     }
-/*
-    template <size_t depth, typename X, size_t... size> auto flatten (const array<X, size...> &x) {
-        constexpr size_t N = sizeof... (size);
-        static_assert (depth < N, "cannot flatten an array out of existence");
-        // result_type is array<X, product of first depth + 1 parameters, remaining size parameters...>
+
+    template <size_t depth, typename X, size_t... dimensions>
+    auto flatten (const array<X, dimensions...> &x) {
+        constexpr size_t N = sizeof... (dimensions);
+        constexpr size_t D = depth < N ? depth : N - 1;
+
+        using result_type = typename flatten_array_type<
+            X, D, dimensions...
+            >::type;
+
         result_type result;
-        for_each ([](auto &&r, auto &&i) {
-            r = i;
-        }, result, x);
+
+        for (int i = 0; i < array<X, dimensions...>::Size; i++)
+            result.Values[i] = x.Values[i];
+
         return result;
-    }*/
+    }
 }

@@ -7,8 +7,11 @@
 #include <data/numbers.hpp>
 #include <data/complex.hpp>
 
+#include <data/math/infinite.hpp>
+
 #include <data/math/number/modular.hpp>
 #include <data/math/algebra/finite_field.hpp>
+#include <data/math/algebra/GF2X.hpp>
 
 #include <data/math/permutation.hpp>
 #include <data/math/polynomial.hpp>
@@ -20,9 +23,12 @@
 #include <data/math/number/NTL/roots.hpp>
 
 namespace data {
+    template <Number U> using limits = std::conditional_t<Unsigned<U>, math::unsigned_limit<U>, math::signed_limit<U>>;
+
     // modular numbers
     template <auto M, typename N = decltype (M)> using modular = math::number::modular<M, N>;
     template <auto P, typename N = decltype (P)> using prime_field = math::prime_field<P, N>;
+    template <auto P, typename N = decltype (P)> using GF2 = math::GF2<P, N>;
     
     // fractions
     template <typename Z> using fraction = math::fraction<Z>;

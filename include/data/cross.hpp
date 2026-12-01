@@ -7,7 +7,6 @@
 #include <data/sequence.hpp>
 #include <data/slice.hpp>
 #include <data/valid.hpp>
-#include <data/stream.hpp>
 
 namespace data {
     
@@ -15,24 +14,57 @@ namespace data {
     // Cross resembles a vector with the ability to resize removed.
     // Other improvements include: being able to index from the end with
     // negative numbers as well as from the beginning.
-    // TODO: intead of using a vector, we need something
-    // that will lazily initilize the pointer so that
-    // the empty cross can be used in a constexpr expression.
-    template <std::default_initializable X> struct cross : std::vector<wrapped<X>> {
-        constexpr cross ();
-        explicit cross (size_t size);
-        explicit cross (size_t size, X fill);
+    template <std::default_initializable X> struct cross;
+
+    template <std::equality_comparable X> bool operator == (const cross<X> &, const cross<X> &);
+
+    template <typename X> cross<X> operator * (const cross<X> &, const cross<X> &);
+
+    template <std::default_initializable X> struct cross : protected std::vector<wrapped<X>> {
+
+        using vector = std::vector<wrapped<X>>;
+        using value_type = X;
+        using vector::size_type;
+
+        cross () = default;
+        cross (size_t capacity): vector {} {
+            this->reserve (capacity);
+        }
+
+        cross (vector &&v) : vector {v} {}
+
+        cross (const cross &) = default;
+        cross (cross &&) = default;
+        cross &operator = (const cross &) = default;
+        cross &operator = (cross &&) = default;
+
+        explicit cross (size_t size, const X &fill);
+        explicit cross (size_t size, function<X (size_t)>);
+        explicit cross (size_t begin, size_t end, function<X (size_t)>);
+        explicit cross (size_t begin, size_t end, size_t interval, function<X (size_t)>);
         
         cross (std::initializer_list<X> x);
-        
-        template<Sequence list>
-        explicit cross (list l);
+
+        // construct from a sequence or iterable type whose value
+        // can be converted to X.
+        template<class list>
+        requires (Sequence<list> && ImplicitlyConvertible<first_return_type<list>, X>) ||
+            (ConstIterable<list> && ImplicitlyConvertible<decltype (*std::begin(std::declval<const list &> ())), X>)
+        static cross from (const list &l);
+
+        template<class F, class list> requires (Sequence<list> &&
+            std::invocable<F&, first_return_type<list>> &&
+            ImplicitlyConvertible<std::invoke_result_t<F&, first_return_type<list>>, X>) ||
+            (ConstIterable<list> &&
+            std::invocable<F&, decltype(*std::begin(std::declval<const list&>()))> &&
+            ImplicitlyConvertible<std::invoke_result_t<F&, decltype(*std::begin(std::declval<const list&>()))>, X>)
+        static cross lift (F &&f, const list &l);
         
         bool valid () const;
         
-        X &operator [] (int i);
+        X &operator [] (size_t i);
         
-        const X &operator [] (int i) const;
+        const X &operator [] (size_t i) const;
         
         explicit operator slice<X> ();
         explicit operator slice<const X> () const;
@@ -42,34 +74,81 @@ namespace data {
 
         slice<const X> range (int) const;
         slice<const X> range (int, int) const;
-        
-        cross (std::vector<X> &&v) : std::vector<X> {v} {}
-        
+
+        using iterator = vector::iterator;
+        using const_iterator = vector::const_iterator;
+        using reverse_iterator = vector::reverse_iterator;
+        using const_reverse_iterator = vector::const_reverse_iterator;
+
+        using vector::size;
+        using vector::data;
+        using vector::empty;
+        using vector::at;
+
+        using vector::front;
+        using vector::back;
+
+        using vector::begin;
+        using vector::end;
+
+        using vector::cbegin;
+        using vector::cend;
+
+        using vector::rbegin;
+        using vector::rend;
+
+        using vector::crbegin;
+        using vector::crend;
+
+        using vector::push_back;
+        using vector::emplace_back;
+        using vector::pop_back;
+        using vector::insert;
+
+        const vector &std_vector () const noexcept {
+            return *this;
+        }
+
+        vector copy_std_vector () const {
+            return static_cast<const vector &> (*this);
+        }
+
     protected:
+
         void fill (const X &x) {
             for (X& z : *this) z = x;
         }
+
+        //explicit cross (size_t size) : vector (size) {}
         
     };
+
+    template <std::equality_comparable X> bool operator == (const cross<X> &a, const cross<X> &b) {
+        if (a.size () != b.size ()) return false;
+        for (int i = 0; i < a.size (); i++) if (a[i] != b[i]) return false;
+        return true;
+    }
     
     template <typename X>
     cross<X> drop (const cross<X> &x, size_t size) {
-        cross<X> n;
-        if (size >= x.size ()) return n;
-        n.resize (x.size () - size);
+        if (size >= x.size ()) return cross<X> {};
+        std::vector<X> n (x.size () - size);
+
         auto i = x.begin () + size;
+
         for (X &z : n) {
             z = *i;
             i++;
         }
-        return n;
+
+        return cross<X> (std::move (n));
     }
 
-    template <typename X>
+    template <std::default_initializable X>
     std::ostream &operator << (std::ostream &o, const cross<X> &s);
 
     template <std::default_initializable X>
-    X &cross<X>::operator [] (int i) {
+    X &cross<X>::operator [] (size_t i) {
         size_t size = this->size ();
         if (size == 0) throw out_of_range {"cross size 0"};
         if (i < 0 || i >= size) return this->operator [] ((i + size) % size);
@@ -83,15 +162,15 @@ namespace data {
     }
 
     template <std::default_initializable X>
-    const X &cross<X>::operator [] (int i) const {
+    const X &cross<X>::operator [] (size_t i) const {
         size_t size = this->size ();
         if (size == 0) throw out_of_range {"cross size 0"};
         if (i < 0 || i >= size) return this->operator [] ((i + size) % size);
         return std::vector<X>::operator [] (i);
     }
-    
-    template <std::default_initializable X>
-    std::ostream &operator << (std::ostream &o, const cross<X> &s) {
+
+    template <ConstIterable V>
+    std::ostream &print_screen_iterable (std::ostream &o, const V &s) {
         auto b = s.begin ();
         o << "[";
         while (true) {
@@ -103,30 +182,15 @@ namespace data {
     }
     
     template <std::default_initializable X>
-    constexpr inline cross<X>::cross () : std::vector<X> {} {}
-    
-    template <std::default_initializable X>
-    inline cross<X>::cross (size_t size) : std::vector<X> (size) {}
-    
-    template <std::default_initializable X>
-    inline cross<X>::cross (size_t size, X fill) : std::vector<X> (size) {
-        for (auto it = std::vector<X>::begin (); it < std::vector<X>::end (); it++) *it = fill;
+    std::ostream inline &operator << (std::ostream &o, const cross<X> &s) {
+        return print_screen_iterable (o, s);
     }
     
     template <std::default_initializable X>
-    inline cross<X>::cross (std::initializer_list<X> x) : std::vector<X> {x} {}
+    inline cross<X>::cross (size_t size, const X &fill) : vector (size, fill) {}
     
     template <std::default_initializable X>
-    template<Sequence list>
-    cross<X>::cross (list l) : cross {} {
-        std::vector<X>::resize (data::size (l));
-        auto b = std::vector<X>::begin ();
-        while (!l.empty ()) {
-            *b = l.first ();
-            l = l.rest ();
-            b++;
-        }
-    }
+    inline cross<X>::cross (std::initializer_list<X> x) : vector {x} {}
     
     template <std::default_initializable X>
     inline cross<X>::operator slice<X> () {
@@ -141,6 +205,88 @@ namespace data {
     template <std::default_initializable X>
     inline slice<X> cross<X>::range (int b, int e) {
         return operator slice<X> ().range (e);
+    }
+
+    template <std::default_initializable X>
+    cross<X>::cross (size_t size, function<X (size_t)> f)
+        : vector (size)
+    {
+        for (size_t i = 0; i < size; ++i)
+            vector::operator[] (i) = f (i);
+    }
+
+    template <std::default_initializable X>
+    cross<X>::cross (size_t begin, size_t end, function<X (size_t)> f)
+        : cross (begin, end, 1, std::move (f)) {}
+
+    template <std::default_initializable X>
+    cross<X>::cross (size_t begin, size_t end, size_t interval, function<X (size_t)> f)
+        : vector ()
+    {
+        if (interval == 0)
+            throw std::invalid_argument ("cross: interval cannot be zero.");
+
+        if (begin >= end)
+            return;
+
+        const size_t size = 1 + (end - 1 - begin) / interval;
+
+        vector::resize (size);
+
+        for (size_t i = 0, j = begin; i < size; ++i, j += interval)
+            vector::operator[] (i) = f (j);
+    }
+
+    template<std::default_initializable X>
+    template<class list>
+    requires (Sequence<list> && ImplicitlyConvertible<first_return_type<list>, X>) ||
+        (ConstIterable<list> && ImplicitlyConvertible<decltype (*std::begin(std::declval<const list &> ())), X>)
+    cross<X> cross<X>::from (const list &l) {
+        vector v;
+
+        if constexpr (Sequence<list>) {
+            v.reserve (data::size (l));
+
+            auto s = l;
+            while (data::size (s) > 0) {
+                v.emplace_back (data::first (s));
+                s = data::rest (s);
+            }
+
+        } else if constexpr (ConstIterable<list>) {
+            for (const auto &x : l)
+                v.emplace_back (x);
+        }
+
+        return cross<X> (std::move (v));
+    }
+
+    template<std::default_initializable X>
+        template<class F, class list>
+        requires (Sequence<list> &&
+        std::invocable<F &, first_return_type<list>> &&
+        ImplicitlyConvertible<std::invoke_result_t<F &, first_return_type<list>>, X>) ||
+        (ConstIterable<list> &&
+        std::invocable<F &, decltype (*std::begin(std::declval<const list &>()))> &&
+        ImplicitlyConvertible<std::invoke_result_t<F &, decltype (*std::begin(std::declval<const list &>()))>, X>)
+    cross<X> cross<X>::lift (F&& f, const list& l) {
+
+        vector v;
+
+        if constexpr (Sequence<list>) {
+            v.reserve (data::size (l));
+
+            auto s = l;
+            while (data::size (s) > 0) {
+                v.emplace_back (std::invoke (f, first (s)));
+                s = rest (s);
+            }
+        } else if constexpr (ConstIterable<list>) {
+            for (const auto &x : l)
+                v.emplace_back (std::invoke (f, x));
+        }
+
+        return cross { std::move (v) };
     }
     
 }

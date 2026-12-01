@@ -11,7 +11,7 @@ namespace data::encoding::hex {
     maybe<bytes> read (string_view x) {
         if ((x.size () & 1)) return {};
 
-        bytes b (x.size () / 2);
+        std::vector<byte> b (x.size () / 2);
 
         try {
             decode (x.begin (), x.end (), b.begin ());
@@ -19,7 +19,7 @@ namespace data::encoding::hex {
             return {};
         }
 
-        return b;
+        return {bytes (std::move (b))};
     }
 
     void write_hex (string &output, byte_slice sourceBytes, letter_case q) {
@@ -30,7 +30,7 @@ namespace data::encoding::hex {
     string write (byte_slice sourceBytes, endian::order r, letter_case q) {
         if (r == endian::big) return write (sourceBytes, q);
 
-        bytes reversed (sourceBytes.size ());
+        std::vector<byte> reversed (sourceBytes.size ());
         std::copy (sourceBytes.rbegin (), sourceBytes.rend (), reversed.begin ());
         return write (reversed, q);
     }
@@ -60,12 +60,14 @@ namespace data::encoding::hex {
     }
 
     string::operator bytes () const {
-        if (!this->valid ()) throw invalid {} << ": " << *this;
-        if (this->size () % 2 != 0)
-            throw invalid {} << ": invalid hex string size " << this->size ();
 
-        bytes z (this->size () / 2);
+        if (!this->valid ())
+            throw invalid {} << ": " << *this;
+
+        std::vector<byte> z (this->size () / 2);
+
         decode (this->begin (), this->end (), z.data ());
-        return z;
+
+        return bytes (std::move (z));
     }
 }

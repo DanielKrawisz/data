@@ -18,18 +18,44 @@
 
 namespace data {
 
+    template <size_t size>
+    consteval auto uint_word ()
+    {
+        static_assert (size > 0);
+
+        if constexpr (size % sizeof (uint64_t) == 0)
+            return uint64_t {};
+        else if constexpr (size % sizeof (uint32_t) == 0)
+            return uint32_t {};
+        else if constexpr (size % sizeof (uint16_t) == 0)
+            return uint16_t {};
+        else if constexpr (size % sizeof (uint8_t) == 0)
+            return uint8_t {};
+        else
+            static_assert (size == 0, "Unsupported integer size.");
+    }
+
+    template <size_t size>
+    using uint = std::conditional_t<
+        size / sizeof (decltype (uint_word<size> ())) == 1,
+        decltype (uint_word<size> ()),
+        math::ubound<
+            endian::little,
+            size / sizeof (decltype (uint_word<size> ())),
+            decltype (uint_word<size> ())>>;
+
     // fixed size numbers of any size, similar to the
     // built-in types.
-    template <size_t size, std::unsigned_integral word = byte>
+    template <size_t size, Word word = byte>
     using int_little = math::bound_little<size, word>;
 
-    template <size_t size, std::unsigned_integral word = byte>
+    template <size_t size, Word word = byte>
     using int_big = math::bound_big<size, word>;
 
-    template <size_t size, std::unsigned_integral word = byte>
+    template <size_t size, Word word = byte>
     using uint_little = math::ubound_little<size, word>;
 
-    template <size_t size, std::unsigned_integral word = byte>
+    template <size_t size, Word word = byte>
     using uint_big = math::ubound_big<size, word>;
 
     using  uint80  = math::ubound<endian::little, 5, uint16>;

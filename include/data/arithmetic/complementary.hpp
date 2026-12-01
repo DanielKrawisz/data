@@ -192,7 +192,7 @@ namespace data::arithmetic {
     template <endian r, negativity c, std::integral word>
     bytestring<word> bit_and (slice<const word> a, slice<const word> b) {
         if (a.size () < b.size ()) return bit_and<r, c> (b, a);
-        bytestring<word> result (a.size ());
+        bytestring<word> result (a.size (), 0);
         std::copy (a.begin (), a.end (), result.begin ());
         bit_and<r, c> (result, b);
         return result;
@@ -201,7 +201,7 @@ namespace data::arithmetic {
     template <endian r, negativity c, std::integral word>
     bytestring<word> bit_or (slice<const word> a, slice<const word> b) {
         if (a.size () < b.size ()) return bit_or<r, c> (b, a);
-        bytestring<word> result (a.size ());
+        bytestring<word> result (a.size (), 0);
         std::copy (a.begin (), a.end (), result.begin ());
         bit_or<r, c> (result, b);
         return result;
@@ -210,7 +210,7 @@ namespace data::arithmetic {
     template <endian r, negativity c, std::integral word>
     bytestring<word> bit_xor (slice<const word> a, slice<const word> b) {
         if (a.size () < b.size ()) return bit_xor<r, c> (b, a);
-        bytestring<word> result (a.size ());
+        bytestring<word> result (a.size (), 0);
         std::copy (a.begin (), a.end (), result.begin ());
         bit_xor<r, c> (result, b);
         return result;

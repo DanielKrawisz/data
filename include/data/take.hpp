@@ -22,19 +22,20 @@ namespace data::functional {
 
 namespace data {
 
+    // take the first size elements from n.
     template <typename T>
     T take (const T &n, size_t size) {
         if constexpr (Queue<T>) return functional::take_queue (n, size);
         else if constexpr (Stack<T>) return functional::take_stack (n, size);
         else if constexpr (Iterable<T>) {
-            if (size > data::size (n)) {
+            if (size >= data::size (n)) {
                 auto z = n;
                 return z;
             }
 
             // NOTE: we don't actually know that we can make something of a given size like this.
             // this works for std::vectors and things like that.
-            T z (size);
+            T z (size, {});
             std::copy (n.begin (), n.begin () + size, z.begin ());
             return z;
         }

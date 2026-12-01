@@ -397,12 +397,11 @@ namespace data::math {
 
     }
 
-
     template <Ring X, size_t dim, size_t order> requires (order <= dim)
     template <bool is_const, typename val, typename ex>
     exterior<X, dim, order>::it<is_const, val, ex>::value_type inline
     &exterior<X, dim, order>::it<is_const, val, ex>::operator * () const {
-        cross<size_t> indices = cross<size_t> (first (Indices));
+        cross<size_t> indices = cross<size_t>::from (first (Indices));
         return exterior_get<order> (*Exterior, indices);
     }
 

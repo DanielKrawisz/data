@@ -58,7 +58,7 @@ namespace data {
     map<key, value> apply_at (const map<key, value> &m, const key &k, function<value (const value &)> f);
 
     template <typename X> cross<X> replace (const cross<X> &x, replacements<X> r) {
-        cross<X> result (x.size ());
+        std::vector<X> result (x.size ());
         for (size_t i = 0; i < x.size (); i++) {
             bool replaced = false;
             for (const pair<X> &rr : r) if (rr.first == x[i]) {
@@ -68,7 +68,7 @@ namespace data {
             }
             if (!replaced) result[i] = x[i];
         }
-        return result;
+        return cross<X> (std::move (result));
     }
 
     template <typename X, size_t ...sizes> array<X, sizes...> replace (const array<X, sizes...> &x, replacements<X> r) {

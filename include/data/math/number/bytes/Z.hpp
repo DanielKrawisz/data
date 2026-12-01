@@ -358,10 +358,11 @@ namespace data::math::number {
     Z_bytes_BC<r, word> inline &operator *= (Z_bytes_BC<r, word> &x, I n) {
         return x = x * n;
     }
-    
+
     // check if the number is negative, and then do bit shift on the absolute value.
     template <endian r, Word word>
     Z_bytes<r, negativity::BC, word> operator << (const Z_bytes<r, negativity::BC, word> &x, int n) {
+
         if (n < 0) return x >> -n;
         if (n == 0) return x;
         if (is_zero (x)) return Z_bytes<r, negativity::BC, word> {};
@@ -371,6 +372,7 @@ namespace data::math::number {
         result = extend (result, result.size () + ((n + 7) / 8));
         result.words ().bit_shift_left (static_cast<uint32> (n));
         return neg ? -result : trim (result);
+
     }
     
     template <endian r, Word word>
@@ -715,11 +717,6 @@ namespace data::math::number {
         return Z_bytes<r, c, word> (std::move (arithmetic::extend<r, c, word> (x, size)));
     }
     
-    template <endian r, negativity neg, Word word>
-    std::weak_ordering inline operator <=> (const Z_bytes<r, neg, word> &a, const Z_bytes<r, neg, word> &b) {
-        return arithmetic::compare<neg> (a.words (), b.words ());
-    }
-    
     template <endian r, negativity c, Word word, std::integral I>
     std::weak_ordering inline operator <=> (const Z_bytes<r, c, word> &a, I i) {
         if constexpr (c == negativity::nones && std::signed_integral<I>)
@@ -739,9 +736,11 @@ namespace data::math::number {
         return a == Z_bytes<r, cl, word> (b);
     }
 
-    template <endian r, negativity cl, negativity cr, Word word> requires (cl != cr)
-    std::weak_ordering inline operator <=> (const Z_bytes<r, cl, word> &a, const Z_bytes<r, cr, word> &b) {
-        return a <=> Z_bytes<r, cl, word> (b);
+    template <endian rl, endian rr, negativity cl, negativity cr, Word wl, Word wr>
+    std::weak_ordering operator <=> (const Z_bytes<rl, cl, wl> &a, const Z_bytes<rr, cr, wr> &b) {
+        if constexpr (rl == rr && cl == cr && Same<wl, wr>)
+            return arithmetic::compare<cl> (a.words (), b.words ());
+        else return a <=> convert<Z_bytes<rl, cl, wl>> (b);
     }
     
     template <endian r, Word word>
@@ -1016,8 +1015,7 @@ namespace data::math::number {
     
     template <endian r, Word word>
     Z_bytes<r, negativity::BC, word>::operator Z_bytes<encoding::endian::opposite (r), negativity::BC, word> () const {
-        Z_bytes<encoding::endian::opposite (r), negativity::BC, word> n;
-        n.resize (this->size ());
+        auto n = Z_bytes<encoding::endian::opposite (r), negativity::BC, word>::zero (this->size ());
         std::copy (this->words ().begin (), this->words ().end (), n.begin ());
         return n;
     }

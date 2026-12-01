@@ -13,13 +13,13 @@ namespace data::math {
         negativity ToNeg,
         negativity FromNeg,
         std::unsigned_integral InWord,
-        std::unsigned_integral OutWord
-    >
+        std::unsigned_integral OutWord>
     void expect_port_bits (
         const bytestring<InWord> & input,
         const bytestring<OutWord> & expected
     ) {
-        bytestring<OutWord> output (expected.size ());
+
+        bytestring<OutWord> output (expected.size (), 0);
 
         def::port_bits<ToNeg, FromNeg> (
             output.begin (),
@@ -31,49 +31,40 @@ namespace data::math {
         EXPECT_EQ (output, expected)
             << "test port_bits; input size = " << input
             << "; output size = " << output.size ();
+
     }
 
     TEST (Conversions, twos_negative_one_widening) {
 
-        bytestring<uint8_t> input {
-            0xff
-        };
+        bytestring<uint8_t> input {0xff};
 
         // 8-bit two's complement -1 -> 16-bit two's complement -1.
         expect_port_bits<
             negativity::twos,
-            negativity::twos
-        > (
+            negativity::twos> (
             input,
-            bytestring<uint16_t> {0xffff}
-        );
+            bytestring<uint16_t> {0xffff});
 
         // 8-bit two's complement -1 -> 32-bit two's complement -1.
         expect_port_bits<
             negativity::twos,
-            negativity::twos
-        > (
+            negativity::twos> (
             input,
-            bytestring<uint32_t> {0xffffffff}
-        );
+            bytestring<uint32_t> {0xffffffff});
 
         // 8-bit two's complement -1 -> 16-bit BC -1.
         expect_port_bits<
             negativity::BC,
-            negativity::twos
-        > (
+            negativity::twos> (
             input,
-            bytestring<uint16_t> {0x8001}
-        );
+            bytestring<uint16_t> {0x8001});
 
         // 8-bit two's complement -1 -> 32-bit BC -1.
         expect_port_bits<
             negativity::BC,
-            negativity::twos
-        > (
+            negativity::twos> (
             input,
-            bytestring<uint32_t> {0x80000001}
-        );
+            bytestring<uint32_t> {0x80000001});
     }
 
     TEST (Conversions, twos_negative_one_longer_output) {
@@ -84,23 +75,19 @@ namespace data::math {
 
             expect_port_bits<
                 negativity::twos,
-                negativity::twos
-            > (input, bytestring<uint8_t> {0xff, 0xff});
+                negativity::twos> (input, bytestring<uint8_t> {0xff, 0xff});
 
             expect_port_bits<
                 negativity::twos,
-                negativity::twos
-            > (input, bytestring<uint8_t> {
+                negativity::twos> (input, bytestring<uint8_t> {
                 0xff, 0xff, 0xff, 0xff
             });
 
             expect_port_bits<
                 negativity::twos,
-                negativity::twos
-            > (input, bytestring<uint8_t> {
+                negativity::twos> (input, bytestring<uint8_t> {
                 0xff, 0xff, 0xff, 0xff,
-                0xff, 0xff, 0xff, 0xff
-            });
+                0xff, 0xff, 0xff, 0xff});
         }
 
         // 16-bit words.
@@ -109,23 +96,18 @@ namespace data::math {
 
             expect_port_bits<
                 negativity::twos,
-                negativity::twos
-            > (input, bytestring<uint16_t> {0xffff, 0xffff});
+                negativity::twos> (input, bytestring<uint16_t> {0xffff, 0xffff});
 
             expect_port_bits<
                 negativity::twos,
-                negativity::twos
-            > (input, bytestring<uint16_t> {
-                0xffff, 0xffff, 0xffff, 0xffff
-            });
+                negativity::twos> (input, bytestring<uint16_t> {
+                0xffff, 0xffff, 0xffff, 0xffff});
 
             expect_port_bits<
                 negativity::twos,
-                negativity::twos
-            > (input, bytestring<uint16_t> {
+                negativity::twos> (input, bytestring<uint16_t> {
                 0xffff, 0xffff, 0xffff, 0xffff,
-                0xffff, 0xffff, 0xffff, 0xffff
-            });
+                0xffff, 0xffff, 0xffff, 0xffff});
         }
 
         // 32-bit words.
@@ -134,28 +116,22 @@ namespace data::math {
 
             expect_port_bits<
                 negativity::twos,
-                negativity::twos
-            > (input, bytestring<uint32_t> {
-                0xffffffff, 0xffffffff
-            });
+                negativity::twos> (input, bytestring<uint32_t> {
+                0xffffffff, 0xffffffff});
 
             expect_port_bits<
                 negativity::twos,
-                negativity::twos
-            > (input, bytestring<uint32_t> {
+                negativity::twos> (input, bytestring<uint32_t> {
                 0xffffffff, 0xffffffff,
-                0xffffffff, 0xffffffff
-            });
+                0xffffffff, 0xffffffff});
 
             expect_port_bits<
                 negativity::twos,
-                negativity::twos
-            > (input, bytestring<uint32_t> {
+                negativity::twos> (input, bytestring<uint32_t> {
                 0xffffffff, 0xffffffff,
                 0xffffffff, 0xffffffff,
                 0xffffffff, 0xffffffff,
-                0xffffffff, 0xffffffff
-            });
+                0xffffffff, 0xffffffff});
         }
     }
 

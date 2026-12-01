@@ -89,6 +89,8 @@ namespace OpenSSL {
 
         template <negativity neg, data::hex_case zz> explicit operator hex::integer<neg, zz> () const;
 
+        explicit operator bool ();
+
         explicit Z (ZZ z);
 
         ZZ Value;
@@ -344,7 +346,6 @@ namespace data::math::def {
 
         if (data::is_zero (u)) return number::Z_bytes<r, neg, word> {};
 
-        number::Z_bytes<r, neg, word> x;
         size_t new_size;
         size_t bit_width = data::bit_width (u);
         constexpr const size_t word_bits = sizeof (word) * CHAR_BIT;
@@ -358,7 +359,7 @@ namespace data::math::def {
             new_size = (bit_width + word_bits - 1) / word_bits;
         }
 
-        x.resize (new_size);
+        auto x = number::Z_bytes<r, neg, word>::zero (new_size);
 
         OpenSSL::export_bin (slice<word> {x.data (), x.size ()}, u.Value, r, endian::native, neg);
         return x;
@@ -541,7 +542,7 @@ namespace OpenSSL {
             input.size () * sizeof (U),
             nullptr);
 
-        data::bytestring<U> bytes (input.size ());
+        data::bytestring<U> bytes (input.size (), 0);
 
         // make word order endian::big from here on.
         // switch byte_order to native if necessary.
@@ -620,8 +621,8 @@ namespace OpenSSL {
 
                 if (size * CHAR_BIT < bit_width) throw data::exception {} << "openssl BIGNUM * is too low to fit into size " << size;
 
-                data::bytestring<unsigned char> temp;
-                temp.resize (size + 1);
+                data::bytestring<unsigned char> temp (size + 1, 0);
+
                 if (BN_signed_bn2bin (x, temp.data (), size + 1) < 0)
                     throw data::exception {} << "cannot export openssl integer into size " << size;
                 std::copy (temp.begin () + 1, temp.end (), bytes);

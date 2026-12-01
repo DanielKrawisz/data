@@ -29,70 +29,87 @@ namespace {
     };
 
     TEST_F (Stream, WriteUint16Big) {
+
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
         writer << uint16_big {0x1000};
         EXPECT_THAT (test, ::testing::ElementsAre (0x10, 00, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
         writer << uint16_big {0x233f};
         EXPECT_THAT (test, ::testing::ElementsAre (0x10, 00, 0x23, 0x3F, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
+
     }
 
     TEST_F (Stream, WriteUint16Little) {
+
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
         writer << uint16_little {0x1000};
         EXPECT_THAT (test, ::testing::ElementsAre (00,0x10,3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
         writer << uint16_little {0x233f};
         EXPECT_THAT (test, ::testing::ElementsAre (00,0x10,0x3F, 0x23, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
+
     }
 
     TEST_F (Stream, WriteInt16Big) {
+
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
         writer << int16_big {4096};
         EXPECT_THAT (test, ::testing::ElementsAre (0x10,00,3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
         writer << int16_big {-9023};
         EXPECT_THAT (test, ::testing::ElementsAre (0x10,00,0xDC, 0xC1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
+
     }
 
     TEST_F (Stream, WriteInt16Little) {
+
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
         writer << int16_little {4096};
         EXPECT_THAT (test, ::testing::ElementsAre (00, 0x10,3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
         writer << int16_little {-9023};
         EXPECT_THAT (test, ::testing::ElementsAre (00, 0x10,0xC1, 0xDC, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
+
     }
     
     TEST_F (Stream, SliceWriteUint32Big) {
+
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
         writer << uint32_big {2859322050};
         EXPECT_THAT (test, ::testing::ElementsAre (0xAA, 0x6D,0xCA, 0xC2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
         writer << uint32_big {2805395218};
         EXPECT_THAT (test, ::testing::ElementsAre (0xAA,0x6D,0xCA, 0xC2, 0xA7, 0x36, 0xEF, 0x12, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
+
     }
     
     TEST_F (Stream, WriteUint32Little) {
+
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
         writer << uint32_little {2859322050};
         EXPECT_THAT (test, ::testing::ElementsAre (0xC2,0xCA,0x6D,0xAA , 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
         writer << uint32_little {2805395218};
         EXPECT_THAT (test, ::testing::ElementsAre (0xC2,0xCA,0x6D,0xAA , 0x12, 0xEF, 0x36, 0xA7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
+
     }
     
     TEST_F (Stream, WriteInt32Big) {
+
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
         writer << int32_big {(int32_t)2859322050};
         EXPECT_THAT (test, ::testing::ElementsAre (0xAA,0x6D,0xCA, 0xC2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
         writer << int32_big {(int32_t)-280539521};
         EXPECT_THAT (test, ::testing::ElementsAre (0xAA,0x6D,0xCA, 0xC2, 0xEF, 0x47, 0x4E, 0x7F, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
+
     }
     
     TEST_F (Stream, WriteInt32Little) {
+
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
         writer << int32_little {(int32_t)2859322050};
         EXPECT_THAT (test, ::testing::ElementsAre (0xC2,0xCA,0x6D,0xAA , 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
         writer << int32_little {(int32_t)-280539521};
         EXPECT_THAT (test, ::testing::ElementsAre (0xC2,0xCA,0x6D,0xAA , 0x7F, 0x4E, 0x47, 0xEF, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
+
     }
     
     TEST_F (Stream, WriteUint64Big) {
+
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
         writer << uint64_big {2387559956438732708};
         EXPECT_THAT (test, ::testing::ElementsAre (0x21,0x22,0x51, 0x21, 0x6B, 0x7A, 0x4F, 0xA4, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
@@ -100,9 +117,11 @@ namespace {
         EXPECT_THAT (test, ::testing::ElementsAre (0x21,0x22,0x51, 0x21, 0x6B, 0x7A, 0x4F, 0xA4, 0xF8, 0x6C, 0x24, 0x8A, 0xBC, 0xD8, 0xEF, 0x5A, 17, 18, 19, 20));
         auto o = uint64_big (17906342797856292348ull);
         EXPECT_THROW (writer << o, end_of_stream);
+
     }
     
     TEST_F (Stream, WriteUint64Little) {
+
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
         writer << uint64_little {2387559956438732708};
         EXPECT_THAT (test, ::testing::ElementsAre (0xA4,0x4F,0x7A, 0x6B, 0x21, 0x51, 0x22, 0x21, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
@@ -113,6 +132,7 @@ namespace {
     }
     
     TEST_F (Stream, WriteInt64Big) {
+
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
         writer << int64_big {2387559956438732708};
         EXPECT_THAT (test, ::testing::ElementsAre (0x21,0x22,0x51, 0x21, 0x6B, 0x7A, 0x4F, 0xA4, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
@@ -123,6 +143,7 @@ namespace {
     }
     
     TEST_F (Stream, WriteInt64Little) {
+
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
         writer << int64_little {2387559956438732708};
         EXPECT_THAT (test, ::testing::ElementsAre (0xA4,0x4F,0x7A, 0x6B, 0x21, 0x51, 0x22, 0x21, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
@@ -130,9 +151,11 @@ namespace {
         EXPECT_THAT (test, ::testing::ElementsAre (0xA4,0x4F,0x7A, 0x6B, 0x21, 0x51, 0x22, 0x21, 0xAB, 0x81, 0x1D, 0xED, 0xBE, 0x62, 0x28, 0xE7, 17, 18, 19, 20));
         auto o = int64_little {static_cast<long> (17906342797856292348ull)};
         EXPECT_THROW (writer << o, end_of_stream);
+
     }
     
     TEST_F (Stream, ReadUint16Big) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
         uint16_big testUint;
         reader >> testUint;
@@ -142,6 +165,7 @@ namespace {
     }
     
     TEST_F (Stream, ReadUint16Little) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
         uint16_little testUint;
         reader >> testUint;
@@ -151,60 +175,73 @@ namespace {
     }
     
     TEST_F (Stream, ReadInt16Big) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
         int16_big testUint;
         reader >> testUint;
         EXPECT_EQ (testUint, 258);
         reader >> testUint;
         EXPECT_EQ (testUint, 772);
+
     }
     
     TEST_F (Stream, ReadInt16Little) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
         int16_little testUint;
         reader >> testUint;
         EXPECT_EQ (testUint,513);
         reader >> testUint;
         EXPECT_EQ (testUint,1027);
+
     }
     
     TEST_F (Stream, ReadUint32Big) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
         uint32_big testUint;
         reader >> testUint;
         EXPECT_EQ (testUint, 16909060);
         reader >> testUint;
         EXPECT_EQ (testUint, 84281096);
+
     }
     
     TEST_F (Stream, ReadUint32Little) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
         uint32_little testUint;
         reader >> testUint;
         EXPECT_EQ (testUint, 67305985);
         reader >> testUint;
         EXPECT_EQ (testUint, 134678021);
+
     }
     
     TEST_F (Stream, ReadInt32Big) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
         int32_big testUint;
         reader >> testUint;
         EXPECT_EQ (testUint, 16909060);
         reader >> testUint;
         EXPECT_EQ (testUint, 84281096);
+
     }
     
     TEST_F (Stream, ReadInt32Little) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
         int32_little testUint;
         reader >> testUint;
         EXPECT_EQ (testUint, 67305985);
         reader >> testUint;
         EXPECT_EQ (testUint, 134678021);
+
     }
     
     TEST_F (Stream, ReadUint64Big) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
         uint64_big testUint;
         reader >> testUint;
@@ -216,6 +253,7 @@ namespace {
     }
     
     TEST_F (Stream, ReadUint64Little) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
         uint64_little testUint;
         reader >> testUint;
@@ -223,9 +261,11 @@ namespace {
         reader >> testUint;
         EXPECT_EQ (testUint, 1157159078456920585);
         EXPECT_THROW (reader >> testUint, end_of_stream);
+
     }
     
     TEST_F (Stream, ReadInt64Big) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
         int64_big testUint;
         reader >> testUint;
@@ -237,6 +277,7 @@ namespace {
     }
     
     TEST_F (Stream, ReadInt64Little) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
         int64_little  testUint;
         reader >> testUint;
@@ -244,32 +285,40 @@ namespace {
         reader >> testUint;
         EXPECT_EQ (testUint, 1157159078456920585);
         EXPECT_THROW (reader >> testUint, end_of_stream);
+
     }
     
     TEST_F (Stream, ReadBytes) {
+
         iterator_reader reader (sliceTestRead.begin (), sliceTestRead.end ());
-        bytes testUint (4);
+        bytes testUint (4, 0);
         reader >> testUint;
         EXPECT_THAT (testUint, ::testing::ElementsAre (01, 02, 03, 04));
+
     }
     
     TEST_F (Stream, GetPositiveRange) {
+
         EXPECT_THAT (sliceTestWrite.range (2, 5), ::testing::ElementsAre (3, 4, 5));
         EXPECT_THAT (sliceTestWrite.range (0, 5), ::testing::ElementsAre (1, 2, 3, 4, 5));
         EXPECT_THAT (sliceTestWrite.range (15, 19), ::testing::ElementsAre (16, 17, 18, 19));
         EXPECT_THAT (sliceTestWrite.range (15, 20), ::testing::ElementsAre (16, 17, 18, 19, 20));
         EXPECT_THAT (sliceTestWrite.range (0, 22), ::testing::ElementsAre ());
+
     }
     
     TEST_F (Stream, ReadUpToNegative) {
+
         EXPECT_THAT (sliceTestWrite.range (0,-4), ::testing::ElementsAre (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16));
         EXPECT_THAT (sliceTestWrite.range (5,-12), ::testing::ElementsAre (6,7,8));
 
     }
     
     TEST_F (Stream, ReadNegativeToEnd) {
+
         EXPECT_THAT (sliceTestWrite.range (-4), ::testing::ElementsAre (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16));
         EXPECT_THAT (sliceTestWrite.range (-13), ::testing::ElementsAre (1,2,3,4,5,6,7));
         EXPECT_THAT (sliceTestWrite.range (-20), ::testing::ElementsAre ());
+
     }
 }

@@ -3,6 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <data/bytes.hpp>
+#include <data/tools/lazy_writer.hpp>
 #include <data/array.hpp>
 #include <data/numbers.hpp>
 

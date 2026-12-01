@@ -17,6 +17,11 @@ namespace data::math::number {
     // representing endianness.
     template <endian r, Word word> struct Z_bytes<r, negativity::nones, word> : oriented<r, word> {
 
+        Z_bytes (const Z_bytes &) = default;
+        Z_bytes (Z_bytes &&) = default;
+        Z_bytes &operator = (const Z_bytes &) = default;
+        Z_bytes &operator = (Z_bytes &&) = default;
+
         // read in a standard number representation as a string.
         // decimal and hexidecimal are both accepted. In hexidecimal,
         // the number will be read to be identical with the hexidecimal
@@ -61,18 +66,26 @@ namespace data::math::number {
         explicit Z_bytes (slice<const word> x): Z_bytes {read (x)} {}
 
         template <hex_case zz> explicit Z_bytes (const hex::uint<zz> &);
+
         explicit Z_bytes (const dec_uint &u): Z_bytes {read (u)} {}
 
         explicit operator double () const;
 
         template <std::integral I> explicit operator I () const;
 
-        explicit Z_bytes (bytestring<word> &&b): oriented<r, word> {b} {}
+        explicit Z_bytes (bytestring<word> &&b): oriented<r, word> {std::move (b)} {}
+
+        explicit operator bool () const;
 
     };
 
     template <endian r, Word word>
     struct Z_bytes<r, negativity::twos, word> : oriented<r, word> {
+
+        Z_bytes (const Z_bytes &) = default;
+        Z_bytes (Z_bytes &&) = default;
+        Z_bytes &operator = (const Z_bytes &) = default;
+        Z_bytes &operator = (Z_bytes &&) = default;
 
         Z_bytes () : oriented<r, word> {} {}
 
@@ -89,6 +102,7 @@ namespace data::math::number {
 
         // string constructors.
         static Z_bytes read (string_view x);
+
         static Z_bytes read (slice<const word> x);
 
         explicit Z_bytes (string_view x) : Z_bytes {read (x)} {}
@@ -96,7 +110,9 @@ namespace data::math::number {
         explicit Z_bytes (slice<const word> x): Z_bytes {read (x)} {}
 
         template <hex_case zz> explicit Z_bytes (const hex::int2<zz> &);
+
         explicit Z_bytes (const dec_uint &u): Z_bytes {read (u)} {}
+
         explicit Z_bytes (const dec_int &u): Z_bytes {read (u)} {}
 
         // TODO get rid of this and replace with a constructor.
@@ -112,15 +128,22 @@ namespace data::math::number {
 
         Z_bytes &trim ();
 
-        explicit Z_bytes (bytestring<word> &&b) : oriented<r, word> {b} {}
+        explicit Z_bytes (bytestring<word> &&b) : oriented<r, word> {std::move (b)} {}
 
         explicit Z_bytes (const hex_string &x): oriented<r, word> {x} {}
+
+        explicit operator bool () const;
 
     };
 
     // for little endian, these are an implementation of bitcoin numbers.
     template <endian r, Word word>
     struct Z_bytes<r, negativity::BC, word> : oriented<r, word> {
+
+        Z_bytes (const Z_bytes &) = default;
+        Z_bytes (Z_bytes &&) = default;
+        Z_bytes &operator = (const Z_bytes &) = default;
+        Z_bytes &operator = (Z_bytes &&) = default;
 
         //explicit Z_bytes (const std::string &);
         Z_bytes () : oriented<r, word> {} {}
@@ -164,7 +187,7 @@ namespace data::math::number {
 
         Z_bytes &trim ();
 
-        Z_bytes (bytestring<word> &&b): oriented<r, word> {b} {}
+        Z_bytes (bytestring<word> &&b): oriented<r, word> {std::move (b)} {}
     };
 
 }

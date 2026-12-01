@@ -73,11 +73,13 @@ namespace data {
         using result_type = decltype (fun (vec[0], vecs[0]...));
         size_t sizes = data::size (vec);
         if (!((sizes == data::size (vecs)) && ...)) throw exception {} << "unequal sizes";
-        cross<result_type> res (sizes);
+
+        std::vector<result_type> res (sizes);
         for_each_by ([&res, &fun] (size_t index, const X &x, const Xs &...xs) {
             res[index] = fun (x, xs...);
         }, vec, vecs...);
-        return res;
+
+        return cross<result_type> (std::move (res));
     }
 
     template <typename F, typename X, size_t ...sizes, typename... Xs>

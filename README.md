@@ -279,19 +279,53 @@ To choose another installation directory, specify `CMAKE_INSTALL_PREFIX` during 
 -DCMAKE_INSTALL_PREFIX=/some/installation/path
 ```
   
-## Examples
+## Documentation
 
 ### Basic Utils
 
-#### Logical types
+#### Basic Definitions from Standard Library
+
+#### Concepts
+
+#### Meta 
+
+#### Maybe
+
+#### Either
+
+#### Tuples
 
 #### Infinite Limits
 
-### Functional Programming 
+#### Array 
 
-#### Functional Data Structures 
+#### Cross
 
-#### Higher-Order Functions 
+### Functional Data Structures
+
+#### Stack
+
+#### List
+
+#### OrderedSequence
+
+#### Cycle
+
+#### Dispatch
+
+#### Map
+
+#### PriorityQueue
+
+### Higher-Order Functions 
+
+#### Take 
+
+#### Drop
+
+#### Select
+
+#### Flatten
 
 ### Combinatorics
 

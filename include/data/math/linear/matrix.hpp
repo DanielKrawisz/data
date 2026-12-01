@@ -41,9 +41,9 @@ namespace data::math {
         if constexpr (A != B)
             return X {};
         else {
-            cross<size_t> indices (A);
+            std::vector<size_t> indices (A);
             for (int i = 0; i < A; i++) indices [i] = i;
-            permutations<size_t> perm {indices};
+            permutations<size_t> perm {cross<size_t> (std::move (indices))};
 
             X Det {0};
             int sign = 1;

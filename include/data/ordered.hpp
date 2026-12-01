@@ -93,13 +93,13 @@ namespace data {
 
 namespace data::math::def {
     template <Ordered X> struct min {
-        const X &operator () (const X &a, const X &b) {
+        constexpr const X &operator () (const X &a, const X &b) {
             return std::min (a, b);
         }
     };
 
     template <Ordered X> struct max {
-        const X &operator () (const X &a, const X &b) {
+        constexpr const X &operator () (const X &a, const X &b) {
             return std::max (a, b);
         }
     };

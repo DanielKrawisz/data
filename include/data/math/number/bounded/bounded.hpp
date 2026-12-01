@@ -89,6 +89,10 @@ namespace data {
             // TODO do we need this?
             static N_bytes<r, word> modulus ();
 
+            explicit operator bool () const {
+                return !is_zero (*this);
+            }
+
         };
 
         template <endian r, size_t size, Word word>
@@ -145,6 +149,10 @@ namespace data {
 
             constexpr static bounded max ();
             constexpr static bounded min ();
+
+            explicit operator bool () const {
+                return !is_zero (*this);
+            }
 
         };
     }

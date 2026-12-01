@@ -77,6 +77,8 @@ namespace data::math::number {
             return encoding::hexidecimal::write<zz> (Z_bytes<endian::little, negativity::BC, byte> (*this));
         }
 
+        explicit operator bool ();
+
         explicit Z (const NTL::ZZ &z): Value {z} {}
         explicit Z (NTL::ZZ &&z): Value {z} {}
 
@@ -163,6 +165,8 @@ namespace data::math::number {
 
         template <bool u, endian r, size_t size, Word word>
         explicit operator bounded<u, r, size, word> () const;
+
+        explicit operator bool ();
 
         explicit N (const NTL::ZZ &z): Value {z} {}
         explicit N (NTL::ZZ &&z): Value {z} {}

@@ -7,7 +7,6 @@
 #include <exception>
 #include <data/concepts.hpp>
 #include <data/slice.hpp>
-#include <data/stack.hpp>
 
 namespace data {
     struct end_of_stream : exception {

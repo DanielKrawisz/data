@@ -901,8 +901,7 @@ namespace data::encoding::hexidecimal {
 
         if ((((s.size () - 2) / 2) % sizeof (word)) != 0) return {};
 
-        oriented<r, word> n;
-        n.resize ((s.size () - 2) / (2 * sizeof (word)));
+        oriented<r, word> n ((s.size () - 2) / (2 * sizeof (word)), 0);
 
         auto x = n.words ().rbegin ();
         auto y = s.begin () + 2;
@@ -1356,8 +1355,7 @@ namespace data::encoding::integer {
         if (hexidecimal::valid (s)) {
             auto z = hexidecimal::read<r, word> (s);
             if (!z) return {};
-            auto x = math::number::Z_bytes<r, c, word> {};
-            x.resize (z->size ());
+            auto x = math::number::Z_bytes<r, c, word>::zero (z->size ());
             std::copy (z->begin (), z->end (), x.begin ());
             return {x};
         }

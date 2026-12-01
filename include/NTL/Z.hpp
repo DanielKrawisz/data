@@ -6,12 +6,9 @@
 
 #include <data/slice.hpp>
 
-#include <data/encoding/integer.hpp>
 #include <data/encoding/endian.hpp>
+#include <data/encoding/integer.hpp>
 #include <data/encoding/base58.hpp>
-
-#include <data/math/number/bounded/bounded.hpp>
-#include <data/math/number/bytes/Z.hpp>
 
 #include <NTL/ZZ.h>
 
@@ -230,7 +227,7 @@ namespace NTL {
 
             if constexpr (neg == negativity::nones) {
                 if (x < 0) throw data::exception {} << "cannot convert negative to unsigned";
-                --bw;
+                    --bw;
             } else if constexpr (neg == negativity::BC) {
                 if (bw == NTL::NumBits (NTL::abs (x))) ++bw;
             }
@@ -238,7 +235,7 @@ namespace NTL {
             result_size = (bw + word_bits - 1) / word_bits;
         }
 
-        result.resize (result_size);
+        result = Z_bytes<r, neg, word>::zero (result_size);
         NTL::export_bin<word> (slice<word> (result), x, r, endian::native, neg);
     }
 
@@ -293,7 +290,7 @@ namespace NTL {
             (byte_order == endian::little || sizeof (U) == sizeof (unsigned char)))
             return ZZFromBytes (reinterpret_cast<const unsigned char *> (input.data ()), input.size () * sizeof (U));
 
-        data::bytestring<U> bytes (input.size ());
+        data::bytestring<U> bytes (input.size (), 0);
 
         // switch everything to little endian.
         if (word_order == endian::little)

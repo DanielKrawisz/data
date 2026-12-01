@@ -23,6 +23,7 @@ add_executable (
     maybe_either.cpp
     store.cpp
     exception.cpp
+    cross.cpp
     linked_stack.cpp             # TODO: ensure we check the interface by argument lookup and in data::
                                  #       ensure that we can use this type in a pure functional way.
     list.cpp                     # TODO: contains commented tests

@@ -60,9 +60,7 @@ namespace data::math::def {
         // special case, if the bounded number is similar enough to the result, we just copy it directly.
         if constexpr (Same<to_word, from_word> && ((is_signed && neg == negativity::twos) || (!is_signed && neg == negativity::nones))) {
 
-            number::Z_bytes<to_r, neg, to_word> result;
-
-            result.resize (size);
+            auto result = number::Z_bytes<to_r, neg, to_word>::zero (size);
 
             std::copy (u.words ().begin (), u.words ().end (), result.words ().begin ());
 
@@ -217,9 +215,7 @@ namespace data::math::def {
         template <endian ToEndian, negativity ToNeg, Word ToWord, negativity FromNeg, std::random_access_iterator In>
         number::Z_bytes<ToEndian, ToNeg, ToWord> range_to_Z_bytes (In in_begin, In in_end) {
 
-            number::Z_bytes<ToEndian, ToNeg, ToWord> result;
-            auto min_size = result_min_size<ToWord, ToNeg, FromNeg> (in_begin, in_end);
-            result.resize (min_size);
+            auto result = number::Z_bytes<ToEndian, ToNeg, ToWord>::zero (result_min_size<ToWord, ToNeg, FromNeg> (in_begin, in_end));
 
             port_bits<ToNeg, FromNeg> (
                 result.words ().begin (),
