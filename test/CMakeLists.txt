@@ -102,6 +102,7 @@ add_executable (
     #finite_field.cpp             # TODO: make typed test.
     matrix.cpp
     algebra.cpp
+    GF2X.cpp
     #exterior.cpp
     #elliptic_curve.cpp
 
