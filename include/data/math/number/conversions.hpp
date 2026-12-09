@@ -7,7 +7,7 @@
 // This file implements conversions for integral, endian_integral, bounded, and Z_bytes types.
 
 #include <data/math/number/bounded/bounded.hpp>
-#include <data/math/number/bytes/Z.hpp>
+#include <data/math/number/bytes/bytes.hpp>
 #include <data/arithmetic/arithmetic.hpp>
 
 namespace data::math::def {

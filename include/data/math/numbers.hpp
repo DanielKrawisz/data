@@ -5,9 +5,10 @@
 #pragma once
 
 #include <data/integral.hpp>
-#include <data/math/number/NTL/Z.hpp>
+
 #include <data/math/number/bounded.hpp>
 #include <data/math/number/bytes.hpp>
+#include <data/math/number/NTL/Z.hpp>
 
 #if DATA_CRYPTO
 #include <cryptopp/Z.hpp>

@@ -127,6 +127,7 @@ check_cxx_compiler_flag ("-fconcepts-diagnostics-depth=20" HAS_CONCEPTS_DEPTH)
 if (HAS_CONCEPTS_DEPTH)
     add_compile_options ("-fconcepts-diagnostics-depth=20")
 endif ()
+
 # ---------------------------------------------------------
 # Dependencies
 # ---------------------------------------------------------

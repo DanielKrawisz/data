@@ -8,15 +8,13 @@
 
 #include <data/math/group.hpp>
 
+#include <data/encoding/hex.hpp>
+
 #include <data/complex.hpp>
 
 #include <data/divmod.hpp>
 
 #include <data/arithmetic.hpp>
-
-#include <data/encoding/hex.hpp>
-
-#include <data/encoding/endian.hpp>
 
 // this file contains declarations for our number types. We have
 // fixed-size numbers that resemble large built-in integral types,
@@ -605,11 +603,11 @@ namespace data::math::number {
     template <bool u, endian r, size_t x, Word word>
     constexpr bounded<u, r, x, word> operator | (const bounded<u, r, x, word> &, const bounded<u, r, x, word> &);
 
-    template <bool u, endian r, size_t size, Word word>
-    constexpr bounded<u, r, size, word> operator << (const bounded<u, r, size, word> &, int);
+    template <bool u, endian r, size_t size, Word word, std::integral I>
+    constexpr bounded<u, r, size, word> operator << (const bounded<u, r, size, word> &, I);
 
-    template <bool u, endian r, size_t size, Word word>
-    constexpr bounded<u, r, size, word> operator >> (const bounded<u, r, size, word> &, int);
+    template <bool u, endian r, size_t size, Word word, std::integral I>
+    constexpr bounded<u, r, size, word> operator >> (const bounded<u, r, size, word> &, I);
 
     template <bool u, endian r, size_t size, Word word>
     constexpr bounded<u, r, size, word> &operator &= (bounded<u, r, size, word> &, const bounded<u, r, size, word> &);
@@ -629,11 +627,11 @@ namespace data::math::number {
     template <bool u, endian r, size_t size, Word word>
     constexpr ubound<r, size, word> &operator ^= (ubound<r, size, word> &, const bound<r, size, word> &);
 
-    template <bool u, endian r, size_t size, Word word>
-    constexpr bounded<u, r, size, word> &operator <<= (bounded<u, r, size, word> &, int);
+    template <bool u, endian r, size_t size, Word word, std::integral I>
+    constexpr bounded<u, r, size, word> &operator <<= (bounded<u, r, size, word> &, I);
 
-    template <bool u, endian r, size_t size, Word word>
-    constexpr bounded<u, r, size, word> &operator >>= (bounded<u, r, size, word> &, int);
+    template <bool u, endian r, size_t size, Word word, std::integral I>
+    constexpr bounded<u, r, size, word> &operator >>= (bounded<u, r, size, word> &, I);
 
     // bit negate
     template <endian r, Word word>

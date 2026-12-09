@@ -4,8 +4,10 @@
 
 #pragma once
 
-#include <data/math/number/conversions.hpp>
 #include <data/encoding/integer.hpp>
+
+#include <data/math/number/bounded/definitions.hpp>
+#include <data/math/number/bytes/Z.hpp>
 
 // TODO we would like to remove this include eventually.
 #include <data/math/number/NTL/Z.hpp>

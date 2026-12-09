@@ -10,7 +10,7 @@
 #include <data/encoding/hex.hpp>
 
 #include <data/arithmetic/negativity.hpp>
-#include <data/math/number/bounded/bounded.hpp>
+#include <data/math/number/bounded/definitions.hpp>
 #include <data/math/number/bytes/Z.hpp>
 #include <data/math/mod.hpp>
 

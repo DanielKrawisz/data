@@ -191,9 +191,9 @@ namespace data::arithmetic {
         }
     }
 
-    template <Word word, typename it, typename sen>
+    template <Word word, typename it, typename sen, std::integral I>
     requires std::output_iterator<it, word> && std::sentinel_for<sen, it>
-    constexpr void bit_shift_left (it i, sen z, uint32 x, bool fill) {
+    constexpr void bit_shift_left (it i, sen z, I x, bool fill) {
         size_t words = x / (8 * sizeof (decltype (*i)));
         uint32 bits = x % (8 * sizeof (decltype (*i)));
         word filler = fill ? ~0 : 0;
@@ -207,9 +207,9 @@ namespace data::arithmetic {
         }
     }
 
-    template <Word word, typename it, typename sen>
+    template <Word word, typename it, typename sen, std::integral I>
     requires std::output_iterator<it, word> && std::sentinel_for<sen, it>
-    constexpr void bit_shift_right (it i, sen z, uint32 x, bool fill) {
+    constexpr void bit_shift_right (it i, sen z, I x, bool fill) {
         size_t words = x / (8 * sizeof (decltype (*i)));
         uint32 bits = x % (8 * sizeof (decltype (*i)));
         word filler = fill ? ~0 : 0;
@@ -584,35 +584,44 @@ namespace data::arithmetic {
         return bit_width<neg> (x.begin (), x.end ());
     }
 
-    template <negativity neg, range X>
-    requires Word<digit<X>>
-    constexpr bool is_minimal (X x) {
+    template <negativity neg, std::random_access_iterator X>
+    constexpr size_t is_minimal (const X begin, const X end) {
+
+        using digit = std::remove_const_t<unref<decltype (*begin)>>;
+
+        size_t size = end - begin;
 
         if constexpr (neg == negativity::nones) {
-            return size (x) == 0 || x[-1] != 0;
+            return size == 0 || *(begin + size - 1) != 0;
         } else if constexpr (neg == negativity::twos) {
             // minimal zero.
-            if (size (x) == 0) return true;
-            // numbers of one byte.
-            if (size (x) == 1) return x[1] != 0;
+            if (size == 0) return true;
+            // numbers of one word.
+            if (size == 1) return *begin != 0;
             // numbers without an initial 00 or ff.
-            digit<X> biggest = x[-1];
-            digit<X> max_value = std::numeric_limits<digit<X>>::max ();
+            digit biggest = *(begin + size - 1);
+            digit max_value = std::numeric_limits<digit>::max ();
             if (biggest != max_value && biggest != 0) return true;
             // numbers that would be interpreted with the wrong sign if they were shortened.
-            digit<X> next_biggest = x[-2];
-            return (biggest == 0 && (next_biggest & get_sign_bit<digit<X>>::value)) ||
-            (biggest == max_value && !(next_biggest & get_sign_bit<digit<X>>::value));
+            digit next_biggest = *(begin + size - 2);
+            return (biggest == 0 && (next_biggest & get_sign_bit<digit>::value)) ||
+            (biggest == max_value && !(next_biggest & get_sign_bit<digit>::value));
         } else if constexpr (neg == negativity::BC) {
             // minimal zero.
-            return (size (x) == 0) ||
-            // numbers without an initial 00 or 80.
-            (x[-1] != 0 && x[-1] != sign_bit_of<digit<X>>) ||
-            // numbers that would be interpreted as having the wrong sign if they were shortened.
-            (size (x) > 1 && (x[-2] & sign_bit_of<digit<X>>));
+            return (size == 0) ||
+                // numbers without an initial 00 or 80.
+                (*(begin + size - 1) != 0 && *(begin + size - 1) != sign_bit_of<digit>) ||
+                // numbers that would be interpreted as having the wrong sign if they were shortened.
+                (size > 1 && (*(begin + size - 2) & sign_bit_of<digit>));
         }
 
         throw exception {} << "invalid negativity " << neg;
+    }
+
+    template <negativity neg, range X>
+    requires Word<digit<X>>
+    constexpr bool is_minimal (X x) {
+        return is_minimal<neg> (x.begin (), x.end ());
     }
 
     template <negativity neg, range X>

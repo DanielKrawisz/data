@@ -6,13 +6,15 @@
 
 #include <type_traits>
 #include <iterator>
-#include <data/math/number/bounded/bounded.hpp>
+
+#include <data/encoding/integer.hpp>
+
+#include <data/math/number/bounded/definitions.hpp>
 #include <data/math/number/bytes/Z.hpp>
 
 #include <data/math/number/extended_euclidian.hpp>
 #include <data/math/power.hpp>
 
-#include <data/encoding/integer.hpp>
 #include <data/encoding/digits.hpp>
 
 #include <data/exception.hpp>

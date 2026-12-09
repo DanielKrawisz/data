@@ -85,7 +85,7 @@ namespace data::random {
     struct fixed_entropy final : source {
         bytes String;
         size_t Index;
-        fixed_entropy (const bytes &b): String {b}, Index {0} {}
+        fixed_entropy (byte_slice b): String {b}, Index {0} {}
         void read (byte *result, size_t remaining) final override {
             while (remaining > 0) {
                 size_t bytes_to_copy = remaining > (String.size () - Index) ? (String.size () - Index) : remaining;

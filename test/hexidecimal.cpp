@@ -60,7 +60,7 @@ namespace data::math::number {
                 EXPECT_EQ (data::is_positive (x), expected_sign == positive);
                 EXPECT_EQ (data::is_negative (x), expected_sign == negative);
                 EXPECT_EQ (data::sign (x), expected_sign);
-                EXPECT_EQ (is_minimal (x), test_x == test_trimmed);
+                EXPECT_EQ (is_minimal (x), test_x == test_trimmed) << "is_minimal failed for " << c << ", input " << std::hex << x;
                 EXPECT_EQ (static_cast<bytes> (trim (x)), static_cast<bytes> (trimmed));
                 EXPECT_EQ (minimal_size (x), trimmed.size ());
                 auto extended = extend (trimmed, x.size ());
