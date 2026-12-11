@@ -1,0 +1,119 @@
+// Copyright (c) 2026 Daniel Krawisz
+// Distributed under the MIT software license, see the accompanying
+// file COPYING or http://www.opensource.org/licenses/mit-license.php.
+
+#pragma once
+
+#include <data/integral.hpp>
+
+namespace data::crypto::SEC {
+
+    enum class sign : byte {
+        zero = 0x00,
+        even = 0x02,
+        odd = 0x03,
+    };
+
+    enum class prefix : byte {
+        zero = 0x00,
+        compressed_even = 0x02,
+        compressed_odd = 0x03,
+        uncompressed = 0x04
+    };
+
+    template <size_t Size> struct point : bytes {
+        using bytes::bytes;
+
+        // There are two representations of public
+        // keys that are allowed in Bitcoin.
+        // compressed is default.
+        constexpr static size_t CompressedSize {Size + 1};
+        constexpr static size_t UncompressedSize {Size * 2 + 1};
+
+        point ();
+        point (const uint_big<Size> &, const uint_big<Size> &);
+        point (const uint_big<Size> &, SEC::prefix);
+
+        SEC::prefix prefix () const;
+        SEC::sign sign () const;
+
+        bool valid () const;
+
+        bool zero () const;
+        bool compressed () const;
+        bool uncompressed () const;
+
+        static bool zero (byte_slice);
+        static bool compressed (byte_slice);
+        static bool uncompressed (byte_slice);
+
+        static bool valid (byte_slice);
+
+        static SEC::prefix prefix (byte_slice);
+        static SEC::sign sign (byte_slice);
+
+    };
+
+    template <size_t Size> inline point<Size>::point (): bytes {0x00} {}
+
+    template <size_t Size> inline point<Size>::point (const uint_big<Size> &x, const uint_big<Size> &y): bytes {} {
+        this->resize (Size * 2 + 1);
+        (*this)[0] = prefix::uncompressed;
+        std::copy (x.begin (), x.end (), this->begin () + 1);
+        std::copy (y.begin (), y.end (), this->begin () + 1 + Size);
+    }
+
+    template <size_t Size> inline point<Size>::point (const uint_big<Size> &x, SEC::prefix p): bytes {std::vector<byte> (Size + 1)} {
+        (*this)[0] = p;
+        std::copy (x.begin (), x.end (), this->begin () + 1);
+    }
+
+    template <size_t Size> bool inline point<Size>::valid () const {
+        return valid (*this);
+    }
+
+    template <size_t Size> prefix inline point<Size>::prefix () const {
+        return prefix (*this);
+    }
+
+    template <size_t Size> sign inline point<Size>::sign () const {
+        return sign (*this);
+    }
+
+    template <size_t Size> bool inline point<Size>::zero () const {
+        return zero (*this);
+    }
+
+    template <size_t Size> bool inline point<Size>::compressed () const {
+        return compressed (*this);
+    }
+
+    template <size_t Size> bool inline point<Size>::uncompressed () const {
+        return uncompressed (*this);
+    }
+
+    template <size_t Size> bool inline point<Size>::zero (byte_slice x) {
+        return x.size () == 1 && SEC::prefix {x[0]} == SEC::prefix::zero;
+    }
+
+    template <size_t Size> bool inline point<Size>::compressed (byte_slice x) {
+        return x.size () == CompressedSize && (SEC::prefix {x[0]} == SEC::prefix::compressed_even || SEC::prefix {x[0]} == SEC::prefix::compressed_odd);
+    }
+
+    template <size_t Size> bool inline point<Size>::uncompressed (byte_slice x) {
+        return x.size () == UncompressedSize && SEC::prefix {x[0]} == SEC::prefix::uncompressed;
+    }
+
+    template <size_t Size> prefix inline point<Size>::prefix (byte_slice x) {
+        if (!valid (x)) throw exception {} << "invalid pubkey";
+        return SEC::prefix {x[0]};
+    }
+
+    template <size_t Size> sign inline point<Size>::sign (byte_slice x) {
+        if (zero (x)) return SEC::sign::zero;
+        if (compressed (x)) return SEC::sign {x[0]};
+        if (uncompressed (x)) return x[-1] & 1 ? SEC::sign::odd : SEC::sign::even;
+        throw exception {} << "invalid pubkey";
+    }
+
+}
