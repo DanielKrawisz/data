@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_REPLACE
-#define DATA_REPLACE
+#pragma once
 
 // Implementations of data structures.
 #include <data/list.hpp>
@@ -59,7 +58,7 @@ namespace data {
     map<key, value> apply_at (const map<key, value> &m, const key &k, function<value (const value &)> f);
 
     template <typename X> cross<X> replace (const cross<X> &x, replacements<X> r) {
-        cross<X> result (x.size ());
+        std::vector<X> result (x.size ());
         for (size_t i = 0; i < x.size (); i++) {
             bool replaced = false;
             for (const pair<X> &rr : r) if (rr.first == x[i]) {
@@ -69,7 +68,7 @@ namespace data {
             }
             if (!replaced) result[i] = x[i];
         }
-        return result;
+        return cross<X> (std::move (result));
     }
 
     template <typename X, size_t ...sizes> array<X, sizes...> replace (const array<X, sizes...> &x, replacements<X> r) {
@@ -153,5 +152,3 @@ namespace data {
         else return tree {r, apply_at (m.left (), k, f), m.right ()};
     }
 }
-
-#endif

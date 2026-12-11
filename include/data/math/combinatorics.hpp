@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_COMBINATORICS
-#define DATA_COMBINATORICS
+#pragma once
 
 #include <data/list.hpp>
 #include <data/stack.hpp>
@@ -69,11 +68,11 @@ namespace data {
             iterator operator + (uint32);
 
             iterator ();
-            iterator (const sublists &ls, const cross<int> &);
+            iterator (const sublists &ls, const std::vector<int> &);
 
         private:
             sublists Sublists;
-            cross<int> Indices;
+            std::vector<int> Indices;
         };
 
         iterator begin () const;
@@ -276,15 +275,18 @@ namespace data {
 
     template <typename elem> inline permutations<elem>::iterator::iterator (const cross<elem> &init, bool end):
         Permuted {init}, SJT {} {
-        SJT.resize (size ());
+
+        std::vector<SJT_complex> sjt {size ()};
+
         face initial_dir = end ? right : left;
-        for (size_t i = 0; i < size (); i++) SJT[i] = {initial_dir, i};
+        for (size_t i = 0; i < size (); i++) sjt[i] = {initial_dir, i};
+        SJT = cross<SJT_complex> (std::move (sjt));
     }
 
     template <typename elem> inline sublists<elem>::iterator::iterator ():
         Sublists {nullptr}, Indices {} {}
 
-    template <typename elem> inline sublists<elem>::iterator::iterator (const sublists &x, const cross<int> &i) :
+    template <typename elem> inline sublists<elem>::iterator::iterator (const sublists &x, const std::vector<int> &i) :
         Sublists {x}, Indices {i} {}
 
     template <typename elem> inline partitions<elem>::iterator::iterator ():
@@ -319,14 +321,14 @@ namespace data {
 
     template <typename elem> sublists<elem>::iterator sublists<elem>::begin () const {
         size_t indices_size = FromSize > List.size () ? List.size () + 1 : FromSize;
-        cross<int> ind (indices_size);
+        std::vector<int> ind (indices_size);
         for (int i = 0; i < indices_size; i++) ind[i] = i;
         return iterator {*this, ind};
     }
 
     template <typename elem> sublists<elem>::iterator sublists<elem>::end () const {
         size_t indices_size = ToSize > List.size () ? List.size () + 1 : ToSize + 1;
-        cross<int> ind (indices_size);
+        std::vector<int> ind (indices_size);
         for (int i = 0; i < indices_size; i++) ind[i] = i;
         return iterator {*this, ind};
     }
@@ -456,5 +458,3 @@ namespace data {
         return n;
     }
 }
-
-#endif

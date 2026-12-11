@@ -2,13 +2,11 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_STREAM
-#define DATA_STREAM
+#pragma once
 
 #include <exception>
 #include <data/concepts.hpp>
 #include <data/slice.hpp>
-#include <data/stack.hpp>
 
 namespace data {
     struct end_of_stream : exception {
@@ -225,6 +223,4 @@ namespace data {
     }
     
 }
-
-#endif
 
