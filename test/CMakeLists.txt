@@ -120,6 +120,9 @@ if (DATA_CRYPTO)
     RSA.cpp
     Rabin.cpp
 
+    ElGamel.cpp
+    DSA.cpp
+
   )
 
 endif ()
