@@ -9,8 +9,10 @@ include (GoogleTest)
 
 add_executable (
     unit_tests
+
     # we put these first even though they don't belong here because
     # they take such a long time so we want to get them started first.
+    conversions.cpp
     numbers.cpp
     number_theory.cpp
     modular.cpp                  # TODO: A condition is commented out.
@@ -72,7 +74,7 @@ add_executable (
     Z_bytes.cpp
     unbounded_sequences.cpp
     float.cpp
-    conversions.cpp
+    #conversions.cpp
     #numbers.cpp
     N.cpp
     Z.cpp

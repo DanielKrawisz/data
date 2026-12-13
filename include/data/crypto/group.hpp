@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Daniel Krawisz
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
+// Copyright (c) 2026 Daniel Krawisz
+// Distributed under the MIT software license, see the accompanying
+// file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #pragma once
 
@@ -8,7 +11,7 @@
 #include <data/math/group.hpp>
 #include <data/math/number/random.hpp>
 #include <data/math.hpp>
-//#include <data/crypto/pow_mod.hpp>
+#include <data/crypto/arithmetic.hpp>
 #include <data/random.hpp>
 
 namespace data::crypto {
@@ -50,7 +53,10 @@ namespace data::crypto {
             const element &x,
             const scalar &n
         ) {
-            return data::pow (x, n.Value);
+            if constexpr (requires { crypto::pow (x, n.Value); })
+                return crypto::pow (x, n.Value);
+            else
+                return data::pow (x, n.Value);
         }
 
         static constexpr element generate (

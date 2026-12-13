@@ -3,7 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <gtest/gtest.h>
-#include <dtaa/crypto/DSA.hpp>
+#include <data/crypto/DSA.hpp>
 #include <data/math/algebra/finite_field.hpp>
 #include <data/math/number/NTL/random.hpp>
 
