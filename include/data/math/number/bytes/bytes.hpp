@@ -2,883 +2,192 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_MATH_NUMBER_BYTES_BYTES
-#define DATA_MATH_NUMBER_BYTES_BYTES
-
-#include <data/arithmetic/negativity.hpp>
-
-#include <data/math/group.hpp>
-
-#include <data/complex.hpp>
-
-#include <data/divmod.hpp>
+#pragma once
 
 #include <data/bytes.hpp>
+#include <data/math/number/bounded/bounded.hpp>
+#include <data/arithmetic/complementary.hpp>
 
-namespace data::math::number {
-    
-    // an implementation of the natural numbers that is
-    // encoded as a big or little endian sequence of bytes. 
-    template <endian::order, std::unsigned_integral = byte> struct N_bytes;
-
-    template <endian::order r, std::unsigned_integral word> struct increment<N_bytes<r, word>> {
-        nonzero<N_bytes<r, word>> operator () (const N_bytes<r, word> &);
-    };
-
-    template <endian::order r, std::unsigned_integral word> struct decrement<N_bytes<r, word>> {
-        N_bytes<r, word> operator () (const nonzero<N_bytes<r, word>> &);
-        N_bytes<r, word> operator () (const N_bytes<r, word> &);
-    };
-    
-    // similar implementation of the integers. We have two's complement
-    // and the sign-and-magnetude system used in Bitcoin. N_bytes works
-    // as the absolute value of the two's complement types. Bitcoin numbers
-    // work as their own number system without a type for the naturals.
-    template <endian::order, neg, std::unsigned_integral = byte> struct Z_bytes;
-}
-
-namespace data::math {
-
-    template <endian::order r, std::unsigned_integral word = byte>
-    using N_bytes = number::N_bytes<r, word>;
-
-    template <endian::order r, std::unsigned_integral word = byte>
-    using Z_bytes = number::Z_bytes<r, neg::twos, word>;
-
-    template <endian::order r, std::unsigned_integral word = byte>
-    using Z_bytes_BC = number::Z_bytes<r, neg::BC, word>;
-
-}
+#include <data/exception.hpp>
 
 namespace data::math::number {
 
-    // pre-increment and decreement
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator ++ (N_bytes<r, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> &operator ++ (Z_bytes<r, c, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator -- (N_bytes<r, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> &operator -- (Z_bytes<r, c, word> &);
-
-    // post-increment and decrement
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator ++ (N_bytes<r, word> &, int);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator ++ (Z_bytes<r, c, word> &, int);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator -- (N_bytes<r, word> &, int);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator -- (Z_bytes<r, c, word> &, int);
-    
-    // comparisons
-    template <endian::order r, std::unsigned_integral word>
-    bool operator == (const N_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    bool operator == (const Z_bytes<r, c, word> &, const Z_bytes<r, c, word> &);
-
-    template <endian::order r, neg cl, neg cr, std::unsigned_integral word>
-    bool operator == (const Z_bytes<r, cl, word> &, const Z_bytes<r, cr, word> &);
-    
-    template <endian::order r, std::unsigned_integral word>
-    std::weak_ordering operator <=> (const N_bytes<r, word> &, const N_bytes<r, word> &);
-    
-    template <endian::order r, std::unsigned_integral word>
-    std::weak_ordering operator <=> (const Z_bytes<r, neg::twos, word> &, const Z_bytes<r, neg::twos, word> &);
-    
-    template <endian::order r, std::unsigned_integral word>
-    std::weak_ordering operator <=> (const Z_bytes<r, neg::BC, word> &, const Z_bytes<r, neg::BC, word> &);
-
-    template <endian::order r, neg cl, neg cr, std::unsigned_integral word>
-    std::weak_ordering operator <=> (const Z_bytes<r, cl, word> &, const Z_bytes<r, cl, word> &);
-    
-    template <endian::order r, std::unsigned_integral word>
-    bool operator == (const N_bytes<r, word> &, uint64);
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    bool operator == (const Z_bytes<r, c, word> &, int64);
-    
-    template <endian::order r, std::unsigned_integral word>
-    std::weak_ordering operator <=> (const N_bytes<r, word> &, uint64);
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    std::weak_ordering operator <=> (const Z_bytes<r, c, word> &, int64);
-    
-    // bit negate
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator ~ (const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator ~ (const Z_bytes<r, neg::twos, word> &);
-    
-    // bit xor
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator ^ (const N_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word, std::unsigned_integral I>
-    N_bytes<r, word> operator ^ (const N_bytes<r, word> &, I x);
-
-    template <std::unsigned_integral I, endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator ^ (I x, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator ^= (N_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word, std::unsigned_integral I>
-    N_bytes<r, word> &operator ^= (N_bytes<r, word> &, I x);
-    
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator ^
-        (const Z_bytes<r, neg::twos, word> &, const Z_bytes<r, neg::twos, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> &operator ^=
-        (Z_bytes<r, neg::twos, word> &, const Z_bytes<r, neg::twos, word> &);
-    
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator ^ (const Z_bytes<r, neg::twos, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator ^ (const N_bytes<r, word> &, const Z_bytes<r, neg::twos, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> &operator ^=
-    (Z_bytes<r, neg::twos, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word, std::integral I>
-    Z_bytes<r, neg::twos, word> operator ^ (const Z_bytes<r, neg::twos, word> &, I x);
+    // N_bytes is a representation of the natural numbers that
+    // is also a string of bytes. It has an order parameter
+    // representing endianness.
+    template <endian r, Word word> struct Z_bytes<r, negativity::nones, word> : oriented<r, word> {
 
-    template <std::integral I, endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator ^ (I x, const Z_bytes<r, neg::twos, word> &);
+        Z_bytes (const Z_bytes &) = default;
+        Z_bytes (Z_bytes &&) = default;
+        Z_bytes &operator = (const Z_bytes &) = default;
+        Z_bytes &operator = (Z_bytes &&) = default;
 
-    template <endian::order r, std::unsigned_integral word, std::integral I>
-    Z_bytes<r, neg::twos, word> &operator ^= (Z_bytes<r, neg::twos, word> &, I x);
-    
-    // bit and 
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator & (const N_bytes<r, word> &, const N_bytes<r, word> &);
+        // read in a standard number representation as a string.
+        // decimal and hexidecimal are both accepted. In hexidecimal,
+        // the number will be read to be identical with the hexidecimal
+        // representation, including extra leading zeros.
+        // for example, "0x00" and "0x" are both representations of zero
+        // but different strings of bytes.
+        static Z_bytes read (string_view x);
 
-    template <endian::order r, std::unsigned_integral word, std::unsigned_integral I>
-    N_bytes<r, word> operator & (const N_bytes<r, word> &, I x);
+        // read in the number as a string of bytes.
+        static Z_bytes read (slice<const word> x);
 
-    template <std::unsigned_integral I, endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator & (I x, const N_bytes<r, word> &);
+        // trim the number to its minimal representation.
+        Z_bytes &trim ();
 
-    template <endian::order r, std::unsigned_integral word, std::signed_integral I>
-    Z_bytes<r, neg::twos, word> operator & (const N_bytes<r, word> &, I x);
+        // get a representation of zero of any size.
+        static Z_bytes zero (size_t size = 0);
 
-    template <std::signed_integral I, endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator & (I x, const N_bytes<r, word> &);
+        Z_bytes () : oriented<r, word> {} {}
 
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator &= (N_bytes<r, word> &, const N_bytes<r, word> &);
+        // implicitly convert from fixed size types.
+        // this is important so that we can write literals
+        // that will be automatically converted. We throw
+        // if we try to construct with a negative number.
+        template <std::integral I> Z_bytes (I x);
 
-    template <endian::order r, std::unsigned_integral word, std::unsigned_integral I>
-    N_bytes<r, word> &operator &= (N_bytes<r, word> &, I x);
+        template <endian Order, std::integral T, std::size_t n_bits, alignment Align>
+        Z_bytes (const endian_arithmetic<Order, T, n_bits, Align> &x);
 
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator &
-    (const Z_bytes<r, neg::twos, word> &, const Z_bytes<r, neg::twos, word> &);
+        template <bool is_signed, endian o, size_t size, Word w>
+        Z_bytes (const bounded<is_signed, o, size, w> &n);
 
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> &operator &=
-        (Z_bytes<r, neg::twos, word> &, const Z_bytes<r, neg::twos, word> &);
+        // Implicitly convert from unsigned N_bytes number types.
+        template <data::endian o, Word w> requires Unsame<N_bytes<o, w>, Z_bytes>
+        Z_bytes (const N_bytes<o, w> &n);
 
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator & (const Z_bytes<r, neg::twos, word> &, const N_bytes<r, word> &);
+        // explicitly convert from signed Z_bytes types.
 
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator & (const N_bytes<r, word> &, const Z_bytes<r, neg::twos, word> &);
+        template <endian o, negativity neg, Word w> requires (neg != negativity::nones)
+        explicit Z_bytes (const Z_bytes<o, neg, w> &n);
 
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> &operator &=
-        (Z_bytes<r, neg::twos, word> &, const N_bytes<r, word> &);
+        explicit Z_bytes (string_view x): Z_bytes {read (x)} {}
+        explicit Z_bytes (slice<const word> x): Z_bytes {read (x)} {}
 
-    template <endian::order r, std::unsigned_integral word, std::integral I>
-    Z_bytes<r, neg::twos, word> operator & (const Z_bytes<r, neg::twos, word> &, I x);
+        template <hex_case zz> explicit Z_bytes (const hex::uint<zz> &);
 
-    template <std::integral I, endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator & (I x, const Z_bytes<r, neg::twos, word> &);
+        explicit Z_bytes (const dec_uint &u): Z_bytes {read (u)} {}
 
-    template <endian::order r, std::unsigned_integral word, std::integral I>
-    Z_bytes<r, neg::twos, word> &operator &= (Z_bytes<r, neg::twos, word> &, I x);
-    
-    // bit or 
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator | (const N_bytes<r, word> &, const N_bytes<r, word> &);
+        explicit operator double () const;
 
-    template <endian::order r, std::unsigned_integral word, std::unsigned_integral I>
-    N_bytes<r, word> operator | (const N_bytes<r, word> &, I x);
+        template <std::integral I> explicit operator I () const;
 
-    template <std::unsigned_integral I, endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator | (I x, const N_bytes<r, word> &);
+        explicit Z_bytes (bytestring<word> &&b): oriented<r, word> {std::move (b)} {}
 
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator |= (N_bytes<r, word> &, const N_bytes<r, word> &);
+        explicit operator bool () const;
 
-    template <endian::order r, std::unsigned_integral word, std::unsigned_integral I>
-    N_bytes<r, word> &operator |= (N_bytes<r, word> &, I x);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator |
-        (const Z_bytes<r, neg::twos, word> &, const Z_bytes<r, neg::twos, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> &operator |=
-        (Z_bytes<r, neg::twos, word> &, const Z_bytes<r, neg::twos, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator | (const Z_bytes<r, neg::twos, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator | (const N_bytes<r, word> &, const Z_bytes<r, neg::twos, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> &operator |=
-        (Z_bytes<r, neg::twos, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word, std::integral I>
-    Z_bytes<r, neg::twos, word> operator | (const Z_bytes<r, neg::twos, word> &, I x);
-
-    template <std::integral I, endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator | (I x, const Z_bytes<r, neg::twos, word> &);
-
-    template <endian::order r, std::unsigned_integral word, std::integral I>
-    Z_bytes<r, neg::twos, word> &operator |= (Z_bytes<r, neg::twos, word> &, I x);
-
-    // bit shift
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator << (const N_bytes<r, word> &, int);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator >> (const N_bytes<r, word> &, int);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator << (const Z_bytes<r, c, word> &, int);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator >> (const Z_bytes<r, c, word> &, int);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator <<= (N_bytes<r, word> &, int64);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> &operator <<= (Z_bytes<r, c, word> &, int64);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator >>= (N_bytes<r, word> &, int64);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> &operator >>= (Z_bytes<r, c, word> &, int64);
-
-    // logical (only for Bitcoin style numbers)
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::BC, word> operator ! (const Z_bytes<r, neg::BC, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::BC, word> operator && (const Z_bytes<r, neg::BC, word> &, const Z_bytes<r, neg::BC, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::BC, word> operator || (const Z_bytes<r, neg::BC, word> &, const Z_bytes<r, neg::BC, word> &);
-
-    // negation
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator - (const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator - (const Z_bytes<r, neg::twos, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::BC, word> operator - (const Z_bytes<r, neg::BC, word> &);
-    
-    // arithmetic
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator + (const N_bytes<r, word> &, const N_bytes<r, word> &);
-    
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator - (const N_bytes<r, word> &, const N_bytes<r, word> &);
-    
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator * (const N_bytes<r, word> &, const N_bytes<r, word> &);
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator + (const Z_bytes<r, c, word> &, const Z_bytes<r, c, word> &);
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator - (const Z_bytes<r, c, word> &, const Z_bytes<r, c, word> &);
-    
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator *
-        (const Z_bytes<r, neg::twos, word> &, const Z_bytes<r, neg::twos, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::BC, word> operator *
-        (const Z_bytes<r, neg::BC, word> &, const Z_bytes<r, neg::BC, word> &);
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator + (const Z_bytes<r, c, word> &, const N_bytes<r, word> &);
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator - (const Z_bytes<r, c, word> &, const N_bytes<r, word> &);
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator + (const N_bytes<r, word> &, const Z_bytes<r, c, word> &);
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator - (const N_bytes<r, word> &, const Z_bytes<r, c, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator * (const Z_bytes<r, c, word> &, const N_bytes<r, word> &);
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator * (const N_bytes<r, word> &, const Z_bytes<r, c, word> &);
-    
-    template <endian::order r, std::unsigned_integral word, std::unsigned_integral I>
-    N_bytes<r, word> operator + (const N_bytes<r, word> &, I);
-
-    template <endian::order r, std::unsigned_integral word, std::unsigned_integral I>
-    N_bytes<r, word> operator - (const N_bytes<r, word> &, I);
-
-    template <endian::order r, std::unsigned_integral word, std::unsigned_integral I>
-    N_bytes<r, word> operator * (const N_bytes<r, word> &, I);
-
-    template <std::unsigned_integral I, endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator + (I, const N_bytes<r, word> &);
-
-    template <std::unsigned_integral I, endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator - (I, const N_bytes<r, word> &);
-
-    template <std::unsigned_integral I, endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator * (I, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word, std::signed_integral I>
-    Z_bytes<r, neg::twos, word> operator + (const N_bytes<r, word> &, I);
-
-    template <endian::order r, std::unsigned_integral word, std::signed_integral I>
-    Z_bytes<r, neg::twos, word> operator - (const N_bytes<r, word> &, I);
-
-    template <endian::order r, std::unsigned_integral word, std::signed_integral I>
-    Z_bytes<r, neg::twos, word> operator * (const N_bytes<r, word> &, I);
-
-    template <std::signed_integral I, endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator + (I, const N_bytes<r, word> &);
-
-    template <std::signed_integral I, endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator - (I, const N_bytes<r, word> &);
-
-    template <std::signed_integral I, endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::twos, word> operator * (I, const N_bytes<r, word> &);
-
-    template <endian::order r, neg neg, std::unsigned_integral word, std::integral I>
-    Z_bytes<r, neg, word> operator + (const Z_bytes<r, neg, word> &, I);
-
-    template <endian::order r, neg neg, std::unsigned_integral word, std::integral I>
-    Z_bytes<r, neg, word> operator - (const Z_bytes<r, neg, word> &, I);
-
-    template <endian::order r, neg neg, std::unsigned_integral word, std::integral I>
-    Z_bytes<r, neg, word> operator * (const Z_bytes<r, neg, word> &, I);
-
-    template <std::integral I, endian::order r, neg neg, std::unsigned_integral word>
-    Z_bytes<r, neg, word> operator + (I, const Z_bytes<r, neg, word> &);
-
-    template <std::integral I, endian::order r, neg neg, std::unsigned_integral word>
-    Z_bytes<r, neg, word> operator - (I, const Z_bytes<r, neg, word> &);
-
-    template <std::integral I, endian::order r, neg neg, std::unsigned_integral word>
-    Z_bytes<r, neg, word> operator * (I, const Z_bytes<r, neg, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator += (N_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> &operator += (Z_bytes<r, c, word> &, const Z_bytes<r, c, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    math::Z_bytes<r, word> &operator += (math::Z_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator -= (N_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> &operator -= (Z_bytes<r, c, word> &, const Z_bytes<r, c, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    math::Z_bytes<r, word> &operator -= (math::Z_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator += (N_bytes<r, word> &, uint64);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator -= (N_bytes<r, word> &, uint64);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> &operator += (Z_bytes<r, c, word> &, int64);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> &operator -= (Z_bytes<r, c, word> &, int64);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator *= (N_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> &operator *= (Z_bytes<r, c, word> &, const Z_bytes<r, c, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    math::Z_bytes<r, word> &operator *= (math::Z_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator *= (N_bytes<r, word> &, uint64);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> &operator *= (Z_bytes<r, c, word> &, int64);
-
-    // power (for neg nones and twos, the ^ operator means bit xor).
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::BC, word> operator ^
-        (const Z_bytes<r, neg::BC, word> &, const Z_bytes<r, neg::BC, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::BC, word> &operator ^=
-        (Z_bytes<r, neg::BC, word> &, const Z_bytes<r, neg::BC, word> &);
-
-    // division
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator / (const N_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator / (const Z_bytes<r, c, word> &, const Z_bytes<r, c, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator / (const N_bytes<r, word> &, const Z_bytes<r, c, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator / (const Z_bytes<r, c, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator / (const N_bytes<r, word> &, uint64);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> operator / (const Z_bytes<r, c, word> &, int64);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator % (const N_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    N_bytes<r, word> operator % (const Z_bytes<r, c, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> operator % (
-        const Z_bytes<r, neg::twos, word> &,
-        const Z_bytes<r, neg::twos, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::BC, word> operator % (
-        const Z_bytes<r, neg::BC, word> &,
-        const Z_bytes<r, neg::BC, word> &);
-    
-    // functions having to do with size.
-    template <endian::order r, std::unsigned_integral word>
-    bool is_minimal (const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    bool is_minimal (const Z_bytes<r, neg::twos, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    bool is_minimal (const Z_bytes<r, neg::BC, word> &);
-    
-    template <endian::order r, std::unsigned_integral word>
-    size_t minimal_size (const N_bytes<r, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    size_t minimal_size (const Z_bytes<r, c, word> &);
-    
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> extend (const N_bytes<r, word> &, size_t);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> extend (const Z_bytes<r, c, word> &, size_t);
-    
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> trim (const N_bytes<r, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> trim (const Z_bytes<r, c, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    std::ostream &operator << (std::ostream &o, const N_bytes<r, word> &n);
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    std::ostream &operator << (std::ostream &o, const Z_bytes<r, c, word> &n);
-
-    template <endian::order r, std::unsigned_integral word>
-    std::istream &operator >> (std::istream &o, N_bytes<r, word> &n);
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    std::istream &operator >> (std::istream &o, Z_bytes<r, c, word> &n);
-
-    template <endian::order r, std::unsigned_integral word>
-    writer<word> &operator << (writer<word> &o, const N_bytes<r, word> &n);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    writer<word> &operator << (writer<word> &o, const Z_bytes<r, c, word> &n);
-
-    template <endian::order r, std::unsigned_integral word>
-    reader<word> &operator >> (reader<word> &o, N_bytes<r, word> &n);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    reader<word> &operator >> (reader<word> &o, Z_bytes<r, c, word> &n);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    struct increment<Z_bytes<r, c, word>> {
-        Z_bytes<r, c, word> operator () (const Z_bytes<r, c, word> &);
     };
 
-    template <endian::order r, neg c, std::unsigned_integral word>
-    struct decrement<Z_bytes<r, c, word>> {
-        Z_bytes<r, c, word> operator () (const Z_bytes<r, c, word> &);
-    };
-    
-}
+    template <endian r, Word word>
+    struct Z_bytes<r, negativity::twos, word> : oriented<r, word> {
 
-namespace data::math::def {
+        Z_bytes (const Z_bytes &) = default;
+        Z_bytes (Z_bytes &&) = default;
+        Z_bytes &operator = (const Z_bytes &) = default;
+        Z_bytes &operator = (Z_bytes &&) = default;
 
-    template <endian::order r, neg c, std::unsigned_integral word = byte>
-    using Zb = number::Z_bytes<r, c, word>;
-    
-    template <endian::order r, std::unsigned_integral word>
-    struct is_zero<N_bytes<r, word>> {
-        bool operator () (const N_bytes<r, word> &);
-    };
+        Z_bytes () : oriented<r, word> {} {}
 
-    template <endian::order r, std::unsigned_integral word>
-    struct is_zero<Z_bytes<r, word>> {
-        bool operator () (const Z_bytes<r, word> &);
-    };
+        // construct from any number literal.
+        template <std::integral I> Z_bytes (I x);
 
-    template <endian::order r, std::unsigned_integral word>
-    struct is_zero<Z_bytes_BC<r, word>> {
-        bool operator () (const Z_bytes_BC<r, word> &);
-    };
-    
-    template <endian::order r, std::unsigned_integral word>
-    struct is_negative<N_bytes<r, word>> {
-        bool operator () (const N_bytes<r, word> &);
-    };
+        template <data::endian Order, std::integral T, std::size_t n_bits, alignment Align>
+        Z_bytes (const endian_arithmetic<Order, T, n_bits, Align> &x);
 
-    template <endian::order r, std::unsigned_integral word>
-    struct is_negative<Z_bytes<r, word>> {
-        bool operator () (const Z_bytes<r, word> &x);
-    };
+        template <bool is_signed, data::endian o, size_t size, Word w>
+        Z_bytes (const bounded<is_signed, o, size, w> &n);
 
-    template <endian::order r, std::unsigned_integral word>
-    struct is_negative<Z_bytes_BC<r, word>> {
-        bool operator () (const Z_bytes_BC<r, word> &x);
-    };
-    
-    template <endian::order r, std::unsigned_integral word>
-    struct is_positive<N_bytes<r, word>> {
-        bool operator () (const N_bytes<r, word> &x);
-    };
+        Z_bytes (const N_bytes<r, word> &n);
 
-    template <endian::order r, std::unsigned_integral word>
-    struct is_positive<Z_bytes<r, word>> {
-        bool operator () (const Z_bytes<r, word> &);
-    };
+        // string constructors.
+        static Z_bytes read (string_view x);
 
-    template <endian::order r, std::unsigned_integral word>
-    struct is_positive<Z_bytes_BC<r, word>> {
-        bool operator () (const Z_bytes_BC<r, word> &);
-    };
-    
-    template <endian::order r, std::unsigned_integral word>
-    struct is_positive_zero<Z_bytes_BC<r, word>> {
-        bool operator () (const Z_bytes_BC<r, word> &);
+        static Z_bytes read (slice<const word> x);
+
+        explicit Z_bytes (string_view x) : Z_bytes {read (x)} {}
+
+        explicit Z_bytes (slice<const word> x): Z_bytes {read (x)} {}
+
+        template <hex_case zz> explicit Z_bytes (const hex::int2<zz> &);
+
+        explicit Z_bytes (const dec_uint &u): Z_bytes {read (u)} {}
+
+        explicit Z_bytes (const dec_int &u): Z_bytes {read (u)} {}
+
+        // TODO get rid of this and replace with a constructor.
+        operator Z_bytes<r, negativity::BC, word> () const;
+
+        explicit operator double () const;
+
+        static Z_bytes zero (size_t size = 0);
+
+        // cast to any built in type
+        template <std::integral I>
+        explicit operator I () const;
+
+        Z_bytes &trim ();
+
+        explicit Z_bytes (bytestring<word> &&b) : oriented<r, word> {std::move (b)} {}
+
+        explicit Z_bytes (const hex_string &x): oriented<r, word> {x} {}
+
+        explicit operator bool () const;
+
     };
 
-    template <endian::order r, std::unsigned_integral word>
-    struct is_negative_zero<Z_bytes_BC<r, word>> {
-        bool operator () (const Z_bytes_BC<r, word> &);
-    };
-    
-    template <endian::order r, std::unsigned_integral word>
-    struct abs<N_bytes<r, word>> {
-        N_bytes<r, word> operator () (const N_bytes<r, word> &);
-    };
-    
-    template <endian::order r, std::unsigned_integral word>
-    struct abs<Z_bytes<r, word>> {
-        N_bytes<r, word> operator () (const Z_bytes<r, word> &);
-    };
+    // for little endian, these are an implementation of bitcoin numbers.
+    template <endian r, Word word>
+    struct Z_bytes<r, negativity::BC, word> : oriented<r, word> {
 
-    template <endian::order r, std::unsigned_integral word>
-    struct abs<Z_bytes_BC<r, word>> {
-        Z_bytes_BC<r, word> operator () (const Z_bytes_BC<r, word> &);
-    };
+        Z_bytes (const Z_bytes &) = default;
+        Z_bytes (Z_bytes &&) = default;
+        Z_bytes &operator = (const Z_bytes &) = default;
+        Z_bytes &operator = (Z_bytes &&) = default;
 
-    template <endian::order r, neg zz, std::unsigned_integral word>
-    struct times<Zb<r, zz, word>, Zb<r, zz, word>> {
-        Zb<r, zz, word> operator ()
-            (const Zb<r, zz, word> &a, const Zb<r, zz, word> &b);
+        //explicit Z_bytes (const std::string &);
+        Z_bytes () : oriented<r, word> {} {}
 
-        nonzero<Zb<r, zz, word>> operator ()
-            (const nonzero<Zb<r, zz, word>> &a, const nonzero<Zb<r, zz, word>> &b);
-    };
+        Z_bytes (bool);
 
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    struct inverse<plus<Zb<r, c, word>>, Zb<r, c, word>> {
-        Zb<r, c, word> operator () (const Zb<r, c, word> &a, const Zb<r, c, word> &b) {
-            return b - a;
+        // construct from any number literal.
+        template <std::integral I> Z_bytes (I x);
+
+        Z_bytes (const N_bytes<r, word> &n);
+
+        // string constructors.
+        static Z_bytes read (string_view x);
+        static Z_bytes read (slice<const word> x);
+        explicit Z_bytes (string_view x): Z_bytes {read (x)} {}
+        explicit Z_bytes (slice<const word> x): Z_bytes {read (x)} {}
+
+        template <hex_case zz> explicit Z_bytes (const hex::intBC<zz> &);
+        explicit Z_bytes (const dec_uint &u): Z_bytes {read (u)} {}
+        explicit Z_bytes (const dec_int &u): Z_bytes {read (u)} {}
+
+        // we need this constructor because the compiler gets confused
+        // with the bool constructor when we try to use string literals.
+        Z_bytes (const char *x): Z_bytes {string_view {x, std::strlen (x)}} {}
+
+        explicit operator double () const;
+
+        static Z_bytes zero (size_t size = 0, bool negative = false);
+
+        // cast to any built-in type.
+        template <std::integral I>
+        explicit operator I () const;
+
+        explicit operator bool () const {
+            return !data::is_zero (*this);
         }
+
+        // TODO get rid of these and replace with a constructor.
+        operator Z_bytes<encoding::endian::opposite (r), negativity::BC, word> () const;
+        operator Z_bytes<r, negativity::twos, word> () const;
+
+        Z_bytes &trim ();
+
+        Z_bytes (bytestring<word> &&b): oriented<r, word> {std::move (b)} {}
     };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct divmod<N_bytes<r, word>, N_bytes<r, word>> {
-        division<N_bytes<r, word>, N_bytes<r, word>> operator ()
-            (const N_bytes<r, word> &a, const nonzero<N_bytes<r, word>> &b);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct divmod<Z_bytes<r, word>, N_bytes<r, word>> {
-        division<Z_bytes<r, word>, N_bytes<r, word>> operator ()
-            (const Z_bytes<r, word> &a, const nonzero<N_bytes<r, word>> &b);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct divmod<Z_bytes<r, word>, Z_bytes<r, word>> {
-        division<Z_bytes<r, word>, N_bytes<r, word>> operator ()
-            (const Z_bytes<r, word> &a, const nonzero<Z_bytes<r, word>> &b);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct divmod<Z_bytes_BC<r, word>, Z_bytes_BC<r, word>> {
-        division<Z_bytes_BC<r, word>, Z_bytes_BC<r, word>> operator ()
-            (const Z_bytes_BC<r, word> &a, const nonzero<Z_bytes_BC<r, word>> &b);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct sign<N_bytes<r, word>> {
-        math::sign operator () (const N_bytes<r, word> &);
-    };
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    struct sign<Zb<r, c, word>> {
-        math::sign operator () (const Zb<r, c, word> &);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct bit_xor<N_bytes<r, word>> {
-        N_bytes<r, word> operator () (const N_bytes<r, word> &a, const N_bytes<r, word> &b);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct bit_not<N_bytes<r, word>> {
-        math::Z_bytes<r, word> operator () (const N_bytes<r, word> &n);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct bit_xor<math::Z_bytes<r, word>> {
-        math::Z_bytes<r, word> operator () (const math::Z_bytes<r, word> &a, const math::Z_bytes<r, word> &b);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct bit_xor<N_bytes<r, word>, math::Z_bytes<r, word>> {
-        math::Z_bytes<r, word> operator () (const N_bytes<r, word> &, const math::Z_bytes<r, word> &);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct bit_xor<math::Z_bytes<r, word>, N_bytes<r, word>> {
-        math::Z_bytes<r, word> operator () (const math::Z_bytes<r, word> &, const N_bytes<r, word> &);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct bit_xor<math::Z_bytes_BC<r, word>> {
-        math::Z_bytes_BC<r, word> operator () (const math::Z_bytes_BC<r, word> &, const math::Z_bytes_BC<r, word> &);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct bit_not<math::Z_bytes_BC<r, word>> {
-        math::Z_bytes_BC<r, word> operator () (const math::Z_bytes_BC<r, word> &);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct mul_2_pow<math::Z_bytes_BC<r, word>> {
-        math::Z_bytes_BC<r, word> operator () (const math::Z_bytes_BC<r, word> &, uint32 u);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct div_2<math::N_bytes<r, word>> {
-        math::N_bytes<r, word> operator () (const math::N_bytes<r, word> &x);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct div_2<math::Z_bytes_BC<r, word>> {
-        math::Z_bytes_BC<r, word> operator () (const math::Z_bytes_BC<r, word> &x);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct div_2<math::Z_bytes<r, word>> {
-        math::Z_bytes<r, word> operator () (const math::Z_bytes<r, word> &x);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct mod_2<math::N_bytes<r, word>> {
-        math::N_bytes<r, word> operator () (const math::N_bytes<r, word> &x);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct mod_2<math::Z_bytes_BC<r, word>> {
-        math::Z_bytes_BC<r, word> operator () (const math::Z_bytes_BC<r, word> &x);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct mod_2<math::Z_bytes<r, word>> {
-        math::Z_bytes<r, word> operator () (const math::Z_bytes<r, word> &x);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct bit_or<math::Z_bytes_BC<r, word>> {
-        math::Z_bytes_BC<r, word> operator () (const math::Z_bytes_BC<r, word> &a, const math::Z_bytes_BC<r, word> &b);
-    };
-
-    template <endian::order r, std::unsigned_integral word>
-    struct bit_and<math::Z_bytes_BC<r, word>> {
-        math::Z_bytes_BC<r, word> operator () (const math::Z_bytes_BC<r, word> &a, const math::Z_bytes_BC<r, word> &b);
-    };
-    
-}
-
-namespace data {
-
-    template <endian::order a, std::unsigned_integral word>
-    struct make_signed<math::Z_bytes_BC<a, word>> {
-        using type = math::Z_bytes_BC<a, word>;
-    };
-    
-    template <endian::order a, endian::order b, std::unsigned_integral word>
-    bool identical (const math::number::N_bytes<a, word> &, const math::number::N_bytes<b, word> &);
-
-    template <endian::order a, neg b, endian::order c, neg d, std::unsigned_integral word>
-    bool identical (const math::number::Z_bytes<a, b, word> &, const math::number::Z_bytes<c, d, word> &);
 
 }
-
-namespace data::math::number {
-    
-    template <endian::order r, std::unsigned_integral word>
-    uint64 operator % (const N_bytes<r, word> &, uint64);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    uint64 operator % (const Z_bytes<r, c, word> &, uint64);
-    
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator /= (N_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> &operator /= (Z_bytes<r, c, word> &, const Z_bytes<r, c, word> &);
-    
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator /= (N_bytes<r, word> &, uint64);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    Z_bytes<r, c, word> &operator /= (Z_bytes<r, c, word> &, int64);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator %= (N_bytes<r, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, neg c, std::unsigned_integral word>
-    N_bytes<r, word> &operator %= (Z_bytes<r, c, word> &, const N_bytes<r, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    Z_bytes<r, neg::BC, word> &operator %=
-        (Z_bytes<r, neg::BC, word> &, const Z_bytes<r, neg::BC, word> &);
-
-    template <endian::order r, std::unsigned_integral word>
-    N_bytes<r, word> &operator %= (N_bytes<r, word> &, uint64);
-    
-}
-
-namespace data::encoding {
-    template <endian::order r, std::unsigned_integral word = byte>
-    using N_bytes = math::number::N_bytes<r, word>;
-
-    template <endian::order r, std::unsigned_integral word = byte>
-    using Z_bytes = math::number::Z_bytes<r, neg::twos, word>;
-
-    template <endian::order r, std::unsigned_integral word = byte>
-    using Z_bytes_BC = math::number::Z_bytes<r, neg::BC, word>;
-}
-
-// functions for reading and wriing these numbers in various formats.
-// we also have base58 but that works a priori for any number. 
-namespace data::encoding::decimal {
-    
-    template <endian::order r, std::unsigned_integral word> maybe<N_bytes<r, word>> read (string_view s);
-    
-    struct string;
-    
-    template <endian::order r, std::unsigned_integral word> string write (const N_bytes<r, word> &z);
-    
-    template <endian::order r, std::unsigned_integral word>
-    std::ostream inline &write (std::ostream &o, const N_bytes<r, word> &n) {
-        return o << static_cast<std::string> (write (n));
-    }
-    
-}
-
-namespace data::encoding::signed_decimal {
-    
-    template <endian::order r, neg n, std::unsigned_integral word>
-    maybe<math::number::Z_bytes<r, n, word>> read (string_view);
-    
-    struct string;
-    
-    template <endian::order r, neg n, std::unsigned_integral word>
-    string write (const math::number::Z_bytes<r, n, word> &);
-    
-    template <endian::order r, neg n, std::unsigned_integral word>
-    std::ostream inline &write (std::ostream &o, const math::number::Z_bytes<r, n, word> &);
-    
-}
-
-namespace data::encoding::hexidecimal {
-    
-    template <endian::order r, std::unsigned_integral word>
-    maybe<oriented<r, word>> read (string_view);
-    
-    template <endian::order r, std::unsigned_integral word>
-    std::ostream &write (std::ostream &, const oriented<r, word> &, hex_case q = hex_case::lower);
-    
-    template <hex_case zz> struct string;
-    
-    template <hex_case zz, endian::order r, std::unsigned_integral word>
-    string<zz> write (const oriented<r, word> &);
-    
-}
-
-namespace data::encoding::natural {
-    
-    template <endian::order r, std::unsigned_integral word>
-    maybe<math::N_bytes<r, word>> read (string_view s);
-    
-}
-
-namespace data::encoding::integer {
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    maybe<math::number::Z_bytes<r, c, word>> read (string_view s);
-    
-    template <endian::order r, neg c, std::unsigned_integral word>
-    std::ostream &write (std::ostream &, const math::number::Z_bytes<r, c, word> &);
-    
-}
-
-#endif

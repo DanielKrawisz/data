@@ -2,10 +2,8 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_RANDOM
-#define DATA_RANDOM
+#pragma once
 
-#include <cryptopp/rng.h>
 #include <data/iterable.hpp>
 #include <data/bytes.hpp>
 #include <data/size.hpp>
@@ -87,7 +85,11 @@ namespace data::random {
     struct fixed_entropy final : source {
         bytes String;
         size_t Index;
-        fixed_entropy (const bytes &b): String {b}, Index {0} {}
+
+        fixed_entropy (byte_slice b): String {b}, Index {0} {}
+
+        fixed_entropy (bytes &&b): String {std::move (b)}, Index {0} {}
+
         void read (byte *result, size_t remaining) final override {
             while (remaining > 0) {
                 size_t bytes_to_copy = remaining > (String.size () - Index) ? (String.size () - Index) : remaining;
@@ -172,9 +174,7 @@ namespace data::random {
         size_t EntropySize;
 
         static bytes get_seed (source &e, size_t source_size) {
-            bytes seed (source_size);
-            e >> seed;
-            return seed;
+            return read_from_stream<bytes, byte> (e, source_size);
         }
 
         template <typename ...rest>
@@ -222,5 +222,3 @@ namespace data::random {
     uint32 select_index_by_weight (cross<double>, source &r);
 
 }
-
-#endif

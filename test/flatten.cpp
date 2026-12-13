@@ -2,9 +2,10 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#include "data/flatten.hpp"
-#include "data/list.hpp"
-#include "gtest/gtest.h"
+#include <data/flatten.hpp>
+#include <data/list.hpp>
+
+#include <gtest/gtest.h>
 
 namespace data {
 
@@ -67,7 +68,7 @@ namespace data {
     static_assert (Same<decltype (flatten (j)), cross<stack<int>>>);
     static_assert (Same<decltype (flatten (k)), stack<list<int>>>);
     static_assert (Same<decltype (flatten (l)), list<cross<int>>>);
-/*
+
     array<int, 2> a1 {};
 
     static_assert (Same<decltype (flatten (a1)), array<int, 2>>);
@@ -84,7 +85,7 @@ namespace data {
     static_assert (Same<decltype (flatten (a3)), array<int, 30>>);
     static_assert (Same<decltype (flatten<0> (a3)), array<int, 2, 3, 5>>);
     static_assert (Same<decltype (flatten<1> (a3)), array<int, 6, 5>>);
-    static_assert (Same<decltype (flatten<2> (a3)), array<int, 30>>);*/
+    static_assert (Same<decltype (flatten<2> (a3)), array<int, 30>>);
 
 }
 
