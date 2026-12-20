@@ -27,8 +27,12 @@ namespace data {
         using vector::size_type;
 
         cross () = default;
-        cross (size_t capacity): vector {} {
-            this->reserve (capacity);
+
+        // make an empty cross with a certain reserved capacity.
+        static cross reserve (size_t capacity) {
+            vector v {};
+            v.reserve (capacity);
+            return cross (std::move (v));
         }
 
         cross (vector &&v) : vector {v} {}
@@ -118,8 +122,6 @@ namespace data {
         void fill (const X &x) {
             for (X& z : *this) z = x;
         }
-
-        //explicit cross (size_t size) : vector (size) {}
         
     };
 

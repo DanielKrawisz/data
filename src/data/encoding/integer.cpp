@@ -254,18 +254,18 @@ namespace data::encoding {
         string operator & (const string &m, const string &n) {
             if (!m.valid ()) throw exception {} << "invalid signed decimal string: " << m;
             if (!n.valid ()) throw exception {} << "invalid signed decimal string: " << n;
-            return signed_decimal::write (Z_bytes_little {m} & Z_bytes_little {n});
+            return signed_decimal::write (Z_bytes_little (m) & Z_bytes_little (n));
         }
 
         string string::operator & (int64 n) const {
             if (!this->valid ()) throw exception {} << "invalid signed decimal string: " << *this;
-            return signed_decimal::write (Z_bytes_little {*this} & Z_bytes_little {n});
+            return signed_decimal::write (Z_bytes_little (*this) & Z_bytes_little (n));
         }
         
         string operator | (const string &m, const string &n) {
             if (!m.valid ()) throw exception {} << "invalid signed decimal string: " << m;
             if (!n.valid ()) throw exception {} << "invalid signed decimal string: " << n;
-            return signed_decimal::write (Z_bytes_little {m} | Z_bytes_little {n});
+            return signed_decimal::write (Z_bytes_little (m) | Z_bytes_little (n));
         }
         
         string::operator double () const {

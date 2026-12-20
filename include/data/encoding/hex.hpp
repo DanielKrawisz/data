@@ -13,6 +13,7 @@
 #include <data/maybe.hpp>
 #include <data/array.hpp>
 #include <data/encoding/endian.hpp>
+#include <data/stream.hpp>
 
 namespace data {
     template <Word word> struct bytestring;
@@ -102,6 +103,8 @@ namespace data::encoding::hex {
         encode (r.begin (), r.end (), output.begin (), q);
         return output;
     }
+
+    writer<byte> &operator << (data::writer<byte> &, const string &);
     
     // a fixed-size hex string.
     template <size_t n> struct fixed : string {

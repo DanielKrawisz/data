@@ -31,10 +31,10 @@ namespace data {
     
     template <typename N> void test_N_sign () {
         
-        EXPECT_EQ (sign (N {uint64 {0u}}),                     math::zero);
-        EXPECT_EQ (sign (N {uint64 {1u}}),                     math::positive);
-        EXPECT_EQ (sign (N {uint64 {2u}}),                     math::positive);
-        EXPECT_EQ (sign (N {uint64 {7076852110923542u}}),      math::positive);
+        EXPECT_EQ (sign (N (uint64 (0u))),                     math::zero);
+        EXPECT_EQ (sign (N (uint64 (1u))),                     math::positive);
+        EXPECT_EQ (sign (N (uint64 (2u))),                     math::positive);
+        EXPECT_EQ (sign (N (uint64 (7076852110923542u))),      math::positive);
         
     };
     

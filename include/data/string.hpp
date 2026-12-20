@@ -6,6 +6,7 @@
 
 #include <data/stack.hpp>
 #include <data/bytes.hpp>
+#include <data/stream.hpp>
 
 namespace data {
 
@@ -40,6 +41,8 @@ namespace data {
 
     // split a string by a delimiter.
     stack<string_view> split (string_view s, string_view delimiter);
+
+    data::writer<byte> & operator << (data::writer<byte> &, const string &);
 
     template <Sequence list>
     string string_join (list, string_view delimiter = {});

@@ -31,9 +31,9 @@ namespace data {
         };
 
     template <typename N> concept has_bytes_constructor = requires (slice<const byte> x) {
-            { N {x} };
+            { N (x) };
         } && requires (const data::bytes &x) {
-            { N {x} };
+            { N (x) };
         };
 
     template <typename N> concept can_use_literals =
@@ -554,70 +554,70 @@ namespace data {
     TYPED_TEST (Numbers, DefaultIsZero) {
         using N = typename TestFixture::N;
 
-        EXPECT_EQ (N {}, N {0});
-        EXPECT_EQ (N {}, 0);
+        EXPECT_EQ (N (), N (0));
+        EXPECT_EQ (N (), 0);
     }
 
     TYPED_TEST (Numbers, Abs) {
         using N = typename TestFixture::N;
 
-        EXPECT_EQ (abs (N {0}), N {0});
-        EXPECT_EQ (abs (N {1}), N {1});
-        EXPECT_EQ (abs (N {2}), N {2});
-        EXPECT_EQ (abs (N {5}), N {5});
+        EXPECT_EQ (abs (N (0)), N (0));
+        EXPECT_EQ (abs (N (1)), N (1));
+        EXPECT_EQ (abs (N (2)), N (2));
+        EXPECT_EQ (abs (N (5)), N (5));
     }
 
     TYPED_TEST (Numbers, Square) {
         using N = typename TestFixture::N;
 
-        EXPECT_EQ (square (N {0}), N {0});
-        EXPECT_EQ (square (N {1}), N {1});
-        EXPECT_EQ (square (N {2}), N {4});
-        EXPECT_EQ (square (N {5}), N {25});
+        EXPECT_EQ (square (N (0)), N (0));
+        EXPECT_EQ (square (N (1)), N (1));
+        EXPECT_EQ (square (N (2)), N (4));
+        EXPECT_EQ (square (N (5)), N (25));
 
-        EXPECT_EQ (quadrance (N {0}), N {0});
-        EXPECT_EQ (quadrance (N {1}), N {1});
-        EXPECT_EQ (quadrance (N {2}), N {4});
-        EXPECT_EQ (quadrance (N {5}), N {25});
+        EXPECT_EQ (quadrance (N (0)), N (0));
+        EXPECT_EQ (quadrance (N (1)), N (1));
+        EXPECT_EQ (quadrance (N (2)), N (4));
+        EXPECT_EQ (quadrance (N (5)), N (25));
     }
 
     TYPED_TEST (Numbers, ReIm) {
         using N = typename TestFixture::N;
-        EXPECT_EQ (math::re (N {1}), N {1});
-        EXPECT_EQ (math::im (N {1}), N {0});
-        EXPECT_EQ (math::conjugate (N {1}), N {1});
+        EXPECT_EQ (math::re (N (1)), N (1));
+        EXPECT_EQ (math::im (N (1)), N (0));
+        EXPECT_EQ (math::conjugate (N (1)), N (1));
     }
 
     TYPED_TEST (Numbers, Multiply) {
         using N = typename TestFixture::N;
 
-        EXPECT_EQ (N {0} * N {0}, N {0});
-        EXPECT_EQ (N {0} * N {1}, N {0});
-        EXPECT_EQ (N {1} * N {0}, N {0});
-        EXPECT_EQ (N {0} * N {2}, N {0});
-        EXPECT_EQ (N {2} * N {0}, N {0});
-        EXPECT_EQ (N {1} * N {1}, N {1});
-        EXPECT_EQ (N {1} * N {2}, N {2});
-        EXPECT_EQ (N {2} * N {1}, N {2});
+        EXPECT_EQ (N (0) * N (0), N (0));
+        EXPECT_EQ (N (0) * N (1), N (0));
+        EXPECT_EQ (N (1) * N (0), N (0));
+        EXPECT_EQ (N (0) * N (2), N (0));
+        EXPECT_EQ (N (2) * N (0), N (0));
+        EXPECT_EQ (N (1) * N (1), N (1));
+        EXPECT_EQ (N (1) * N (2), N (2));
+        EXPECT_EQ (N (2) * N (1), N (2));
     }
 
     TYPED_TEST (Numbers, IncrementIsOne) {
         using N = typename TestFixture::N;
 
-        EXPECT_EQ (increment (N {}), N {1});
+        EXPECT_EQ (increment (N ()), N (1));
     }
 
     TYPED_TEST (Numbers, DecrementOneIsZero) {
         using N = typename TestFixture::N;
 
-        EXPECT_EQ (decrement (N {1}), N {0});
+        EXPECT_EQ (decrement (N (1)), N (0));
     }
 
     TYPED_TEST (Numbers, Odd) {
         using N = typename TestFixture::N;
 
-        EXPECT_TRUE (odd (N {987654321}));
-        EXPECT_FALSE (even (N {987654321}));
+        EXPECT_TRUE (odd (N (987654321)));
+        EXPECT_FALSE (even (N (987654321)));
     }
 
     // signed vs unsigned numbers differ in how
@@ -648,23 +648,25 @@ namespace data {
 
     TYPED_TEST (Integers, Abs) {
         using N = typename TestFixture::Z;
-        EXPECT_EQ (abs (-N {0}), N {0});
-        EXPECT_EQ (abs (-N {1}), N {1});
-        EXPECT_EQ (abs (-N {2}), N {2});
-        EXPECT_EQ (abs (-N {5}), N {5});
+
+        EXPECT_EQ (abs (-N (0)), N (0));
+        EXPECT_EQ (abs (-N (1)), N (1));
+        EXPECT_EQ (abs (-N (2)), N (2));
+        EXPECT_EQ (abs (-N (5)), N (5));
     }
 
     TYPED_TEST (Integers, Square) {
         using N = typename TestFixture::Z;
-        EXPECT_EQ (square (-N {0}), N {0});
-        EXPECT_EQ (square (-N {1}), N {1});
-        EXPECT_EQ (square (-N {2}), N {4});
-        EXPECT_EQ (square (-N {5}), N {25});
 
-        EXPECT_EQ (quadrance (-N {0}), N {0});
-        EXPECT_EQ (quadrance (-N {1}), N {1});
-        EXPECT_EQ (quadrance (-N {2}), N {4});
-        EXPECT_EQ (quadrance (-N {5}), N {25});
+        EXPECT_EQ (square (-N (0)), N (0));
+        EXPECT_EQ (square (-N (1)), N (1));
+        EXPECT_EQ (square (-N (2)), N (4));
+        EXPECT_EQ (square (-N (5)), N (25));
+
+        EXPECT_EQ (quadrance (-N (0)), N (0));
+        EXPECT_EQ (quadrance (-N (1)), N (1));
+        EXPECT_EQ (quadrance (-N (2)), N (4));
+        EXPECT_EQ (quadrance (-N (5)), N (25));
     }
 
     using naturals = ::testing::Types<
@@ -694,15 +696,15 @@ namespace data {
 
     TYPED_TEST (Integers, DecrementZeroIsNegOne) {
         using Z = typename TestFixture::Z;
-        EXPECT_EQ (decrement (Z {0}), Z {-1});
+        EXPECT_EQ (decrement (Z (0)), Z (-1));
     }
 
     TYPED_TEST (Naturals, BitWidth) {
         using N = typename TestFixture::N;
-        EXPECT_EQ (bit_width (N {0}), 0);
-        EXPECT_EQ (bit_width (N {1}), 1);
-        EXPECT_EQ (bit_width (N {2}), 2);
-        EXPECT_EQ (bit_width (N {3}), 2);
+        EXPECT_EQ (bit_width (N (0)), 0);
+        EXPECT_EQ (bit_width (N (1)), 1);
+        EXPECT_EQ (bit_width (N (2)), 2);
+        EXPECT_EQ (bit_width (N (3)), 2);
     }
 
     // test suits for bit operations.
@@ -914,7 +916,7 @@ namespace data {
     TYPED_TEST (Numbers, LeftShift) {
         using N = typename TestFixture::N;
 
-        N test_val_1 {1};
+        N test_val_1 (1);
         EXPECT_EQ (test_val_1 << 0, 1);
         EXPECT_EQ (mul_2_pow (test_val_1, 0), 1);
         EXPECT_EQ (test_val_1 << 1, mul_2_pow (test_val_1, 1));
@@ -923,7 +925,7 @@ namespace data {
         EXPECT_EQ (test_val_1 << 5, mul_2_pow (test_val_1, 5));
         EXPECT_EQ (test_val_1 << 8, mul_2_pow (test_val_1, 8));
         EXPECT_EQ (test_val_1 << 13, mul_2_pow (test_val_1, 13));
-        N test_val_2 {1025973};
+        N test_val_2 (1025973);
         EXPECT_EQ (test_val_2 << 0, mul_2_pow (test_val_2, 0));
         EXPECT_EQ (test_val_2 << 1, mul_2_pow (test_val_2, 1));
         EXPECT_EQ (test_val_2 << 2, mul_2_pow (test_val_2, 2));
@@ -933,7 +935,7 @@ namespace data {
         EXPECT_EQ (test_val_2 << 13, mul_2_pow (test_val_2, 13));
 
 
-        EXPECT_EQ (N {0x70fe} << 1, N {0xe1fc});
+        EXPECT_EQ (N (0x70fe) << 1, N (0xe1fc));
 
     }
 
@@ -942,7 +944,7 @@ namespace data {
     TYPED_TEST (Numbers, RightShift) {
         using N = typename TestFixture::N;
 
-        N test_val_1 {10000000};
+        N test_val_1 (10000000);
         EXPECT_EQ (test_val_1 >> 0, div_2_pow (test_val_1, 0));
         EXPECT_EQ (test_val_1 >> 1, div_2_pow (test_val_1, 1));
         EXPECT_EQ (test_val_1 >> 2, div_2_pow (test_val_1, 2));
@@ -950,7 +952,7 @@ namespace data {
         EXPECT_EQ (test_val_1 >> 5, div_2_pow (test_val_1, 5));
         EXPECT_EQ (test_val_1 >> 8, div_2_pow (test_val_1, 8));
         EXPECT_EQ (test_val_1 >> 13, div_2_pow (test_val_1, 13));
-        N test_val_2 {1025973000};
+        N test_val_2 (1025973000);
         EXPECT_EQ (test_val_2 >> 0, div_2_pow (test_val_2, 0));
         EXPECT_EQ (test_val_2 >> 1, div_2_pow (test_val_2, 1));
         EXPECT_EQ (test_val_2 >> 2, div_2_pow (test_val_2, 2));
@@ -964,7 +966,7 @@ namespace data {
     // is also equal to multiplication by two.
     TYPED_TEST (Integers, LeftShift) {
         using N = typename TestFixture::Z;
-        N test_val_1 {-1};
+        N test_val_1 (-1);
         EXPECT_EQ (test_val_1 << 0, mul_2_pow (test_val_1, 0));
         EXPECT_EQ (test_val_1 << 1, mul_2_pow (test_val_1, 1));
         EXPECT_EQ (test_val_1 << 2, mul_2_pow (test_val_1, 2));
@@ -972,7 +974,7 @@ namespace data {
         EXPECT_EQ (test_val_1 << 5, mul_2_pow (test_val_1, 5));
         EXPECT_EQ (test_val_1 << 8, mul_2_pow (test_val_1, 8));
         EXPECT_EQ (test_val_1 << 13, mul_2_pow (test_val_1, 13));
-        N test_val_2 {-1025973};
+        N test_val_2 (-1025973);
         EXPECT_EQ (test_val_2 << 0, mul_2_pow (test_val_2, 0));
         EXPECT_EQ (test_val_2 << 1, mul_2_pow (test_val_2, 1));
         EXPECT_EQ (test_val_2 << 2, mul_2_pow (test_val_2, 2));
@@ -1004,9 +1006,9 @@ namespace data {
     TYPED_TEST (IntegersRightShiftIsNegTwos, RightShift) {
         using Z = typename TestFixture::Z;
 
-        EXPECT_EQ (Z {-1} >> 1, div_2_pow (Z {-1}, 1));
+        EXPECT_EQ (Z (-1) >> 1, div_2_pow (Z (-1), 1));
 
-        Z test_val_1 {-1000000};
+        Z test_val_1 (-1000000);
         EXPECT_EQ (test_val_1 >> 0, div_2_pow (test_val_1, 0));
         EXPECT_EQ (test_val_1 >> 1, div_2_pow (test_val_1, 1));
         EXPECT_EQ (test_val_1 >> 2, div_2_pow (test_val_1, 2));
@@ -1015,7 +1017,7 @@ namespace data {
         EXPECT_EQ (test_val_1 >> 8, div_2_pow (test_val_1, 8));
         EXPECT_EQ (test_val_1 >> 13, div_2_pow (test_val_1, 13));
 
-        Z test_val_2 {-1025973000};
+        Z test_val_2 (-1025973000);
         EXPECT_EQ (test_val_2 >> 0, div_2_pow (test_val_2, 0));
         EXPECT_EQ (test_val_2 >> 1, div_2_pow (test_val_2, 1));
         EXPECT_EQ (test_val_2 >> 2, div_2_pow (test_val_2, 2));
@@ -1047,7 +1049,7 @@ namespace data {
     TYPED_TEST (IntegersSigned, RightShift) {
         using N = typename TestFixture::Z;
 
-        N test_val_1 {-1000000};
+        N test_val_1 (-1000000);
         EXPECT_EQ (test_val_1 >> 0, ~div_2_pow (~test_val_1, 0));
         EXPECT_EQ (test_val_1 >> 1, ~div_2_pow (~test_val_1, 1));
         EXPECT_EQ (test_val_1 >> 2, ~div_2_pow (~test_val_1, 2));
@@ -1056,7 +1058,7 @@ namespace data {
         EXPECT_EQ (test_val_1 >> 8, ~div_2_pow (~test_val_1, 8));
         EXPECT_EQ (test_val_1 >> 13, ~div_2_pow (~test_val_1, 13));
 
-        N test_val_2 {-1025973000};
+        N test_val_2 (-1025973000);
         EXPECT_EQ (test_val_2 >> 0, ~div_2_pow (~test_val_2, 0));
         EXPECT_EQ (test_val_2 >> 1, ~div_2_pow (~test_val_2, 1));
         EXPECT_EQ (test_val_2 >> 2, ~div_2_pow (~test_val_2, 2));
@@ -1123,29 +1125,29 @@ namespace data {
 
     TYPED_TEST (BigNumbers, DivisionByZero) {
         using Z = typename TestFixture::N;
-        EXPECT_THROW (Z {1} / Z {0}, math::division_by_zero);
+        EXPECT_THROW (Z (1) / Z (0), math::division_by_zero);
     }
 
     TYPED_TEST (Numbers, DivisionByZero) {
         using Z = typename TestFixture::N;
-        EXPECT_THROW (divide (Z {1}, math::nonzero {Z {0}}), math::division_by_zero);
+        EXPECT_THROW (divide (Z (1), math::nonzero (Z (0))), math::division_by_zero);
     }
 
     TYPED_TEST (Numbers, Mod) {
         using Z = typename TestFixture::N;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
-        EXPECT_EQ (Z {23} % N {5}, N {3});
-        EXPECT_EQ ((mod (Z {23}, math::nonzero {N {5}})), N {3});
-        EXPECT_EQ ((mod (Z {0x01c3fa}, math::nonzero {N {0x010001}})), N {0xc3f9});
-        EXPECT_EQ ((mod (Z {0xc782}, math::nonzero {N {0x010001}})), N {0xc782});
+        EXPECT_EQ (Z (23) % N (5), N (3));
+        EXPECT_EQ ((mod (Z (23), math::nonzero (N (5)))), N (3));
+        EXPECT_EQ ((mod (Z (0x01c3fa), math::nonzero (N (0x010001)))), N (0xc3f9));
+        EXPECT_EQ ((mod (Z (0xc782), math::nonzero (N (0x010001)))), N (0xc782));
 
         if constexpr (Unsame<Z, N>) {
 
-            EXPECT_EQ (Z {23} % Z {5}, Z {3});
-            EXPECT_EQ ((mod (Z {23}, math::nonzero {Z {5}})), Z {3});
-            EXPECT_EQ ((mod (Z {0x01c3fa}, math::nonzero {Z {0x010001}})), Z {0xc3f9});
-            EXPECT_EQ ((mod (Z {0xc782}, math::nonzero {Z {0x010001}})), Z {0xc782});
+            EXPECT_EQ (Z (23) % Z (5), Z (3));
+            EXPECT_EQ ((mod (Z (23), math::nonzero (Z (5)))), Z (3));
+            EXPECT_EQ ((mod (Z (0x01c3fa), math::nonzero (Z (0x010001)))), Z (0xc3f9));
+            EXPECT_EQ ((mod (Z (0xc782), math::nonzero (Z (0x010001)))), Z (0xc782));
         }
     }
 
@@ -1153,174 +1155,174 @@ namespace data {
     // modulus with a signed number, but we don't do that yet.
     TYPED_TEST (Integers, Mod) {
         using Z = typename TestFixture::Z;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
-        EXPECT_EQ ((mod (Z {-1}, math::nonzero {N {5}})), N {4});
-        EXPECT_EQ ((mod (Z {-1}, math::nonzero {N {6}})), N {5});
-        EXPECT_EQ ((mod (Z {-1}, math::nonzero {N {7}})), N {6});
+        EXPECT_EQ ((mod (Z (-1), math::nonzero (N (5)))), N (4));
+        EXPECT_EQ ((mod (Z (-1), math::nonzero (N (6)))), N (5));
+        EXPECT_EQ ((mod (Z (-1), math::nonzero (N (7)))), N (6));
     }
 
     TYPED_TEST (Numbers, ModByZero) {
         using N = typename TestFixture::N;
-        EXPECT_THROW ((mod (N {1}, math::nonzero {abs (N {0})})), math::division_by_zero);
+        EXPECT_THROW ((mod (N (1), math::nonzero (abs (N (0))))), math::division_by_zero);
     }
 
     TYPED_TEST (BigNumbers, ModByZero) {
         using N = typename TestFixture::N;
-        EXPECT_THROW (N {1} % abs (N {0}), math::division_by_zero);
+        EXPECT_THROW (N (1) % abs (N (0)), math::division_by_zero);
     }
 
     TYPED_TEST (Numbers, DivMod) {
         using N = typename TestFixture::N;
-        EXPECT_EQ ((divmod (Z {0}, math::nonzero {Z {1}})), (division {Z (0), abs (Z (0))}));
-        EXPECT_EQ ((divmod (Z {1}, math::nonzero {Z {1}})), (division {Z (1), abs (Z (0))}));
-        EXPECT_EQ ((divmod (Z {1}, math::nonzero {Z {2}})), (division {Z (0), abs (Z (1))}));
-        EXPECT_EQ ((divmod (Z {10}, math::nonzero {Z {3}})), (division {Z (3), abs (Z (1))}));
+        EXPECT_EQ ((divmod (Z (0), math::nonzero (Z (1)))), (division (Z (0), abs (Z (0)))));
+        EXPECT_EQ ((divmod (Z (1), math::nonzero (Z (1)))), (division (Z (1), abs (Z (0)))));
+        EXPECT_EQ ((divmod (Z (1), math::nonzero (Z (2)))), (division (Z (0), abs (Z (1)))));
+        EXPECT_EQ ((divmod (Z (10), math::nonzero (Z (3)))), (division (Z (3), abs (Z (1)))));
     }
 
     TYPED_TEST (Integers, DivMod) {
         using N = typename TestFixture::Z;
-        EXPECT_EQ ((divmod (Z {0}, math::nonzero {Z {-1}})), (division {Z (0), abs (Z (0))}));
-        EXPECT_EQ ((divmod (Z {1}, math::nonzero {Z {-1}})), (division {Z (-1), abs (Z (0))}));
+        EXPECT_EQ ((divmod (Z (0), math::nonzero (Z (-1)))), (division (Z (0), abs (Z (0)))));
+        EXPECT_EQ ((divmod (Z (1), math::nonzero (Z (-1)))), (division (Z (-1), abs (Z (0)))));
     }
 
     TYPED_TEST (IntegersNegMod, DivMod) {
         using Z = typename TestFixture::Z;
-        EXPECT_EQ ((divmod (Z {1}, math::nonzero {Z {-2}})), (division {Z (0), abs (Z (-1))}));
-        EXPECT_EQ ((divmod (Z {-10}, math::nonzero {Z {3}})), (division {Z (-3), Z (-1)}));
-        EXPECT_EQ ((divmod (Z {-10}, math::nonzero {Z {-3}})), (division {Z (3), Z (-1)}));
+        EXPECT_EQ ((divmod (Z (1), math::nonzero (Z (-2)))), (division (Z (0), abs (Z (-1)))));
+        EXPECT_EQ ((divmod (Z (-10), math::nonzero (Z (3)))), (division (Z (-3), Z (-1))));
+        EXPECT_EQ ((divmod (Z (-10), math::nonzero (Z (-3)))), (division (Z (3), Z (-1))));
     }
 
     TYPED_TEST (IntegersPosMod, DivMod) {
         using Z = typename TestFixture::Z;
-        EXPECT_EQ ((divmod (Z {1}, math::nonzero {Z {-2}})), (division {Z (0), abs (Z (1))}));
-        EXPECT_EQ ((divmod (Z {-10}, math::nonzero {Z {3}})), (division {Z (-4), abs (Z (2))}));
-        EXPECT_EQ ((divmod (Z {-10}, math::nonzero {Z {-3}})), (division {Z (4), abs (Z (2))}));
+        EXPECT_EQ ((divmod (Z (1), math::nonzero (Z (-2)))), (division (Z (0), abs (Z (1)))));
+        EXPECT_EQ ((divmod (Z (-10), math::nonzero (Z (3)))), (division (Z (-4), abs (Z (2)))));
+        EXPECT_EQ ((divmod (Z (-10), math::nonzero (Z (-3)))), (division (Z (4), abs (Z (2)))));
     }
 
     TYPED_TEST (Integers, Power) {
         using N = typename TestFixture::Z;
-        EXPECT_THROW ((pow (Z {1}, -Z {3})), math::negative_power);
+        EXPECT_THROW ((pow (Z (1), -Z (3))), math::negative_power);
     }
 
     TYPED_TEST (Numbers, NegateMod) {
         using Z = typename TestFixture::N;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
-        EXPECT_EQ (negate_mod (N {0}, math::nonzero {N {65537}}), N {0});
+        EXPECT_EQ (negate_mod (N (0), math::nonzero (N (65537))), N (0));
 
-        EXPECT_EQ (negate_mod (N {1}, math::nonzero {N {65537}}), N {65536});
+        EXPECT_EQ (negate_mod (N (1), math::nonzero (N (65537))), N (65536));
 
-        EXPECT_EQ (negate_mod (N {40000}, math::nonzero {N {65537}}), N {25537});
+        EXPECT_EQ (negate_mod (N (40000), math::nonzero (N (65537))), N (25537));
 
-        EXPECT_EQ (negate_mod (N {65536}, math::nonzero {N {65537}}), N {1});
+        EXPECT_EQ (negate_mod (N (65536), math::nonzero (N (65537))), N (1));
     }
 
     TYPED_TEST (Integers, NegateMod) {
         using Z = typename TestFixture::Z;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
-        EXPECT_EQ (negate_mod (Z {-1}, math::nonzero {N {65537}}), N {1});
+        EXPECT_EQ (negate_mod (Z (-1), math::nonzero (N (65537))), N (1));
 
-        EXPECT_EQ (negate_mod (Z {-40000}, math::nonzero {N {65537}}), N {40000});
+        EXPECT_EQ (negate_mod (Z (-40000), math::nonzero (N (65537))), N (40000));
 
-        EXPECT_EQ (negate_mod (Z {-65536}, math::nonzero {N {65537}}), N {65536});
+        EXPECT_EQ (negate_mod (Z (-65536), math::nonzero (N (65537))), N (65536));
     }
 
     TYPED_TEST (Numbers, PlusMod) {
         using Z = typename TestFixture::N;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
-        EXPECT_EQ ((plus_mod (Z {0}, Z {0}, math::nonzero {N {65537}})), N {0});
+        EXPECT_EQ ((plus_mod (Z (0), Z (0), math::nonzero (N (65537)))), N (0));
 
-        EXPECT_EQ ((plus_mod (Z {40000}, Z {40000}, math::nonzero {N {65537}})), N {14463});
+        EXPECT_EQ ((plus_mod (Z (40000), Z (40000), math::nonzero (N (65537)))), N (14463));
 
-        EXPECT_EQ ((plus_mod (Z {65536}, Z {65536}, math::nonzero {N {65537}})), N {65535});
+        EXPECT_EQ ((plus_mod (Z (65536), Z (65536), math::nonzero (N (65537)))), N (65535));
 
-        EXPECT_EQ ((plus_mod (Z {70000}, Z {80000}, math::nonzero {N {100003}})), N {49997});
+        EXPECT_EQ ((plus_mod (Z (70000), Z (80000), math::nonzero (N (100003)))), N (49997));
 
-        EXPECT_EQ ((plus_mod (Z {0x7ffffffe}, Z {0x00000002}, math::nonzero {N {0x7fffffff}})), N {1});
+        EXPECT_EQ ((plus_mod (Z (0x7ffffffe), Z (0x00000002), math::nonzero (N (0x7fffffff)))), N (1));
 
-        EXPECT_EQ ((plus_mod (Z {0x7ffffffd}, Z {0x00000003}, math::nonzero {N {0x7ffffffe}})), N {2});
+        EXPECT_EQ ((plus_mod (Z (0x7ffffffd), Z (0x00000003), math::nonzero (N (0x7ffffffe)))), N (2));
     }
 
     TYPED_TEST (Integers, PlusMod) {
         using Z = typename TestFixture::Z;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
-        EXPECT_EQ ((plus_mod (Z {-40000}, Z {40000}, math::nonzero {N {65537}})), N {0});
+        EXPECT_EQ ((plus_mod (Z (-40000), Z (40000), math::nonzero (N (65537)))), N (0));
 
-        EXPECT_EQ ((plus_mod (Z {-1}, Z {-1}, math::nonzero {N {65537}})), N {65535});
+        EXPECT_EQ ((plus_mod (Z (-1), Z (-1), math::nonzero (N (65537)))), N (65535));
     }
 
     TYPED_TEST (Naturals, PlusMod) {
         using N = typename TestFixture::N;
 
-        EXPECT_EQ ((plus_mod (N {0xfffffffe}, N {0x00000002}, math::nonzero {N {0xffffffff}})), N {1});
+        EXPECT_EQ ((plus_mod (N (0xfffffffe), N (0x00000002), math::nonzero (N (0xffffffff)))), N (1));
 
-        EXPECT_EQ ((plus_mod (N {0xfffffffd}, N {0x00000003}, math::nonzero {N {0xfffffffe}})), N {2});
+        EXPECT_EQ ((plus_mod (N (0xfffffffd), N (0x00000003), math::nonzero (N (0xfffffffe)))), N (2));
     }
 
     TYPED_TEST (Numbers, MinusMod) {
         using Z = typename TestFixture::N;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
-        EXPECT_EQ (plus_mod (Z {INT32_MAX - 1}, Z {2}, math::nonzero {N {INT32_MAX}}), N {1});
+        EXPECT_EQ (plus_mod (Z (INT32_MAX - 1), Z (2), math::nonzero (N (INT32_MAX))), N (1));
 
-        EXPECT_EQ (plus_mod (Z {INT32_MAX - 2}, Z {3}, math::nonzero {N {INT32_MAX - 1}}), N {2});
+        EXPECT_EQ (plus_mod (Z (INT32_MAX - 2), Z (3), math::nonzero (N (INT32_MAX - 1))), N (2));
     }
 
     TYPED_TEST (Naturals, MinusMod) {
         using N = typename TestFixture::N;
 
-        EXPECT_EQ (minus_mod (N {1}, N {2}, math::nonzero {N {0xffffffff}}), N {0xfffffffe});
+        EXPECT_EQ (minus_mod (N (1), N (2), math::nonzero (N (0xffffffff))), N (0xfffffffe));
 
-        EXPECT_EQ (minus_mod (N {0}, N {0x7fffffff}, math::nonzero {N {0x80000001}}), N {2});
+        EXPECT_EQ (minus_mod (N (0), N (0x7fffffff), math::nonzero (N (0x80000001))), N (2));
     }
 
 
     TYPED_TEST (Numbers, Mul2) {
         using Z = typename TestFixture::N;
 
-        EXPECT_EQ ((mul_2 (N {0xe1fc})), N {0x1c3f8});
+        EXPECT_EQ ((mul_2 (N (0xe1fc))), N (0x1c3f8));
     }
 
     TYPED_TEST (Numbers, SquareMod) {
         using Z = typename TestFixture::N;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
-        EXPECT_EQ ((square_mod (Z {76260}, math::nonzero {N {111193}})), N {82507});
-        EXPECT_EQ ((square_mod (Z {39363}, math::nonzero {N {111193}})), N {82507});
-        EXPECT_EQ ((square_mod (Z {71830}, math::nonzero {N {111193}})), N {82507});
-        EXPECT_EQ ((square_mod (Z {34933}, math::nonzero {N {111193}})), N {82507});
+        EXPECT_EQ ((square_mod (Z (76260), math::nonzero (N (111193)))), N (82507));
+        EXPECT_EQ ((square_mod (Z (39363), math::nonzero (N (111193)))), N (82507));
+        EXPECT_EQ ((square_mod (Z (71830), math::nonzero (N (111193)))), N (82507));
+        EXPECT_EQ ((square_mod (Z (34933), math::nonzero (N (111193)))), N (82507));
 
     }
 
     TYPED_TEST (Numbers, Mul2Mod) {
         using Z = typename TestFixture::N;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
-        EXPECT_EQ ((mul_2_mod (N {0}, math::nonzero {N {65537}})), N {0});
+        EXPECT_EQ ((mul_2_mod (N (0), math::nonzero (N (65537)))), N (0));
 
-        EXPECT_EQ ((mul_2_mod (N {40000}, math::nonzero {N {65537}})), N {14463});
+        EXPECT_EQ ((mul_2_mod (N (40000), math::nonzero (N (65537)))), N (14463));
 
-        EXPECT_EQ ((mul_2_mod (N {65536}, math::nonzero {N {65537}})), N {65535});
+        EXPECT_EQ ((mul_2_mod (N (65536), math::nonzero (N (65537)))), N (65535));
 
-        EXPECT_EQ ((mul_2_mod (N {70000}, math::nonzero {N {100003}})), N {39997});
+        EXPECT_EQ ((mul_2_mod (N (70000), math::nonzero (N (100003)))), N (39997));
 
         // this test case has to do with timese mod hex but I can't reproduce the error.
-        EXPECT_EQ (mul_2_mod (Z {0xe1fc}, math::nonzero {N {0x10001}}), N {0xc3f7});
+        EXPECT_EQ (mul_2_mod (Z (0xe1fc), math::nonzero (N (0x10001))), N (0xc3f7));
 
-        EXPECT_EQ (mul_2_mod (Z {0x70fe}, math::nonzero {N {0x10001}}), N {0xe1fc});
+        EXPECT_EQ (mul_2_mod (Z (0x70fe), math::nonzero (N (0x10001))), N (0xe1fc));
     }
 
     TYPED_TEST (Integers, Mul2Mod) {
         using Z = typename TestFixture::Z;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
-        EXPECT_EQ ((mul_2_mod (Z {-40000}, math::nonzero {N {65537}})), N {51074});
+        EXPECT_EQ ((mul_2_mod (Z (-40000), math::nonzero (N (65537)))), N (51074));
 
-        EXPECT_EQ ((mul_2_mod (Z {-1}, math::nonzero {N {65537}})), N {65535});
+        EXPECT_EQ ((mul_2_mod (Z (-1), math::nonzero (N (65537)))), N (65535));
     }
 
     template <typename Z, typename N> void test_times_mod (const Z &left, const Z &right, const N &mod, const N &expected) {
@@ -1330,104 +1332,104 @@ namespace data {
 
     TYPED_TEST (Numbers, TimesMod) {
         using Z = typename TestFixture::N;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
-        EXPECT_EQ ((times_mod (Z {40000}, Z {40000}, math::nonzero {N {65537}})), N {45219});
+        EXPECT_EQ ((times_mod (Z (40000), Z (40000), math::nonzero (N (65537)))), N (45219));
 
-        EXPECT_EQ ((times_mod (Z {50000}, Z {50000}, math::nonzero {N {65537}})), N {25598});
+        EXPECT_EQ ((times_mod (Z (50000), Z (50000), math::nonzero (N (65537)))), N (25598));
 
-        EXPECT_EQ ((times_mod (Z {65536}, Z {65536}, math::nonzero {N {65537}})), N {1});
+        EXPECT_EQ ((times_mod (Z (65536), Z (65536), math::nonzero (N (65537)))), N (1));
 
-        EXPECT_EQ ((times_mod (Z {70000}, Z {80000}, math::nonzero {N {100003}})), N {32006});
+        EXPECT_EQ ((times_mod (Z (70000), Z (80000), math::nonzero (N (100003)))), N (32006));
     }
 
     TYPED_TEST (Numbers, InvertMod) {
         using Z = typename TestFixture::N;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
         EXPECT_EQ (
-            (invert_mod (Z {0}, math::nonzero {abs (Z {2})})),
-                maybe<N> {});
+            (invert_mod (Z (0), math::nonzero (abs (Z (2))))),
+                maybe<N> ());
 
         EXPECT_EQ (
-            (invert_mod (Z {1}, math::nonzero {abs (Z {2})})),
-                maybe<N> {N {1}});
+            (invert_mod (Z (1), math::nonzero (abs (Z (2))))),
+                maybe<N> (N (1)));
 
         EXPECT_EQ (
-            (invert_mod (Z {2}, math::nonzero {abs (Z {2})})),
-                maybe<N> {});
+            (invert_mod (Z (2), math::nonzero (abs (Z (2))))),
+                maybe<N> ());
 
         EXPECT_EQ (
-            (invert_mod (Z {0}, math::nonzero {abs (Z {5})})),
-                maybe<N> {}
+            (invert_mod (Z (0), math::nonzero (abs (Z (5))))),
+                maybe<N> ()
         );
 
         EXPECT_EQ (
-            (invert_mod (Z {2}, math::nonzero {abs (Z {5})})),
-                maybe<N> {N {3}}
+            (invert_mod (Z (2), math::nonzero (abs (Z (5))))),
+                maybe<N> (N (3))
         );
 
         EXPECT_EQ (
-            (invert_mod (Z {3}, math::nonzero {abs (Z {5})})),
-                maybe<N> {N {2}}
+            (invert_mod (Z (3), math::nonzero (abs (Z (5))))),
+                maybe<N> (N (2))
         );
 
         EXPECT_EQ (
-            (invert_mod (Z {4}, math::nonzero {abs (Z {5})})),
-                maybe<N> {N {4}}
+            (invert_mod (Z (4), math::nonzero (abs (Z (5))))),
+                maybe<N> (N (4))
         );
 
         EXPECT_EQ (
-            (invert_mod (Z {2}, math::nonzero {abs (Z {4})})),
-                maybe<N> {}
+            (invert_mod (Z (2), math::nonzero (abs (Z (4))))),
+                maybe<N> ()
         );
 
         if constexpr (Unsame<Z, N>) {
 
             EXPECT_EQ (
-                (invert_mod (Z {0}, math::nonzero {Z {2}})),
-                    maybe<Z> {});
+                (invert_mod (Z (0), math::nonzero (Z (2)))),
+                    maybe<Z> ());
 
             EXPECT_EQ (
-                (invert_mod (Z {1}, math::nonzero {Z {2}})),
-                    maybe<Z> {Z {1}});
+                (invert_mod (Z (1), math::nonzero (Z (2)))),
+                    maybe<Z> (Z (1)));
 
             EXPECT_EQ (
-                (invert_mod (Z {2}, math::nonzero {Z {2}})),
-                    maybe<Z> {});
+                (invert_mod (Z (2), math::nonzero (Z (2)))),
+                    maybe<Z> ());
 
             EXPECT_EQ (
-                (invert_mod (Z {0}, math::nonzero {Z {5}})),
-                    maybe<Z> {}
+                (invert_mod (Z (0), math::nonzero (Z (5)))),
+                    maybe<Z> ()
             );
 
             EXPECT_EQ (
-                (invert_mod (Z {2}, math::nonzero {Z {5}})),
-                    maybe<Z> {Z {3}}
+                (invert_mod (Z (2), math::nonzero (Z (5)))),
+                    maybe<Z> (Z (3))
             );
 
             EXPECT_EQ (
-                (invert_mod (Z {3}, math::nonzero {Z {5}})),
-                    maybe<Z> {Z {2}}
+                (invert_mod (Z (3), math::nonzero (Z (5)))),
+                    maybe<Z> (Z (2))
             );
 
             EXPECT_EQ (
-                (invert_mod (Z {4}, math::nonzero {Z {5}})),
-                    maybe<Z> {Z {4}}
+                (invert_mod (Z (4), math::nonzero (Z (5)))),
+                    maybe<Z> (Z (4))
             );
 
             EXPECT_EQ (
-                (invert_mod (Z {2}, math::nonzero {Z {4}})),
-                    maybe<Z> {}
+                (invert_mod (Z (2), math::nonzero (Z (4)))),
+                    maybe<Z> ()
             );
         }
     }
 
     TYPED_TEST (Integers, InvertMod) {
         using Z = typename TestFixture::Z;
-        using N = decltype (abs (Z {0}));
+        using N = decltype (abs (Z (0)));
 
-        EXPECT_EQ ((invert_mod (Z {-1}, math::nonzero {abs (Z {2})})), maybe<N> {N {1}});
+        EXPECT_EQ ((invert_mod (Z (-1), math::nonzero (abs (Z (2))))), maybe<N> (N (1)));
     }
 
 }

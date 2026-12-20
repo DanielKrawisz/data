@@ -367,8 +367,8 @@ namespace data {
         {
             using M = modular<uint32 {3999999999}, N>;
 
-            const M base {123456789};
-            const N exponent {12345};
+            const M base (123456789);
+            const N exponent (12345);
 
             const Z expected = pow_mod (
                 math::convert<Z> (base.Value),
@@ -387,8 +387,8 @@ namespace data {
         {
             using M = modular<uint32 {17}, N>;
 
-            const M base {16};
-            const N exponent {256};
+            const M base (16);
+            const N exponent (256);
 
             const Z expected = pow_mod (
                 math::convert<Z> (base.Value),
@@ -408,8 +408,8 @@ namespace data {
 
             using M = modular<modulus, N>;
 
-            const M base {(uint256 {1} << 180) + uint256 {12345}};
-            const N exponent {12345};
+            const M base ((uint256 {1} << 180) + uint256 {12345});
+            const N exponent (12345);
 
             const Z expected = pow_mod (
                 math::convert<Z> (base.Value),

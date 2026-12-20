@@ -48,7 +48,7 @@ namespace data::math::number {
         using heap = priority_queue<entry>;
         heap Sieve;
         
-        eratosthenes (stack<prime<N>> p, N m, heap sieve) : Primes {p}, Next {m}, Sieve {sieve} {}
+        eratosthenes (stack<prime<N>> p, N m, heap sieve) : Primes (p), Next (m), Sieve (sieve) {}
         
         static heap insert_prime (heap sieve, N prime) {
             return sieve.insert (entry {prime, prime * 2u});
@@ -80,7 +80,7 @@ namespace data::math::number {
     };
 
     template <Number N>
-    eratosthenes<N>::eratosthenes () : Primes {}, Next {2}, Sieve {} {}
+    eratosthenes<N>::eratosthenes () : Primes {}, Next (2), Sieve {} {}
 
     template <Number N>
     eratosthenes<N>::eratosthenes (N n) : eratosthenes {eratosthenes {}.next (n)} {}

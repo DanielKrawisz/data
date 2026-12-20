@@ -9,89 +9,149 @@
 
 namespace data {
 
-    TEST (ZBytes, Construct) {
+    TEST (Zbytes, Construct1) {
+        auto test = []<typename T> {
+            // Construct the values using integral types.
+            T zero_0 (0);
+            T zero_1 (0u);
+            T zero_2 (std::uint8_t {0});
 
-        auto zb0 = Z_bytes_big {byte (0)};
+            T one_0 (1);
+            T one_1 (1u);
+            T one_2 (std::uint8_t {1});
+
+            T two_0 (2);
+            T two_1 (2u);
+            T two_2 (std::uint8_t {2});
+
+            // Construct the values using string literals.
+            T zero_string ("0");
+            T one_string ("1");
+            T two_string ("2");
+
+            // Construct the values using lists of bytes.
+            T zero_bytes_1 {0x00};
+            T one_bytes_1 {0x01};
+            T two_bytes_1 {0x02};
+            T zero_bytes_2 {0x00, 0x00};
+            T one_bytes_2 {0x01, 0x00};
+            T two_bytes_2 {0x02, 0x00};
+
+            // All constructions of zero should be equal.
+            EXPECT_EQ (zero_0, zero_1);
+            EXPECT_EQ (zero_0, zero_2);
+            EXPECT_EQ (zero_0, zero_string);
+            EXPECT_EQ (zero_0, zero_bytes_1);
+            EXPECT_EQ (zero_0, zero_bytes_2);
+
+            // All constructions of one should be equal.
+            EXPECT_EQ (one_0, one_1);
+            EXPECT_EQ (one_0, one_2);
+            EXPECT_EQ (one_0, one_string);
+            EXPECT_EQ (one_0, one_bytes_1);
+            EXPECT_EQ (one_0, one_bytes_2);
+
+            // All constructions of two should be equal.
+            EXPECT_EQ (two_0, two_1);
+            EXPECT_EQ (two_0, two_2);
+            EXPECT_EQ (two_0, two_string);
+            EXPECT_EQ (two_0, two_bytes_1);
+            EXPECT_EQ (two_0, two_bytes_2);
+
+            // Different values should not be equal.
+            EXPECT_NE (zero_0, one_0);
+            EXPECT_NE (zero_0, two_0);
+            EXPECT_NE (one_0, two_0);
+        };
+
+        test.template operator()<N_bytes_little> ();
+        test.template operator()<Z_bytes_little> ();
+        test.template operator()<Z_bytes_BC_little> ();
+    }
+
+    TEST (ZBytes, Construct2) {
+
+        auto zb0 = Z_bytes_big (byte (0));
 
         EXPECT_EQ (zb0.size (), 0);
         EXPECT_EQ (minimal_size (zb0), 0);
 
         // positive numbers
-        EXPECT_EQ ((bytes (zb0)), (bytes {}));
+        EXPECT_EQ ((bytes (zb0)), bytes {});
 
-        EXPECT_EQ ((bytes (Z_bytes_big {int8 (0)})), (bytes {}));
-        EXPECT_EQ ((bytes (Z_bytes_big {int64 (0)})), (bytes {}));
-        EXPECT_EQ ((bytes (Z_bytes_big {uint64 (0)})), (bytes {}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int8 (0)))), (bytes {}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int64 (0)))), (bytes {}));
+        EXPECT_EQ ((bytes (Z_bytes_big (uint64 (0)))), (bytes {}));
 
-        EXPECT_EQ ((bytes (Z_bytes_big {byte (1)})), (bytes {0x01}));
-        EXPECT_EQ ((bytes (Z_bytes_big {int8 (1)})), (bytes {0x01}));
-        EXPECT_EQ ((bytes (Z_bytes_big {int64 (1)})), (bytes {0x01}));
-        EXPECT_EQ ((bytes (Z_bytes_big {uint64 (1)})), (bytes {0x01}));
+        EXPECT_EQ ((bytes (Z_bytes_big (byte (1)))), (bytes {0x01}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int8 (1)))), (bytes {0x01}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int64 (1)))), (bytes {0x01}));
+        EXPECT_EQ ((bytes (Z_bytes_big (uint64 (1)))), (bytes {0x01}));
 
-        EXPECT_EQ ((bytes (Z_bytes_big {byte (0x80)})), (bytes {0x00, 0x80}));
-        EXPECT_EQ ((bytes (Z_bytes_big {uint64 (0x80)})), (bytes {0x00, 0x80}));
+        EXPECT_EQ ((bytes (Z_bytes_big (byte (0x80)))), (bytes {0x00, 0x80}));
+        EXPECT_EQ ((bytes (Z_bytes_big (uint64 (0x80)))), (bytes {0x00, 0x80}));
 
-        EXPECT_EQ ((bytes (Z_bytes_big {byte (0xff)})), (bytes {0x00, 0xff}));
-        EXPECT_EQ ((bytes (Z_bytes_big {uint64 (0xff)})), (bytes {0x00, 0xff}));
+        EXPECT_EQ ((bytes (Z_bytes_big (byte (0xff)))), (bytes {0x00, 0xff}));
+        EXPECT_EQ ((bytes (Z_bytes_big (uint64 (0xff)))), (bytes {0x00, 0xff}));
 
-        EXPECT_EQ ((bytes (Z_bytes_big {uint16 (0x0100)})), (bytes {0x01, 0x00}));
-        EXPECT_EQ ((bytes (Z_bytes_big {uint64 (0x0100)})), (bytes {0x01, 0x00}));
+        EXPECT_EQ ((bytes (Z_bytes_big (uint16 (0x0100)))), (bytes {0x01, 0x00}));
+        EXPECT_EQ ((bytes (Z_bytes_big (uint64 (0x0100)))), (bytes {0x01, 0x00}));
 
-        EXPECT_EQ ((bytes (Z_bytes_big {uint16 (0x0102)})), (bytes {0x01, 0x02}));
-        EXPECT_EQ ((bytes (Z_bytes_big {uint64 (0x0102)})), (bytes {0x01, 0x02}));
+        EXPECT_EQ ((bytes (Z_bytes_big (uint16 (0x0102)))), (bytes {0x01, 0x02}));
+        EXPECT_EQ ((bytes (Z_bytes_big (uint64 (0x0102)))), (bytes {0x01, 0x02}));
 
-        EXPECT_EQ ((bytes (Z_bytes_big {uint16 (0x8003)})), (bytes {0x00, 0x80, 0x03}));
-        EXPECT_EQ ((bytes (Z_bytes_big {uint64 (0x8003)})), (bytes {0x00, 0x80, 0x03}));
+        EXPECT_EQ ((bytes (Z_bytes_big (uint16 (0x8003)))), (bytes {0x00, 0x80, 0x03}));
+        EXPECT_EQ ((bytes (Z_bytes_big (uint64 (0x8003)))), (bytes {0x00, 0x80, 0x03}));
 
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {byte (0)})), (bytes {}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int8 (0)})), (bytes {}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int64 (0)})), (bytes {}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {uint64 (0)})), (bytes {}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (byte (0)))), (bytes {}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int8 (0)))), (bytes {}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int64 (0)))), (bytes {}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (uint64 (0)))), (bytes {}));
 
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {byte (1)})), (bytes {0x01}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int8 (1)})), (bytes {0x01}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int64 (1)})), (bytes {0x01}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {uint64 (1)})), (bytes {0x01}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (byte (1)))), (bytes {0x01}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int8 (1)))), (bytes {0x01}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int64 (1)))), (bytes {0x01}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (uint64 (1)))), (bytes {0x01}));
 
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {byte (0x80)})), (bytes {0x00, 0x80}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {uint64 (0x80)})), (bytes {0x00, 0x80}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (byte (0x80)))), (bytes {0x00, 0x80}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (uint64 (0x80)))), (bytes {0x00, 0x80}));
 
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {byte (0xff)})), (bytes {0x00, 0xff}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {uint64 (0xff)})), (bytes {0x00, 0xff}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (byte (0xff)))), (bytes {0x00, 0xff}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (uint64 (0xff)))), (bytes {0x00, 0xff}));
 
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {uint16 (0x0100)})), (bytes {0x01, 0x00}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {uint64 (0x0100)})), (bytes {0x01, 0x00}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (uint16 (0x0100)))), (bytes {0x01, 0x00}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (uint64 (0x0100)))), (bytes {0x01, 0x00}));
 
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {uint16 (0x0102)})), (bytes {0x01, 0x02}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {uint64 (0x0102)})), (bytes {0x01, 0x02}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (uint16 (0x0102)))), (bytes {0x01, 0x02}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (uint64 (0x0102)))), (bytes {0x01, 0x02}));
 
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {uint16 (0x8003)})), (bytes {0x00, 0x80, 0x03}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {uint64 (0x8003)})), (bytes {0x00, 0x80, 0x03}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (uint16 (0x8003)))), (bytes {0x00, 0x80, 0x03}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (uint64 (0x8003)))), (bytes {0x00, 0x80, 0x03}));
 
         // negatives
-        EXPECT_EQ ((bytes (Z_bytes_big {int8 (-1)})), (bytes {0xff}));
-        EXPECT_EQ ((bytes (Z_bytes_big {int16 (-1)})), (bytes {0xff}));
-        EXPECT_EQ ((bytes (Z_bytes_big {int64 (-1)})), (bytes {0xff}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int8 (-1)))), (bytes {0xff}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int16 (-1)))), (bytes {0xff}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int64 (-1)))), (bytes {0xff}));
 
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int8 (-1)})), (bytes {0x81}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int16 (-1)})), (bytes {0x81}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int64 (-1)})), (bytes {0x81}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int8 (-1)))), (bytes {0x81}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int16 (-1)))), (bytes {0x81}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int64 (-1)))), (bytes {0x81}));
 
-        EXPECT_EQ ((bytes (Z_bytes_big {int8 (-127)})), (bytes {0x81}));
-        EXPECT_EQ ((bytes (Z_bytes_big {int16 (-127)})), (bytes {0x81}));
-        EXPECT_EQ ((bytes (Z_bytes_big {int64 (-127)})), (bytes {0x81}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int8 (-127)))), (bytes {0x81}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int16 (-127)))), (bytes {0x81}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int64 (-127)))), (bytes {0x81}));
 
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int8 (-127)})), (bytes {0xff}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int16 (-127)})), (bytes {0xff}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int64 (-127)})), (bytes {0xff}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int8 (-127)))), (bytes {0xff}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int16 (-127)))), (bytes {0xff}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int64 (-127)))), (bytes {0xff}));
 
-        EXPECT_EQ ((bytes (Z_bytes_big {int8 (-128)})), (bytes {0x80}));
-        EXPECT_EQ ((bytes (Z_bytes_big {int16 (-128)})), (bytes {0x80}));
-        EXPECT_EQ ((bytes (Z_bytes_big {int64 (-128)})), (bytes {0x80}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int8 (-128)))), (bytes {0x80}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int16 (-128)))), (bytes {0x80}));
+        EXPECT_EQ ((bytes (Z_bytes_big (int64 (-128)))), (bytes {0x80}));
 
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int8 (-128)})), (bytes {0x80, 0x80}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int16 (-128)})), (bytes {0x80, 0x80}));
-        EXPECT_EQ ((bytes (Z_bytes_BC_big {int64 (-128)})), (bytes {0x80, 0x80}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int8 (-128)))), (bytes {0x80, 0x80}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int16 (-128)))), (bytes {0x80, 0x80}));
+        EXPECT_EQ ((bytes (Z_bytes_BC_big (int64 (-128)))), (bytes {0x80, 0x80}));
     }
 
     TEST (ZBytes, ZBytesToHexString) {
@@ -182,26 +242,26 @@ namespace data {
 
     TEST (ZBytes, ZeroAndNegativeZBytes) {
         
-        EXPECT_EQ (Z_bytes_big::read ("0x"), Z_bytes_big {0});
-        EXPECT_EQ (Z_bytes_big::read ("0x00"), Z_bytes_big {0});
-        EXPECT_EQ (Z_bytes_big::read ("0x000000"), Z_bytes_big {0});
-        EXPECT_EQ (Z_bytes_little::read ("0x"), Z_bytes_little {0});
-        EXPECT_EQ (Z_bytes_little::read ("0x00"), Z_bytes_little {0});
-        EXPECT_EQ (Z_bytes_little::read ("0x000000"), Z_bytes_little {0});
+        EXPECT_EQ (Z_bytes_big ("0x"), Z_bytes_big (0));
+        EXPECT_EQ (Z_bytes_big ("0x00"), Z_bytes_big (0));
+        EXPECT_EQ (Z_bytes_big ("0x000000"), Z_bytes_big (0));
+        EXPECT_EQ (Z_bytes_little ("0x"), Z_bytes_little (0));
+        EXPECT_EQ (Z_bytes_little ("0x00"), Z_bytes_little (0));
+        EXPECT_EQ (Z_bytes_little ("0x000000"), Z_bytes_little (0));
         
-        EXPECT_EQ (Z_bytes_big::read ("0x01"), Z_bytes_big {1});
-        EXPECT_EQ (Z_bytes_big::read ("0x0001"), Z_bytes_big {1});
-        EXPECT_EQ (Z_bytes_big::read ("0x00000001"), Z_bytes_big {1});
-        EXPECT_EQ (Z_bytes_little::read ("0x01"), Z_bytes_little {1});
-        EXPECT_EQ (Z_bytes_little::read ("0x0001"), Z_bytes_little {1});
-        EXPECT_EQ (Z_bytes_little::read ("0x00000001"), Z_bytes_little {1});
+        EXPECT_EQ (Z_bytes_big ("0x01"), Z_bytes_big (1));
+        EXPECT_EQ (Z_bytes_big ("0x0001"), Z_bytes_big (1));
+        EXPECT_EQ (Z_bytes_big ("0x00000001"), Z_bytes_big (1));
+        EXPECT_EQ (Z_bytes_little ("0x01"), Z_bytes_little (1));
+        EXPECT_EQ (Z_bytes_little ("0x0001"), Z_bytes_little (1));
+        EXPECT_EQ (Z_bytes_little ("0x00000001"), Z_bytes_little (1));
         
-        EXPECT_EQ (Z_bytes_big::read ("0xff"), Z_bytes_big {-1});
-        EXPECT_EQ (Z_bytes_big::read ("0xffff"), Z_bytes_big {-1});
-        EXPECT_EQ (Z_bytes_big::read ("0xffffff"), Z_bytes_big {-1});
-        EXPECT_EQ (Z_bytes_little::read ("0xff"), Z_bytes_little {-1});
-        EXPECT_EQ (Z_bytes_little::read ("0xffff"), Z_bytes_little {-1});
-        EXPECT_EQ (Z_bytes_little::read ("0xffffff"), Z_bytes_little {-1});
+        EXPECT_EQ (Z_bytes_big ("0xff"), Z_bytes_big (-1));
+        EXPECT_EQ (Z_bytes_big ("0xffff"), Z_bytes_big (-1));
+        EXPECT_EQ (Z_bytes_big ("0xffffff"), Z_bytes_big (-1));
+        EXPECT_EQ (Z_bytes_little ("0xff"), Z_bytes_little (-1));
+        EXPECT_EQ (Z_bytes_little ("0xffff"), Z_bytes_little (-1));
+        EXPECT_EQ (Z_bytes_little ("0xffffff"), Z_bytes_little (-1));
         
     }
 
@@ -235,13 +295,13 @@ namespace data {
         auto zl1 = Z_bytes_little::read ("0x00");
         auto zl3 = Z_bytes_little::read ("0x000000");
         
-        EXPECT_EQ (--zb0, Z_bytes_big {-1});
-        EXPECT_EQ (--zb1, Z_bytes_big {-1});
-        EXPECT_EQ (--zb3, Z_bytes_big {-1});
+        EXPECT_EQ (--zb0, Z_bytes_big (-1));
+        EXPECT_EQ (--zb1, Z_bytes_big (-1));
+        EXPECT_EQ (--zb3, Z_bytes_big (-1));
         
-        EXPECT_EQ (--zl0, Z_bytes_little {-1});
-        EXPECT_EQ (--zl1, Z_bytes_little {-1});
-        EXPECT_EQ (--zl3, Z_bytes_little {-1});
+        EXPECT_EQ (--zl0, Z_bytes_little (-1));
+        EXPECT_EQ (--zl1, Z_bytes_little (-1));
+        EXPECT_EQ (--zl3, Z_bytes_little (-1));
         
     }
 
@@ -285,21 +345,21 @@ namespace data {
 
     TEST (ZBytes, ZBytesOnesAndTwos) {
 
-        EXPECT_EQ (Z_bytes_big (Z_bytes_BC_big (Z_bytes_big {1145})), Z_bytes_big {1145});
-        EXPECT_EQ (Z_bytes_big (Z_bytes_BC_big (Z_bytes_big {916})), Z_bytes_big {916});
-        EXPECT_EQ (Z_bytes_big (Z_bytes_BC_big (Z_bytes_big {229})), Z_bytes_big {229});
+        EXPECT_EQ (Z_bytes_big (Z_bytes_BC_big (Z_bytes_big (1145))), Z_bytes_big (1145));
+        EXPECT_EQ (Z_bytes_big (Z_bytes_BC_big (Z_bytes_big (916))), Z_bytes_big (916));
+        EXPECT_EQ (Z_bytes_big (Z_bytes_BC_big (Z_bytes_big (229))), Z_bytes_big (229));
 
-        EXPECT_EQ (Z_bytes_little (Z_bytes_BC_little (Z_bytes_little {1145})), Z_bytes_little {1145});
-        EXPECT_EQ (Z_bytes_little (Z_bytes_BC_little (Z_bytes_little {916})), Z_bytes_little {916});
-        EXPECT_EQ (Z_bytes_little (Z_bytes_BC_little (Z_bytes_little {229})), Z_bytes_little {229});
+        EXPECT_EQ (Z_bytes_little (Z_bytes_BC_little (Z_bytes_little (1145))), Z_bytes_little (1145));
+        EXPECT_EQ (Z_bytes_little (Z_bytes_BC_little (Z_bytes_little (916))), Z_bytes_little (916));
+        EXPECT_EQ (Z_bytes_little (Z_bytes_BC_little (Z_bytes_little (229))), Z_bytes_little (229));
 
-        EXPECT_EQ (Z_bytes_BC_big (Z_bytes_big (Z_bytes_BC_big {1145})), Z_bytes_BC_big {1145});
-        EXPECT_EQ (Z_bytes_BC_big (Z_bytes_big (Z_bytes_BC_big {916})), Z_bytes_BC_big {916});
-        EXPECT_EQ (Z_bytes_BC_big (Z_bytes_big (Z_bytes_BC_big {229})), Z_bytes_BC_big {229});
+        EXPECT_EQ (Z_bytes_BC_big (Z_bytes_big (Z_bytes_BC_big (1145))), Z_bytes_BC_big (1145));
+        EXPECT_EQ (Z_bytes_BC_big (Z_bytes_big (Z_bytes_BC_big (916))), Z_bytes_BC_big (916));
+        EXPECT_EQ (Z_bytes_BC_big (Z_bytes_big (Z_bytes_BC_big (229))), Z_bytes_BC_big (229));
 
-        EXPECT_EQ (Z_bytes_BC_little (Z_bytes_little (Z_bytes_BC_little {1145})), Z_bytes_BC_little {1145});
-        EXPECT_EQ (Z_bytes_BC_little (Z_bytes_little (Z_bytes_BC_little {916})), Z_bytes_BC_little {916});
-        EXPECT_EQ (Z_bytes_BC_little (Z_bytes_little (Z_bytes_BC_little {229})), Z_bytes_BC_little {229});
+        EXPECT_EQ (Z_bytes_BC_little (Z_bytes_little (Z_bytes_BC_little (1145))), Z_bytes_BC_little (1145));
+        EXPECT_EQ (Z_bytes_BC_little (Z_bytes_little (Z_bytes_BC_little (916))), Z_bytes_BC_little (916));
+        EXPECT_EQ (Z_bytes_BC_little (Z_bytes_little (Z_bytes_BC_little (229))), Z_bytes_BC_little (229));
     }
 
     TEST (ZBytes, ZBytesZero) {

@@ -131,7 +131,7 @@ endif ()
 
 target_link_libraries (unit_tests PRIVATE data gtest_main gmock)
 
-gtest_discover_tests (unit_tests)
+gtest_discover_tests (unit_tests DISCOVERY_MODE PRE_TEST)
 
 if (OPTIONAL_TESTS)
     add_subdirectory (optional)
@@ -143,3 +143,4 @@ target_compile_options (unit_tests PRIVATE
     $<$<CXX_COMPILER_ID:AppleClang>:-ftemplate-depth=2048>
     $<$<CXX_COMPILER_ID:MSVC>:/constexpr:depth2048>
 )
+

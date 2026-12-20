@@ -83,7 +83,7 @@ namespace data {
     }
 
     template <moved_vector_constructible bytes, typename... P>
-    requires (Serializable<P> && ...) && (sizeof...(P) > 0)
+    requires (Serializable<P, unref<decltype (std::declval<bytes> ()[0])>> && ...) && (sizeof...(P) > 0)
     bytes inline write (P &&...p) {
         return build<bytes, lazy_writer<bytes>> (p...);
     }

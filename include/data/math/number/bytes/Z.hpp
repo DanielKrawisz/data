@@ -42,322 +42,8 @@ namespace data::math::number {
     template <endian r, Word word>
     inline Z_bytes<r, negativity::BC, word>::Z_bytes (const N_bytes<r, word> &n): Z_bytes {convert<Z_bytes<r, negativity::BC, word>> (n)} {}
 
-    // increment and decrement
-    template <endian r, Word word>
-    nonzero<N_bytes<r, word>> inline increment<N_bytes<r, word>>::operator () (const N_bytes<r, word> &n) {
-        nonzero<N_bytes<r, word>> v {n};
-        ++v.Value;
-        return v;
-    }
-
-    template <endian r, Word word>
-    N_bytes<r, word> inline decrement<N_bytes<r, word>>::operator () (const nonzero<N_bytes<r, word>> &n) {
-        auto x = n.Value;
-        return --x;
-    }
-
-    template <endian r, Word word>
-    N_bytes<r, word> inline decrement<N_bytes<r, word>>::operator () (const N_bytes<r, word> &n) {
-        if (data::is_zero (n)) return n;
-        auto x = n;
-        return --x;
-    }
-
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline increment<Z_bytes<r, c, word>>::operator () (const Z_bytes<r, c, word> &n) {
-        auto x = n;
-        return ++x;
-    }
-
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline decrement<Z_bytes<r, c, word>>::operator () (const Z_bytes<r, c, word> &n) {
-        auto x = n;
-        return --x;
-    }
-    
-    // some functions that can easily be implemented as other functions using conversions. 
-    
-    template <endian r, Word word>
-    Z_bytes<r, negativity::twos, word> inline operator ~ (const N_bytes<r, word> &b) {
-        return ~Z_bytes<r, negativity::twos, word> (b);
-    }
-    
-    template <endian r, Word word>
-    Z_bytes<r, negativity::twos, word> inline operator ^ (
-        const Z_bytes<r, negativity::twos, word> &a, const N_bytes<r, word> &b) {
-        return a ^ Z_bytes<r, negativity::twos, word> (b);
-    }
-    
-    template <endian r, Word word>
-    Z_bytes<r, negativity::twos, word> inline operator ^ (
-        const N_bytes<r, word> &a, const Z_bytes<r, negativity::twos, word> &b) {
-        return Z_bytes<r, negativity::twos, word> (a) ^ b;
-    }
-
-    template <endian r, Word word>
-    Z_bytes<r, negativity::twos, word> inline operator & (
-        const Z_bytes<r, negativity::twos, word> &a, const N_bytes<r, word> &b) {
-        return a & Z_bytes<r, negativity::twos, word> (b);
-    }
-
-    template <endian r, Word word>
-    Z_bytes<r, negativity::twos, word> inline operator & (
-        const N_bytes<r, word> &a, const Z_bytes<r, negativity::twos, word> &b) {
-        return Z_bytes<r, negativity::twos, word> (a) & b;
-    }
-
-    template <endian r, Word word>
-    Z_bytes<r, negativity::twos, word> inline operator | (
-        const Z_bytes<r, negativity::twos, word> &a, const N_bytes<r, word> &b) {
-        return a | Z_bytes<r, negativity::twos, word> (b);
-    }
-
-    template <endian r, Word word>
-    Z_bytes<r, negativity::twos, word> inline operator | (
-        const N_bytes<r, word> &a, const Z_bytes<r, negativity::twos, word> &b) {
-        return Z_bytes<r, negativity::twos, word> (a) | b;
-    }
-    
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline operator + (const Z_bytes<r, c, word> &a, const N_bytes<r, word> &b) {
-        return a + Z_bytes<r, c, word> (b);
-    }
-    
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline operator - (const Z_bytes<r, c, word> &a, const N_bytes<r, word> &b) {
-        return a - Z_bytes<r, c, word> (b);
-    }
-    
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline operator - (const Z_bytes<r, c, word> &a, const Z_bytes<r, c, word> &b) {
-        return a + (-b);
-    }
-    
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline operator * (const Z_bytes<r, c, word> &a, const N_bytes<r, word> &b) {
-        return a * Z_bytes<r, c, word> (b);
-    }
-    
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline operator + (const N_bytes<r, word> &a, const Z_bytes<r, c, word> &b) {
-        return Z_bytes<r, c, word> (a) + b;
-    }
-    
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline operator - (const N_bytes<r, word> &a, const Z_bytes<r, c, word> &b) {
-        return Z_bytes<r, c, word> (a) - b;
-    }
-    
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline operator * (const N_bytes<r, word> &a, const Z_bytes<r, c, word> &b) {
-        return Z_bytes<r, c, word> (a) * b;
-    }
-
-    template <endian r, Word word, std::unsigned_integral I>
-    N_bytes<r, word> inline operator + (const N_bytes<r, word> &u, I x) {
-        return u + N_bytes<r, word> (x);
-    }
-
-    template <endian r, Word word, std::unsigned_integral I>
-    N_bytes<r, word> inline operator - (const N_bytes<r, word> &u, I x) {
-        return u - N_bytes<r, word> (x);
-    }
-
-    template <endian r, Word word, std::unsigned_integral I>
-    N_bytes<r, word> inline operator * (const N_bytes<r, word> &u, I x) {
-        return u * N_bytes<r, word> (x);
-    }
-
-    template <std::unsigned_integral I, endian r, Word word>
-    N_bytes<r, word> inline operator + (I x, const N_bytes<r, word> &u) {
-        return u + N_bytes<r, word> (x);
-    }
-
-    template <std::unsigned_integral I, endian r, Word word>
-    N_bytes<r, word> inline operator - (I x, const N_bytes<r, word> &u) {
-        return N_bytes<r, word> (x) - u;
-    }
-
-    template <std::unsigned_integral I, endian r, Word word>
-    N_bytes<r, word> inline operator * (I x, const N_bytes<r, word> &u) {
-        return u * N_bytes<r, word> (x);
-    }
-
-    template <endian r, negativity neg, Word word, std::integral I>
-    Z_bytes<r, neg, word> inline operator + (const Z_bytes<r, neg, word> &z, I x) {
-        return z + Z_bytes<r, neg, word> {x};
-    }
-
-    template <endian r, negativity neg, Word word, std::integral I>
-    Z_bytes<r, neg, word> inline operator - (const Z_bytes<r, neg, word> &z, I x) {
-        return z - Z_bytes<r, neg, word> {x};
-    }
-
-    template <endian r, negativity neg, Word word, std::integral I>
-    Z_bytes<r, neg, word> inline operator * (const Z_bytes<r, neg, word> &z, I x) {
-        return z * Z_bytes<r, neg, word> {x};
-    }
-
-    template <std::integral I, endian r, negativity neg, Word word>
-    Z_bytes<r, neg, word> inline operator + (I x, const Z_bytes<r, neg, word> &z) {
-        return Z_bytes<r, neg, word> {x} + z;
-    }
-
-    template <std::integral I, endian r, negativity neg, Word word>
-    Z_bytes<r, neg, word> inline operator - (I x, const Z_bytes<r, neg, word> &z) {
-        return Z_bytes<r, neg, word> {x} - z;
-    }
-
-    template <std::integral I, endian r, negativity neg, Word word>
-    Z_bytes<r, neg, word> inline operator * (I x, const Z_bytes<r, neg, word> &z) {
-        return Z_bytes<r, neg, word> {x} * z;
-    }
-
-    template <endian r, Word word, std::signed_integral I>
-    Z_bytes<r, negativity::twos, word> inline operator + (const N_bytes<r, word> &u, I x) {
-        return Z_bytes<r, negativity::twos, word> {u} + Z_bytes<r, negativity::twos, word> {x};
-    }
-
-    template <endian r, Word word, std::signed_integral I>
-    Z_bytes<r, negativity::twos, word> inline operator - (const N_bytes<r, word> &u, I x) {
-        return Z_bytes<r, negativity::twos, word> {u} - Z_bytes<r, negativity::twos, word> {x};
-    }
-
-    template <endian r, Word word, std::signed_integral I>
-    Z_bytes<r, negativity::twos, word> inline operator * (const N_bytes<r, word> &u, I x) {
-        return Z_bytes<r, negativity::twos, word> {u} * Z_bytes<r, negativity::twos, word> {x};
-    }
-
-    template <std::signed_integral I, endian r, Word word>
-    Z_bytes<r, negativity::twos, word> inline operator + (I x, const N_bytes<r, word> &u) {
-        return Z_bytes<r, negativity::twos, word> {x} + Z_bytes<r, negativity::twos, word> {u};
-    }
-
-    template <std::signed_integral I, endian r, Word word>
-    Z_bytes<r, negativity::twos, word> inline operator - (I x, const N_bytes<r, word> &u) {
-        return Z_bytes<r, negativity::twos, word> {x} - Z_bytes<r, negativity::twos, word> {u};
-    }
-
-    template <std::signed_integral I, endian r, Word word>
-    Z_bytes<r, negativity::twos, word> inline operator * (I x, const N_bytes<r, word> &u) {
-        return Z_bytes<r, negativity::twos, word> {x} * Z_bytes<r, negativity::twos, word> {u};
-    }
-
-    template <endian r, Word word>
-    N_bytes<r, word> inline &operator += (N_bytes<r, word> &x, const N_bytes<r, word> &n) {
-        return x = x + n;
-    }
-
-    template <endian r, Word word>
-    N_bytes<r, word> inline &operator -= (N_bytes<r, word> &x, const N_bytes<r, word> &n) {
-        return x = x - n;
-    }
-    
-    template <endian r, Word word>
-    N_bytes<r, word> inline &operator *= (N_bytes<r, word> &x, const N_bytes<r, word> &n) {
-        return x = x * n;
-    }
-    
-    template <endian r, Word word>
-    N_bytes<r, word> inline &operator <<= (N_bytes<r, word> &x, int64 i) {
-        return x = x << i;
-    }
-    
-    template <endian r, Word word>
-    N_bytes<r, word> inline &operator >>= (N_bytes<r, word> &x, int64 i) {
-        return x = x >> i;
-    }
-    
-    // post increment
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline operator ++ (Z_bytes<r, c, word> &x, int) {
-        Z_bytes<r, c, word> z = x;
-        ++x;
-        return z;
-    }
-    
-    // post increment
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline operator -- (Z_bytes<r, c, word> &x, int) {
-        Z_bytes<r, c, word> z = x;
-        --x;
-        return z;
-    }
-    
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline &operator += (Z_bytes<r, c, word> &x, const Z_bytes<r, c, word> &n) {
-        return x = x + n;
-    }
-    
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline &operator -= (Z_bytes<r, c, word> &x, const Z_bytes<r, c, word> &n) {
-        return x = x - n;
-    }
-    
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline &operator *= (Z_bytes<r, c, word> &x, const Z_bytes<r, c, word> &n) {
-        return x = x * n;
-    }
-
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline &operator /= (Z_bytes<r, c, word> &a, const Z_bytes<r, c, word> &b) {
-        return a = a / b;
-    }
-    
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline &operator <<= (Z_bytes<r, c, word> &x, int64 i) {
-        return x = x << i;
-    }
-    
-    template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline &operator >>= (Z_bytes<r, c, word> &x, int64 i) {
-        return x = x >> i;
-    }
-
-    template <endian r, Word word, std::unsigned_integral I>
-    N_bytes<r, word> inline &operator += (N_bytes<r, word> &x, I n) {
-        return x = x + n;
-    }
-
-    template <endian r, Word word, std::unsigned_integral I>
-    N_bytes<r, word> inline &operator -= (N_bytes<r, word> &x, I n) {
-        return x = x - n;
-    }
-
-    template <endian r, Word word, std::unsigned_integral I>
-    N_bytes<r, word> inline &operator *= (N_bytes<r, word> &x, I n) {
-        return x = x * n;
-    }
-
-    template <endian r, Word word, std::integral I>
-    math::Z_bytes<r, word> inline &operator += (math::Z_bytes<r, word> &x, I n) {
-        return x = x + n;
-    }
-
-    template <endian r, Word word, std::integral I>
-    math::Z_bytes<r, word> inline &operator -= (math::Z_bytes<r, word> &x, I n) {
-        return x = x - n;
-    }
-
-    template <endian r, Word word, std::integral I>
-    math::Z_bytes<r, word> inline &operator *= (math::Z_bytes<r, word> &x, I n) {
-        return x = x * n;
-    }
-
-    template <endian r, Word word, std::integral I>
-    Z_bytes_BC<r, word> inline &operator += (Z_bytes_BC<r, word> &x, I n) {
-        return x = x + n;
-    }
-
-    template <endian r, Word word, std::integral I>
-    Z_bytes_BC<r, word> inline &operator -= (Z_bytes_BC<r, word> &x, I n) {
-        return x = x - n;
-    }
-
-    template <endian r, Word word, std::integral I>
-    Z_bytes_BC<r, word> inline &operator *= (Z_bytes_BC<r, word> &x, I n) {
-        return x = x * n;
-    }
+    template <endian r, Word word> template <bool is_signed, data::endian o, size_t size, Word w>
+    inline Z_bytes<r, negativity::BC, word>::Z_bytes (const bounded<is_signed, o, size, w> &n): Z_bytes {convert<Z_bytes> (n)} {}
 
     // check if the number is negative, and then do bit shift on the absolute value.
     template <endian r, Word word>
@@ -400,12 +86,12 @@ namespace data::math::number {
 
     template <endian r, Word word, std::unsigned_integral I>
     N_bytes<r, word> inline operator & (const N_bytes<r, word> &u, I x) {
-        return u & N_bytes<r, word> {x};
+        return u & N_bytes<r, word> (x);
     }
 
     template <std::unsigned_integral I, endian r, Word word>
     N_bytes<r, word> inline operator & (I x, const N_bytes<r, word> &u) {
-        return u & N_bytes<r, word> {x};
+        return u & N_bytes<r, word> (x);
     }
 
     template <endian r, Word word, std::integral I>
@@ -623,8 +309,8 @@ namespace data::math::def {
         if (data::is_zero (x)) return 0;
         word z = *x.words ().begin () & 1;
         return data::is_negative (x) ?
-            math::Z_bytes_BC<r, word> {-static_cast<std::make_signed_t<word>> (z)}:
-            math::Z_bytes_BC<r, word> {z};
+            math::Z_bytes_BC<r, word> (-static_cast<std::make_signed_t<word>> (z)):
+            math::Z_bytes_BC<r, word> (z);
     }
 
     template <endian r, Word word>
@@ -721,14 +407,14 @@ namespace data::math::number {
     std::weak_ordering inline operator <=> (const Z_bytes<r, c, word> &a, I i) {
         if constexpr (c == negativity::nones && std::signed_integral<I>)
             if (i < 0) return std::weak_ordering::greater;
-        return a <=> Z_bytes<r, c, word> {i};
+        return a <=> Z_bytes<r, c, word> (i);
     }
     
     template <endian r, negativity c, Word word, std::integral I>
     bool inline operator == (const Z_bytes<r, c, word> &x, I i) {
         if constexpr (c == negativity::nones && std::signed_integral<I>)
             if (i < 0) return false;
-        return (x <=> Z_bytes<r, c, word> {i}) == 0;
+        return (x <=> Z_bytes<r, c, word> (i)) == 0;
     }
 
     template <endian r, negativity cl, negativity cr, Word word> requires (cl != cr)

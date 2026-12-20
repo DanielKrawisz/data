@@ -416,7 +416,6 @@ namespace data::math::def {
 
     template <negativity neg, hex_case zz>
     hex::integer<neg, zz> inline convert<hex::integer<neg, zz>, OpenSSL::Z>::operator () (const OpenSSL::Z &z) const {
-        std::cout << "Convert OpenSSL::Z " << z << " to hex" << std::endl;
         return encoding::hexidecimal::write<zz> (number::Z_bytes<endian::big, neg, byte> (z));
     }
 

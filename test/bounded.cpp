@@ -129,12 +129,12 @@ namespace data {
         EXPECT_GT (N (nl (1)), N (0));
         EXPECT_LT (N (nl (0)), N (1));
         
-        EXPECT_EQ (Z(zl(0)), Z (0));
-        EXPECT_EQ (Z(zl(1)), Z (1));
-        EXPECT_NE (Z(zl(1)), Z (0));
-        EXPECT_NE (Z(zl(0)), Z (1));
-        EXPECT_GT (Z(zl(1)), Z (0));
-        EXPECT_LT (Z(zl(0)), Z (1));
+        EXPECT_EQ (Z (zl (0)), Z (0));
+        EXPECT_EQ (Z (zl (1)), Z (1));
+        EXPECT_NE (Z (zl (1)), Z (0));
+        EXPECT_NE (Z (zl (0)), Z (1));
+        EXPECT_GT (Z (zl (1)), Z (0));
+        EXPECT_LT (Z (zl (0)), Z (1));
         
     }
     
@@ -200,13 +200,13 @@ namespace data {
         EXPECT_FALSE (s11l {1} < 0);
         EXPECT_TRUE (s11l {-1} < 0);
         
-        EXPECT_FALSE (zb {0} < 0);
-        EXPECT_FALSE (zb {1} < 0);
-        EXPECT_TRUE (zb {-1} < 0);
+        EXPECT_FALSE (zb (0) < 0);
+        EXPECT_FALSE (zb (1) < 0);
+        EXPECT_TRUE (zb (-1) < 0);
         
-        EXPECT_FALSE (zl {0} < 0);
-        EXPECT_FALSE (zl {1} < 0);
-        EXPECT_TRUE (zl {-1} < 0);
+        EXPECT_FALSE (zl (0) < 0);
+        EXPECT_FALSE (zl (1) < 0);
+        EXPECT_TRUE (zl (-1) < 0);
         
     }
     

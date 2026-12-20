@@ -104,6 +104,10 @@ namespace data::crypto::SEC {
         return x.size () == UncompressedSize && SEC::prefix {x[0]} == SEC::prefix::uncompressed;
     }
 
+    template <size_t Size> bool inline point<Size>::valid (byte_slice x) {
+        return infinite (x) || compressed (x) || uncompressed (x);
+    }
+
     template <size_t Size> prefix inline point<Size>::prefix (byte_slice x) {
         if (!valid (x)) throw exception {} << "invalid pubkey";
         return SEC::prefix {x[0]};

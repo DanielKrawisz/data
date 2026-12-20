@@ -81,21 +81,21 @@ namespace data {
     };
 
     template <typename Z> requires requires (const uint64 u) {
-        {Z {u}};
+        {Z (u)};
     } && requires (const uint32 u) {
-        {Z {u}};
+        {Z (u)};
     } && requires (const uint16 u) {
-        {Z {u}};
+        {Z (u)};
     } && requires (const byte u) {
-        {Z {u}};
+        {Z (u)};
     } && requires (const int64 z) {
-        {Z {z}};
+        {Z (z)};
     } && requires (const int32 z) {
-        {Z {z}};
+        {Z (z)};
     } && requires (const int16 z) {
-        {Z {z}};
+        {Z (z)};
     } && requires (const int8 z) {
-        {Z {z}};
+        {Z (z)};
     } struct test_construct {
         test_construct () {
             EXPECT_EQ (Z (byte   (0)), Z::read ("0x"));
@@ -323,11 +323,11 @@ namespace data {
         { max (a, b) } -> ImplicitlyConvertible<Z>;
     } struct test_min_max {
         test_min_max () {
-            auto one = Z {1};
+            auto one = Z (1);
             auto big_one = math::number::extend (one, one.size () * 2);
             auto zero = Z {};
-            auto negative_zero = Z {-1} & Z {-2};
-            auto negative_one = Z {-1};
+            auto negative_zero = Z (-1) & Z (-2);
+            auto negative_one = Z (-1);
             auto big_negative_one = math::number::extend (negative_one, negative_one.size () * 2);
 
             EXPECT_EQ ((min (one, negative_one)), negative_one);

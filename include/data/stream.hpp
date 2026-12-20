@@ -5,6 +5,7 @@
 #pragma once
 
 #include <exception>
+#include <iostream>
 #include <data/concepts.hpp>
 #include <data/slice.hpp>
 
@@ -31,9 +32,9 @@ namespace data {
     template <std::integral word>
     writer<word> &operator << (writer<word> &w, const std::string &x);
 
-    template <typename X>
-    concept Serializable = requires (writer<byte> &w, const X &x) {
-        { w << x } -> Same<writer<byte> &>;
+    template <typename X, typename word = byte>
+    concept Serializable = Word<word> && requires (writer<word> &w, const X &x) {
+        { w << x } -> Same<writer<word> &>;
     };
 
     template <std::integral word>
@@ -93,13 +94,14 @@ namespace data {
         }
     }
 
-    template <typename result, Builder<result, byte> builder,
+    template <typename result, Builder<result, unref<decltype (std::declval<result> ()[0])>> builder,
         typename ...X>
     result build (X &&...x) {
         result r; {
             builder b {r};
             write_to_writer (b, std::forward<X> (x)...);
         }
+
         return r;
     }
 
@@ -114,7 +116,7 @@ namespace data {
         iterator_writer (it b, it e) : Begin {b}, End {e} {}
 
         void write (const word *b, size_t size) final override {
-            for (int i = 0; i < size; i++) {
+            for (size_t i = 0; i < size; i++) {
                 if (Begin == End) throw end_of_stream {};
                 *Begin = b[i];
                 ++Begin;

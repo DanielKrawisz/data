@@ -11,73 +11,73 @@ namespace data::math {
 
     TEST (NBytes, StringToNBytes) {
 
-        EXPECT_THROW ((N_bytes<endian::big, byte>::read ("")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, byte>::read ("a")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, byte>::read ("-")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, byte>::read ("-1")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, byte>::read ("01")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, byte>::read ("0x1")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, byte> ("")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, byte> ("a")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, byte> ("-")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, byte> ("-1")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, byte> ("01")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, byte> ("0x1")), exception);
 
-        EXPECT_THROW ((N_bytes<endian::little, byte>::read ("")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, byte>::read ("a")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, byte>::read ("-")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, byte>::read ("-1")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, byte>::read ("01")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, byte>::read ("0x1")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, byte> ("")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, byte> ("a")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, byte> ("-")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, byte> ("-1")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, byte> ("01")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, byte> ("0x1")), exception);
 
-        EXPECT_THROW ((N_bytes<endian::big, uint16>::read ("")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint16>::read ("a")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint16>::read ("-")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint16>::read ("-1")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint16>::read ("01")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint16>::read ("0x1")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint16>::read ("0x01")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint16> ("")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint16> ("a")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint16> ("-")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint16> ("-1")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint16> ("01")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint16> ("0x1")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint16> ("0x01")), exception);
 
-        EXPECT_THROW ((N_bytes<endian::little, uint16>::read ("")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint16>::read ("a")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint16>::read ("-")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint16>::read ("-1")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint16>::read ("01")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint16>::read ("0x1")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint16>::read ("0x01")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint16> ("")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint16> ("a")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint16> ("-")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint16> ("-1")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint16> ("01")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint16> ("0x1")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint16> ("0x01")), exception);
 
-        EXPECT_THROW ((N_bytes<endian::big, uint32>::read ("")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint32>::read ("a")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint32>::read ("-")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint32>::read ("-1")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint32>::read ("01")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint32>::read ("0x1")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint32>::read ("0x01")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint32>::read ("0x0001")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint32> ("")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint32> ("a")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint32> ("-")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint32> ("-1")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint32> ("01")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint32> ("0x1")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint32> ("0x01")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint32> ("0x0001")), exception);
 
-        EXPECT_THROW ((N_bytes<endian::little, uint32>::read ("")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint32>::read ("a")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint32>::read ("-")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint32>::read ("-1")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint32>::read ("01")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint32>::read ("0x1")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint32>::read ("0x01")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint32>::read ("0x0001")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint32> ("")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint32> ("a")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint32> ("-")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint32> ("-1")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint32> ("01")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint32> ("0x1")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint32> ("0x01")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint32> ("0x0001")), exception);
 
-        EXPECT_THROW ((N_bytes<endian::big, uint64>::read ("")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint64>::read ("a")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint64>::read ("-")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint64>::read ("-1")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint64>::read ("01")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint64>::read ("0x1")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint64>::read ("0x01")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint64>::read ("0x0001")), exception);
-        EXPECT_THROW ((N_bytes<endian::big, uint64>::read ("0x00000001")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint64> ("")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint64> ("a")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint64> ("-")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint64> ("-1")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint64> ("01")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint64> ("0x1")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint64> ("0x01")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint64> ("0x0001")), exception);
+        EXPECT_THROW ((N_bytes<endian::big, uint64> ("0x00000001")), exception);
 
-        EXPECT_THROW ((N_bytes<endian::little, uint64>::read ("")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint64>::read ("a")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint64>::read ("-")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint64>::read ("-1")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint64>::read ("01")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint64>::read ("0x1")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint64>::read ("0x01")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint64>::read ("0x0001")), exception);
-        EXPECT_THROW ((N_bytes<endian::little, uint64>::read ("0x00000001")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint64> ("")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint64> ("a")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint64> ("-")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint64> ("-1")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint64> ("01")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint64> ("0x1")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint64> ("0x01")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint64> ("0x0001")), exception);
+        EXPECT_THROW ((N_bytes<endian::little, uint64> ("0x00000001")), exception);
 
         EXPECT_EQ ((N_bytes<endian::big, byte> {0}), (N_bytes<endian::big, byte> {}));
         EXPECT_EQ ((N_bytes<endian::big, byte> {0}), (N_bytes<endian::big, byte>::read ("0")));
@@ -150,10 +150,10 @@ namespace data::math {
 
     template <endian o, std::unsigned_integral word>
     void test_N_Bytes_to_string_decimal () {
-        EXPECT_EQ (encoding::decimal::write (N_bytes<o, word> {1}), std::string {"1"});
-        EXPECT_EQ (encoding::decimal::write (N_bytes<o, word> {23}), std::string {"23"});
-        EXPECT_EQ (encoding::decimal::write (N_bytes<o, word> {767}), std::string {"767"});
-        EXPECT_EQ (encoding::decimal::write (N_bytes<o, word> {"5704566599993321"}), std::string {"5704566599993321"});
+        EXPECT_EQ (encoding::decimal::write (N_bytes<o, word> (1)), std::string {"1"});
+        EXPECT_EQ (encoding::decimal::write (N_bytes<o, word> (23)), std::string {"23"});
+        EXPECT_EQ (encoding::decimal::write (N_bytes<o, word> (767)), std::string {"767"});
+        EXPECT_EQ (encoding::decimal::write (N_bytes<o, word> ("5704566599993321")), std::string {"5704566599993321"});
     }
 
     TEST (NBytes, NBytesToString) {
@@ -185,30 +185,30 @@ namespace data::math {
     }
 
     TEST (NBytes, ConstructFromBuiltIn) {
-        EXPECT_EQ ((bytes (N_bytes_big {byte (0)})), (bytes {}));
-        EXPECT_EQ ((bytes (N_bytes_big {int8 (0)})), (bytes {}));
-        EXPECT_EQ ((bytes (N_bytes_big {int64 (0)})), (bytes {}));
-        EXPECT_EQ ((bytes (N_bytes_big {uint64 (0)})), (bytes {}));
+        EXPECT_EQ ((bytes (N_bytes_big (byte (0)))), (bytes {}));
+        EXPECT_EQ ((bytes (N_bytes_big (int8 (0)))), (bytes {}));
+        EXPECT_EQ ((bytes (N_bytes_big (int64 (0)))), (bytes {}));
+        EXPECT_EQ ((bytes (N_bytes_big (uint64 (0)))), (bytes {}));
 
-        EXPECT_EQ ((bytes (N_bytes_big {byte (1)})), (bytes {0x01}));
-        EXPECT_EQ ((bytes (N_bytes_big {int8 (1)})), (bytes {0x01}));
-        EXPECT_EQ ((bytes (N_bytes_big {int64 (1)})), (bytes {0x01}));
-        EXPECT_EQ ((bytes (N_bytes_big {uint64 (1)})), (bytes {0x01}));
+        EXPECT_EQ ((bytes (N_bytes_big (byte (1)))), (bytes {0x01}));
+        EXPECT_EQ ((bytes (N_bytes_big (int8 (1)))), (bytes {0x01}));
+        EXPECT_EQ ((bytes (N_bytes_big (int64 (1)))), (bytes {0x01}));
+        EXPECT_EQ ((bytes (N_bytes_big (uint64 (1)))), (bytes {0x01}));
 
-        EXPECT_EQ ((bytes (N_bytes_big {byte (0x80)})), (bytes {0x80}));
-        EXPECT_EQ ((bytes (N_bytes_big {uint64 (0x80)})), (bytes {0x80}));
+        EXPECT_EQ ((bytes (N_bytes_big (byte (0x80)))), (bytes {0x80}));
+        EXPECT_EQ ((bytes (N_bytes_big (uint64 (0x80)))), (bytes {0x80}));
 
-        EXPECT_EQ ((bytes (N_bytes_big {byte (0xff)})), (bytes {0xff}));
-        EXPECT_EQ ((bytes (N_bytes_big {uint64 (0xff)})), (bytes {0xff}));
+        EXPECT_EQ ((bytes (N_bytes_big (byte (0xff)))), (bytes {0xff}));
+        EXPECT_EQ ((bytes (N_bytes_big (uint64 (0xff)))), (bytes {0xff}));
 
-        EXPECT_EQ ((bytes (N_bytes_big {uint16 (0x0100)})), (bytes {0x01, 0x00}));
-        EXPECT_EQ ((bytes (N_bytes_big {uint64 (0x0100)})), (bytes {0x01, 0x00}));
+        EXPECT_EQ ((bytes (N_bytes_big (uint16 (0x0100)))), (bytes {0x01, 0x00}));
+        EXPECT_EQ ((bytes (N_bytes_big (uint64 (0x0100)))), (bytes {0x01, 0x00}));
 
-        EXPECT_EQ ((bytes (N_bytes_big {uint16 (0x0102)})), (bytes {0x01, 0x02}));
-        EXPECT_EQ ((bytes (N_bytes_big {uint64 (0x0102)})), (bytes {0x01, 0x02}));
+        EXPECT_EQ ((bytes (N_bytes_big (uint16 (0x0102)))), (bytes {0x01, 0x02}));
+        EXPECT_EQ ((bytes (N_bytes_big (uint64 (0x0102)))), (bytes {0x01, 0x02}));
 
-        EXPECT_EQ ((bytes (N_bytes_big {uint16 (0x8003)})), (bytes {0x80, 0x03}));
-        EXPECT_EQ ((bytes (N_bytes_big {uint64 (0x8003)})), (bytes {0x80, 0x03}));
+        EXPECT_EQ ((bytes (N_bytes_big (uint16 (0x8003)))), (bytes {0x80, 0x03}));
+        EXPECT_EQ ((bytes (N_bytes_big (uint64 (0x8003)))), (bytes {0x80, 0x03}));
     }
 
     template <endian r>

@@ -174,7 +174,7 @@ namespace data::random {
         size_t EntropySize;
 
         static bytes get_seed (source &e, size_t source_size) {
-            return read_from_stream<bytes, byte> (e, source_size);
+            return data::read (e, source_size);
         }
 
         template <typename ...rest>

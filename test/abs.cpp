@@ -51,9 +51,9 @@ namespace data {
     
     template <typename X> struct test_case_negative<X> {
         test_case_negative (int64 g, int64 e) {
-            auto given = X {g};
+            auto given = X (g);
             auto minus = -given;
-            auto expected = X {e};
+            auto expected = X (e);
         }
     };
     
@@ -83,8 +83,8 @@ namespace data {
     
     template <typename Z, typename N> struct test_case_abs<Z, N> {
         test_case_abs (int64 g, uint64 e) {
-            auto given = Z {g};
-            auto expected = N {e};
+            auto given = Z (g);
+            auto expected = N (e);
             auto absolute = abs (given);
             EXPECT_EQ (absolute, expected) << "expected abs (" << given << ") -> " << absolute << " to equal " << expected;
         }

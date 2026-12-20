@@ -151,29 +151,29 @@ namespace data {
     // then the compiler will never be confused by a valid number literal.
     template <typename N> concept BigNumberConstructableSigned =
         requires () {
-            { N {0} };
+            { N (0) };
             // the maximum integer that can be represented accurately by a double.
-            { N {9007199254740992} };
+            { N (9007199254740992) };
         } && requires (int x) {
-            { N {x} };
+            { N (x) };
         } && requires (long x) {
-            { N {x} };
+            { N (x) };
         } && requires (long long x) {
-            { N {x} };
+            { N (x) };
         };
 
     // we don't have an unsigned signed version because in practice
     // nothing would use it that doesn't also have signed.
     template <typename N> concept BigNumberConstructable =
         BigNumberConstructableSigned<N> && requires () {
-            { N {0u} };
-            { N {9007199254740992u} };
+            { N (0u) };
+            { N (9007199254740992u) };
         } && requires (unsigned int x) {
-            { N {x} };
+            { N (x) };
         } && requires (unsigned long x) {
-            { N {x} };
+            { N (x) };
         } && requires (unsigned long long x) {
-            { N {x} };
+            { N (x) };
         };
 
     template <typename X> concept Incrementable =

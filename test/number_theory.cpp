@@ -88,90 +88,90 @@ namespace data {
 
     TYPED_TEST (TheoryNumbers, GCD) {
         using N = typename TestFixture::number;
-        EXPECT_EQ (GCD (N {0}, N (0)), N {0});
-        EXPECT_EQ (GCD (N {0}, N (0), N (0)), N {0});
-        EXPECT_EQ (GCD (N {0}, N {1}), N {1});
-        EXPECT_EQ (GCD (N {0}, N {1}, N (0)), N {1});
-        EXPECT_EQ (GCD (N {1}, N {1}), N {1});
-        EXPECT_EQ (GCD (N {2}, N {1}), N {1});
-        EXPECT_EQ (GCD (N {2}, N {2}), N {2});
-        EXPECT_EQ (GCD (N {2}, N {3}), N {1});
-        EXPECT_EQ (GCD (N {2}, N {4}), N {2});
-        EXPECT_EQ (GCD (N {4}, N {6}), N {2});
+        EXPECT_EQ (GCD (N (0), N (0)), N (0));
+        EXPECT_EQ (GCD (N (0), N (0), N (0)), N (0));
+        EXPECT_EQ (GCD (N (0), N (1)), N (1));
+        EXPECT_EQ (GCD (N (0), N (1), N (0)), N (1));
+        EXPECT_EQ (GCD (N (1), N (1)), N (1));
+        EXPECT_EQ (GCD (N (2), N (1)), N (1));
+        EXPECT_EQ (GCD (N (2), N (2)), N (2));
+        EXPECT_EQ (GCD (N (2), N (3)), N (1));
+        EXPECT_EQ (GCD (N (2), N (4)), N (2));
+        EXPECT_EQ (GCD (N (4), N (6)), N (2));
     }
 
     TYPED_TEST (TheoryNumbers, LCM) {
         using N = typename TestFixture::number;
-        EXPECT_EQ (LCM (N {0}, N (0)), N {0});
-        EXPECT_EQ (LCM (N {0}, N {1}), N {0});
-        EXPECT_EQ (LCM (N {1}, N {1}), N {1});
-        EXPECT_EQ (LCM (N {2}, N {1}), N {2});
-        EXPECT_EQ (LCM (N {2}, N {2}), N {2});
-        EXPECT_EQ (LCM (N {2}, N {3}), N {6});
-        EXPECT_EQ (LCM (N {2}, N {4}), N {4});
-        EXPECT_EQ (LCM (N {4}, N {6}), N {12});
+        EXPECT_EQ (LCM (N (0), N (0)), N (0));
+        EXPECT_EQ (LCM (N (0), N (1)), N (0));
+        EXPECT_EQ (LCM (N (1), N (1)), N (1));
+        EXPECT_EQ (LCM (N (2), N (1)), N (2));
+        EXPECT_EQ (LCM (N (2), N (2)), N (2));
+        EXPECT_EQ (LCM (N (2), N (3)), N (6));
+        EXPECT_EQ (LCM (N (2), N (4)), N (4));
+        EXPECT_EQ (LCM (N (4), N (6)), N (12));
     }
 
     TYPED_TEST (TheoryIntegers, GCD) {
         using N = typename TestFixture::number;
-        EXPECT_EQ (GCD (N {0}, N {-1}), N {1});
-        EXPECT_EQ (GCD (N {1}, N {-1}), N {1});
-        EXPECT_EQ (GCD (N {-2}, N {1}), N {1});
-        EXPECT_EQ (GCD (N {2}, N {-2}), N {2});
-        EXPECT_EQ (GCD (N {2}, N {-3}), N {1});
-        EXPECT_EQ (GCD (N {-2}, N {4}), N {2});
-        EXPECT_EQ (GCD (N {-4}, N {6}), N {2});
+        EXPECT_EQ (GCD (N (0), N (-1)), N (1));
+        EXPECT_EQ (GCD (N (1), N (-1)), N (1));
+        EXPECT_EQ (GCD (N (-2), N (1)), N (1));
+        EXPECT_EQ (GCD (N (2), N (-2)), N (2));
+        EXPECT_EQ (GCD (N (2), N (-3)), N (1));
+        EXPECT_EQ (GCD (N (-2), N (4)), N (2));
+        EXPECT_EQ (GCD (N (-4), N (6)), N (2));
     }
 
     TYPED_TEST (TheoryIntegers, LCM) {
         using N = typename TestFixture::number;
-        EXPECT_EQ (LCM (N {0}, N {-1}), N {0});
-        EXPECT_EQ (LCM (N {1}, N {-1}), N {1});
-        EXPECT_EQ (LCM (N {-2}, N {1}), N {2});
-        EXPECT_EQ (LCM (N {2}, N {-2}), N {2});
-        EXPECT_EQ (LCM (N {-2}, N {3}), N {6});
-        EXPECT_EQ (LCM (N {2}, N {-4}), N {4});
-        EXPECT_EQ (LCM (N {-4}, N {6}), N {12});
+        EXPECT_EQ (LCM (N (0), N (-1)), N (0));
+        EXPECT_EQ (LCM (N (1), N (-1)), N (1));
+        EXPECT_EQ (LCM (N (-2), N (1)), N (2));
+        EXPECT_EQ (LCM (N (2), N (-2)), N (2));
+        EXPECT_EQ (LCM (N (-2), N (3)), N (6));
+        EXPECT_EQ (LCM (N (2), N (-4)), N (4));
+        EXPECT_EQ (LCM (N (-4), N (6)), N (12));
     }
 
     TYPED_TEST (TheoryNaturals, Sqrt) {
         using N = typename TestFixture::number;
 
-        EXPECT_EQ (sqrt (N {0}), (set<N> {N {0}}));
-        EXPECT_EQ (sqrt (N {1}), (set<N> {N {1}}));
-        EXPECT_EQ (sqrt (N {2}), (set<N> {}));
-        EXPECT_EQ (sqrt (N {3}), (set<N> {}));
-        EXPECT_EQ (sqrt (N {4}), (set<N> {N {2}}));
-        EXPECT_EQ (sqrt (N {9}), (set<N> {N {3}}));
-        EXPECT_EQ (sqrt (N {16}), (set<N> {N {4}}));
+        EXPECT_EQ (sqrt (N (0)), (set<N> {N (0)}));
+        EXPECT_EQ (sqrt (N (1)), (set<N> {N (1)}));
+        EXPECT_EQ (sqrt (N (2)), (set<N> {}));
+        EXPECT_EQ (sqrt (N (3)), (set<N> {}));
+        EXPECT_EQ (sqrt (N (4)), (set<N> {N (2)}));
+        EXPECT_EQ (sqrt (N (9)), (set<N> {N (3)}));
+        EXPECT_EQ (sqrt (N (16)), (set<N> {N (4)}));
     }
 
     TYPED_TEST (TheoryIntegers, Sqrt) {
         using N = typename TestFixture::number;
 
-        EXPECT_EQ (sqrt (N {-1}), (set<N> {}));
-        EXPECT_EQ (sqrt (N {-4}), (set<N> {}));
-        EXPECT_EQ (sqrt (N {-16}), (set<N> {}));
+        EXPECT_EQ (sqrt (N (-1)), (set<N> {}));
+        EXPECT_EQ (sqrt (N (-4)), (set<N> {}));
+        EXPECT_EQ (sqrt (N (-16)), (set<N> {}));
 
-        EXPECT_EQ (sqrt (N {0}), (set<N> {N {0}}));
-        EXPECT_EQ (sqrt (N {1}), (set<N> {N {1}, N {-1}}));
-        EXPECT_EQ (sqrt (N {2}), (set<N> {}));
-        EXPECT_EQ (sqrt (N {3}), (set<N> {}));
-        EXPECT_EQ (sqrt (N {4}), (set<N> {N {2}, N {-2}}));
-        EXPECT_EQ (sqrt (N {9}), (set<N> {N {3}, N {-3}}));
+        EXPECT_EQ (sqrt (N (0)), (set<N> {N (0)}));
+        EXPECT_EQ (sqrt (N (1)), (set<N> {N (1), N (-1)}));
+        EXPECT_EQ (sqrt (N (2)), (set<N> {}));
+        EXPECT_EQ (sqrt (N (3)), (set<N> {}));
+        EXPECT_EQ (sqrt (N (4)), (set<N> {N (2), N (-2)}));
+        EXPECT_EQ (sqrt (N (9)), (set<N> {N (3), N (-3)}));
     }
 
     TYPED_TEST (TheoryNaturals, SqrtMod) {
         using N = typename TestFixture::number;
 
-        EXPECT_EQ (sqrt_mod (N {0}, N {2}), (set<N> {N {0}}));
-        EXPECT_EQ (sqrt_mod (N {1}, N {2}), (set<N> {N {1}}));
+        EXPECT_EQ (sqrt_mod (N (0), N (2)), (set<N> {N (0)}));
+        EXPECT_EQ (sqrt_mod (N (1), N (2)), (set<N> {N (1)}));
 
-        EXPECT_EQ (sqrt_mod (N {0}, N {7}), (set<N> {N {0}}));
-        EXPECT_EQ (sqrt_mod (N {1}, N {7}), (set<N> {N {1}, N {6}}));
-        EXPECT_EQ (sqrt_mod (N {2}, N {7}), (set<N> {N {3}, N {4}}));
-        EXPECT_EQ (sqrt_mod (N {4}, N {7}), (set<N> {N {2}, N {5}}));
-        EXPECT_EQ (sqrt_mod (N {6}, N {7}), (set<N> {}));
+        EXPECT_EQ (sqrt_mod (N (0), N (7)), (set<N> {N (0)}));
+        EXPECT_EQ (sqrt_mod (N (1), N (7)), (set<N> {N (1), N (6)}));
+        EXPECT_EQ (sqrt_mod (N (2), N (7)), (set<N> {N (3), N (4)}));
+        EXPECT_EQ (sqrt_mod (N (4), N (7)), (set<N> {N (2), N (5)}));
+        EXPECT_EQ (sqrt_mod (N (6), N (7)), (set<N> {}));
     }
 
     template <typename N> void power_mod_test_case (N mod, N base, N exp, N expected) {
@@ -181,16 +181,16 @@ namespace data {
 
     template <typename N> void test_power_mod () {
 
-        power_mod_test_case (N {257}, N {3}, N {200}, N {120});
-        power_mod_test_case (N {257}, N {120}, N {200}, N {241});
+        power_mod_test_case (N (257), N (3), N (200), N (120));
+        power_mod_test_case (N (257), N (120), N (200), N (241));
 
-        power_mod_test_case (N {761}, N {2}, N {380}, N {1});
-        power_mod_test_case (N {761}, N {3}, N {380}, N {760});
-        power_mod_test_case (N {761}, N {3}, N {152}, N {1});
-        power_mod_test_case (N {761}, N {5}, N {380}, N {1});
-        power_mod_test_case (N {761}, N {6}, N {380}, N {760});
-        power_mod_test_case (N {761}, N {6}, N {40}, N {761 - 263});
-        power_mod_test_case (N {65537}, N {2}, N {32768}, N {1});
+        power_mod_test_case (N (761), N (2), N (380), N (1));
+        power_mod_test_case (N (761), N (3), N (380), N (760));
+        power_mod_test_case (N (761), N (3), N (152), N (1));
+        power_mod_test_case (N (761), N (5), N (380), N (1));
+        power_mod_test_case (N (761), N (6), N (380), N (760));
+        power_mod_test_case (N (761), N (6), N (40), N (761 - 263));
+        power_mod_test_case (N (65537), N (2), N (32768), N (1));
     }
 
     TYPED_TEST (TheoryNumbers, PowerMod) {
@@ -255,28 +255,28 @@ namespace data {
     TYPED_TEST (TheoryNaturals, Totient) {
         using N = typename TestFixture::number;
 
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {1},     e<N>), N {1});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {2},     e<N>), N {1});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {5},     e<N>), N {4});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {6},     e<N>), N {2});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {10},    e<N>), N {4});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {15},    e<N>), N {8});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {16},    e<N>), N {8});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {25},    e<N>), N {20});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {36},    e<N>), N {12});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {100},   e<N>), N {40});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {101},   e<N>), N {100});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {210},   e<N>), N {48});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {760},   e<N>), N {288});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {761},   e<N>), N {760});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {997},   e<N>), N {996});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {1024},  e<N>), N {512});
-        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> {12345}, e<N>), N {6576});
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (1),     e<N>), N (1));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (2),     e<N>), N (1));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (5),     e<N>), N (4));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (6),     e<N>), N (2));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (10),    e<N>), N (4));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (15),    e<N>), N (8));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (16),    e<N>), N (8));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (25),    e<N>), N (20));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (36),    e<N>), N (12));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (100),   e<N>), N (40));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (101),   e<N>), N (100));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (210),   e<N>), N (48));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (760),   e<N>), N (288));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (761),   e<N>), N (760));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (997),   e<N>), N (996));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (1024),  e<N>), N (512));
+        EXPECT_EQ (math::number::totient<N> (math::nonzero<N> (12345), e<N>), N (6576));
 
     }
 
     TYPED_TEST (TheoryNaturals, PrimitiveRoot) {
-        EXPECT_EQ ((*math::number::primitive_root<N> (math::nonzero<N> {761}, e<N>)), N {6});
+        EXPECT_EQ ((*math::number::primitive_root<N> (math::nonzero<N> {761}, e<N>)), N (6));
     }
 
     TYPED_TEST (TheoryNaturals, RandomPrimes) {
@@ -289,25 +289,25 @@ namespace data {
 
         N rn = math::number::generate_random_by_digits<N> (source, bits);
 
-        EXPECT_EQ (rn, N {dec_int {"1086328581678"}});
+        EXPECT_EQ (rn, N (dec_int {"1086328581678"}));
 
         EXPECT_FALSE (math::number::is_prime (source, rn, rounds));
 
         // generate random prime
         math::number::prime<N> rp = math::number::generate_random_prime<N> (source, bits, {.Rounds = rounds});
 
-        EXPECT_EQ (rp.Value, N {dec_int {"977795739113"}});
+        EXPECT_EQ (rp.Value, N (dec_int {"977795739113"}));
 
         EXPECT_TRUE (math::number::is_prime (source, rp.Value, rounds));
 
         math::number::prime<N> np = math::number::next_prime (rp.Value + 1u, rounds);
 
-        EXPECT_EQ (np.Value, N {dec_int {"977795739127"}});
+        EXPECT_EQ (np.Value, N (dec_int {"977795739127"}));
 
         // generate safe prime
         math::number::prime<N> rp_safe = math::number::generate_random_prime<N> (source, bits, {.Rounds = rounds, .Safe = true});
 
-        EXPECT_EQ (rp_safe.Value, N {dec_int {"888729816323"}});
+        EXPECT_EQ (rp_safe.Value, N (dec_int {"888729816323"}));
 
         EXPECT_TRUE (math::number::is_safe (source, rp_safe, rounds));
     }

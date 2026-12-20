@@ -455,6 +455,7 @@ namespace data::encoding::hexidecimal {
     template <negativity c, hex::letter_case cx>
     struct integer : complemented_string<c, cx> {
 
+        integer (const char *u): complemented_string<c, cx> {u} {}
         template <std::integral I> integer (I x): integer {read (hexidecimal::write<c, cx> (x))} {}
 
         using complemented_string<c, cx>::complemented_string;
@@ -1281,7 +1282,7 @@ namespace data::encoding::hexidecimal {
 
     template <negativity n, hex::letter_case cx, std::integral I>
     string<cx> write (I x) {
-        return write<cx> (math::number::Z_bytes<endian::big, n> {x});
+        return write<cx> (math::number::Z_bytes<endian::big, n> (x));
     }
 
     template <negativity neg, hex::letter_case zz>

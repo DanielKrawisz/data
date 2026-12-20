@@ -14,6 +14,100 @@
 #include <type_traits>
 #include <utility>
 
+/*
+ *
+ * Reading and writing:
+ *
+ * - bytestring<word> is designed to work with reader<word> and writer<word>.
+ *
+ * - For any types that can be written to a writer<word> using operator<<,
+ *   write<bytes> (value1, value2, ...) constructs a bytestring by writing
+ *   those values to a writer and collecting the resulting words. The
+ *   resulting bytestring type may be any type that is move constructible
+ *   from std::vector<word>.
+ *
+ * - read<bytes> (reader<word>&, size_t) constructs a bytestring by reading
+ *   the specified number of words from a reader. As with write<bytes>, the
+ *   resulting bytestring type may be any type that is move constructible
+ *   from std::vector<word>.
+ *
+ * These reading and writing functions provide a convenient way to construct
+ * complete bytestrings without exposing intermediate storage or requiring
+ * callers to manage partially initialized sequences.
+ */
+
+/*
+ * A bytestring<word> is a sequence of words satisfying std::unsigned_integral
+ * with bytes = bytestring<byte>. It is designed to represent raw data.
+ *
+ * bytestring<word> is designed to be extensible, allowing more specific
+ * bytestring types to inherit its construction mechanisms and provide their
+ * own interfaces and invariants. It is designed to work with
+ * reader<word> and writer<word>.
+ *
+ * Construction
+ *
+ * A bytestring is designed to be constructed all at once, rather than
+ * incrementally modified. This ensures that it never needs to represent an
+ * incomplete or uninitialized sequence of data.
+ *
+ * bytestring<word> inherits its constructors from cross<word>, including:
+ *
+ * - bytestring()
+ * - bytestring(size, fill)
+ * - bytestring(size, size_t => word)
+ * - bytestring(begin, end, size_t => word)
+ * - bytestring(begin, end, increment, size_t => word)
+ * - Construction from std::vector<word> by move.
+ *
+ * See cross.hpp for details and examples of these constructors.
+ *
+ * A hex_string can be converted directly to bytes. This conversion is
+ * available for bytestring<byte> (bytes), not arbitrary bytestring<word>.
+ *
+ * Example:
+ *
+ *     bytes b = hex_string{"deadbeef"};
+ *
+ * Reading and writing
+ *
+ * The read and write functions provide convenient ways to construct complete
+ * bytestrings from readers and writers, without exposing intermediate storage.
+ *
+ * write<bytes> constructs a bytestring by writing its arguments to a
+ * writer<byte>. Any types supporting operator<< with writer<byte> can be
+ * written this way.
+ *
+ * Example:
+ *
+ *     bytes b = write<bytes>(value1, value2, value3);
+ *
+ * read<bytes> constructs a bytestring by reading the specified number of
+ * words from a reader<word>.
+ *
+ * Example:
+ *
+ *     bytes b = read<bytes>(reader, size);
+ *
+ * Both read and write can construct any bytestring type that is
+ * move constructible from std::vector<word>, not just bytes.
+ *
+ * To copy a bytestring, use write rather than constructing a new
+ * bytestring from the existing one:
+ *
+ *     bytes copy = write<bytes>(original);
+ *
+ * This uses the writer interface to serialize the original into a new
+ * bytestring.
+ *
+ *     write an empty result
+ *         write<result> ();
+ *
+ *     Provide a series of serializable values and write them in
+ *     sequence to the result.
+ *         write<result> (series, of, serializable, values...);
+ */
+
 namespace data {
 
     template <Word word> struct bytestring;
@@ -32,9 +126,6 @@ namespace data {
 
     template <Word word>
     reader<word> &operator >> (reader<word> &r, bytestring<word> &x);
-
-    template <Word word>
-    bytestring<word> read (reader<word> &r, size_t);
 
     // bit operations.
 
@@ -74,21 +165,43 @@ namespace data {
             { bytes {std::move (v)} };
         };
 
+    template <moved_vector_constructible bytes, Word word>
+    bytes read (reader<word> &r, size_t size);
+
+    template <Word word>
+    bytestring<word> read (reader<word> &r, size_t size);
+
+    template <moved_vector_constructible bytes>
+    bytes write ();
+
+    template <moved_vector_constructible bytes, typename... P>
+    requires (Serializable<P, unref<decltype (std::declval<bytes> ()[0])>> && ...) && (sizeof...(P) > 0)
+    bytes write (P &&...p);
+
+    template <moved_vector_constructible bytes>
+    bytes write (size_t size);
+
+    template <moved_vector_constructible bytes, typename... P>
+    requires (Serializable<P> && ...) && (sizeof...(P) > 0)
+    bytes write (size_t size, P &&...p);
+
+    template <moved_vector_constructible bytes, typename F>
+    requires std::invocable<F, writer<byte> &> && (!Serializable<F, byte>)
+    bytes inline write (size_t, F &&f);
+
     /*
-     * use write<result> to write some data with a lazy writer.
-     *
-     *     write an empty result
-     *         write<result> ();
-     *
-     *     Provide a series of serializable values and write them in
-     *     sequence to the result.
-     *         write<result> (series, of, serializable, values...);
+     * use write<result> => result to write some data with a lazy writer.
      *
      *     Write a bytes of a given sizes from the given arguments.
      *     (size_t is not serializable so there is no confusing here.)
      *         write<result> (size_t, series, of, serializable, values...);
      *
      */
+
+    template <Word word>
+    bytestring<word> inline read (reader<word> &r, size_t size) {
+        return read<bytestring<word>, word> (r, size);
+    }
 
     template <moved_vector_constructible bytes>
     bytes inline write () {
@@ -102,23 +215,31 @@ namespace data {
     }
 
     template <moved_vector_constructible bytes, typename... P>
+    requires (Serializable<P> && ...) && (sizeof...(P) > 0)
     bytes inline write (size_t size, P &&...p) {
         std::vector<byte> b (size);
-        iterator_writer w (b.begin (), b.end ());
-        write_to_writer (w, std::forward<P> (p)...);
-        if (w.Begin != w.End) throw exception {} << "failed to fill written data with the expected size.";
+        {
+            iterator_writer w (b.begin (), b.end ());
+            write_to_writer (w, std::forward<P> (p)...);
+            if (w.Begin != w.End) throw exception {} << "failed to fill written data with the expected size.";
+        }
         return bytes (std::move (b));
     }
 
-    template <moved_vector_constructible bytes, typename... P>
-    requires (Serializable<P> && ...) && (sizeof...(P) > 0)
-    bytes inline write (P &&...p);
-
     template <moved_vector_constructible bytes, Word word>
-    bytes inline read_from_stream (reader<word> &r, size_t size) {
+    bytes inline read (reader<word> &r, size_t size) {
         std::vector<word> w (size);
         r.read (w.data (), size);
         return bytes (std::move (w));
+    }
+
+    template <moved_vector_constructible bytes, typename F>
+    requires std::invocable<F, writer<byte> &> && (!Serializable<F, byte>)
+    bytes inline write (size_t size, F &&f) {
+        std::vector<byte> v (size);
+        iterator_writer w {v.begin (), v.end ()};
+        f (w);
+        return bytes (std::move (v));
     }
 
     // Marks the position where read_bytestring should insert its buffer.

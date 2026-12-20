@@ -23,6 +23,8 @@ namespace data::math::number {
 
         static Z read (string_view x);
 
+        Z (const char *u): Z {read (string_view {u, std::strlen (u)})} {}
+
         Z (const dec_int &u): Value {NTL::conv<NTL::ZZ> (u)} {}
         Z (const dec_uint &u): Value {NTL::conv<NTL::ZZ> (u)} {}
         template <negativity n, hex_case zz> Z (const hex::integer<n, zz> &u): Value {NTL::conv<NTL::ZZ> (u)} {}
@@ -106,6 +108,8 @@ namespace data::math::number {
         explicit N (Z &&z) : Value {z.Value} {
             if (Value < 0) throw exception {} << "cannot instantiate N with negative number " << Value;
         }
+
+        N (const char *u): N {read (string_view {u, std::strlen (u)})} {}
 
         static N read (string_view);
         N (const dec_uint &u): Value {NTL::conv<NTL::ZZ> (u)} {}

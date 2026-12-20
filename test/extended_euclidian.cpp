@@ -63,13 +63,13 @@ namespace data::math {
         using Z = typename TestFixture::integer;
 
         using X = math::number::euclidian::extended<N, Z>;
-        EXPECT_THROW ((void) X::algorithm (N {0}, N {0}).GCD, math::division_by_zero);
+        EXPECT_THROW ((void) X::algorithm (N (0), N (0)).GCD, math::division_by_zero);
 
-        EXPECT_EQ (X::algorithm (N {1}, N {1}).GCD, 1);
+        EXPECT_EQ (X::algorithm (N (1), N (1)).GCD, 1);
 
-        EXPECT_EQ (X::algorithm (N {2}, N {4}).GCD, 2);
+        EXPECT_EQ (X::algorithm (N (2), N (4)).GCD, 2);
 
-        EXPECT_EQ (X::algorithm (N {1145}, N {916}).GCD, 229);
+        EXPECT_EQ (X::algorithm (N (1145), N (916)).GCD, 229);
     }
     
 }

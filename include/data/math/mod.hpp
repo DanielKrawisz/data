@@ -21,7 +21,7 @@ namespace data::math::def {
             if (b.Value == 0) throw math::division_by_zero {};
             if (a >= 0 && a < b.Value) return B (a);
             auto result = divmod<A, B> {} (a, b).Remainder;
-            return result < 0 ? B (result + b.Value) : result;
+            return result < 0 ? B (result + b.Value) : B (result);
         }
     };
 

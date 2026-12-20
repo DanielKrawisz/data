@@ -24,6 +24,7 @@ namespace data {
         EXPECT_NO_THROW (N::read ("0x"));
         
         EXPECT_EQ (N {}, N::read ("0"));
+        EXPECT_EQ (N {}, N ("0"));
         
         EXPECT_EQ (N {0}, N::read ("0"));
         EXPECT_EQ (N {0}, N::read ("0x"));
