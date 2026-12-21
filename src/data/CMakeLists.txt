@@ -124,6 +124,7 @@ if (DATA_CRYPTO)
     ../cryptopp/Z.cpp
     math/number/CryptoPP/random.cpp
     math/number/OpenSSL/random.cpp
+    crypto/NIST/DER.cpp
 
   )
 

@@ -8,6 +8,11 @@
 
 namespace data::crypto::SEC {
 
+    template <size_t Size> struct point;
+
+    template <size_t Size> writer<byte> &operator << (writer<byte> &, const point<Size> &);
+    template <size_t Size> reader<byte> &operator >> (reader<byte> &, point<Size> &);
+
     enum class sign : byte {
         infinite = 0x00,
         even = 0x02,
@@ -20,6 +25,9 @@ namespace data::crypto::SEC {
         compressed_odd = 0x03,
         uncompressed = 0x04
     };
+
+    writer<byte> &operator << (writer<byte> &, const prefix &);
+    reader<byte> &operator >> (reader<byte> &, prefix &);
 
     template <size_t Size> struct point : bytes {
         using bytes::bytes;
@@ -58,13 +66,13 @@ namespace data::crypto::SEC {
 
     template <size_t Size> inline point<Size>::point (const uint_big<Size> &x, const uint_big<Size> &y): bytes {} {
         this->resize (Size * 2 + 1);
-        (*this)[0] = prefix::uncompressed;
+        (*this)[0] = byte (prefix::uncompressed);
         std::copy (x.begin (), x.end (), this->begin () + 1);
         std::copy (y.begin (), y.end (), this->begin () + 1 + Size);
     }
 
     template <size_t Size> inline point<Size>::point (const uint_big<Size> &x, SEC::prefix p): bytes {std::vector<byte> (Size + 1)} {
-        (*this)[0] = p;
+        (*this)[0] = byte (p);
         std::copy (x.begin (), x.end (), this->begin () + 1);
     }
 
@@ -118,6 +126,46 @@ namespace data::crypto::SEC {
         if (compressed (x)) return SEC::sign {x[0]};
         if (uncompressed (x)) return x[-1] & 1 ? SEC::sign::odd : SEC::sign::even;
         throw exception {} << "invalid pubkey";
+    }
+
+    writer<byte> inline &operator << (writer<byte> &w, const prefix &p) {
+        return w << byte (p);
+    }
+
+    reader<byte> inline &operator >> (reader<byte> &r, prefix &p) {
+        byte b;
+        r >> b;
+        if (b == 0x01 || b > 0x04) throw exception {} << "invalid prefix format";
+        p = prefix (b);
+    }
+
+    template <size_t Size> writer<byte> inline &operator << (writer<byte> &w, const point<Size> &p) {
+        return w << static_cast<const bytes &> (p);
+    }
+
+    template <size_t Size> reader<byte> &operator >> (reader<byte> &r, point<Size> &p) {
+        prefix pre;
+        r >> pre;
+
+        if (pre == prefix::infinite) {
+            p = point<Size> {};
+            return r;
+        }
+
+        uint_big<Size> x;
+        r >> x;
+
+        if (pre == prefix::uncompressed) {
+            uint_big<Size> y;
+            r >> y;
+            p = point<Size> {x, y};
+            return r;
+        }
+
+        p = point<Size> {x, pre};
+
+        return r;
+
     }
 
 }
