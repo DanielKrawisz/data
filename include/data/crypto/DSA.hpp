@@ -7,6 +7,7 @@
 #include <data/function.hpp>
 #include <data/hash.hpp>
 #include <data/crypto/group.hpp>
+#include <data/crypto/NIST/DER.hpp>
 
 namespace data::crypto {
 
@@ -30,14 +31,22 @@ namespace data::crypto {
 
         using digest = scalar;
 
-        // TODO should be serializable.
+        using order_type = decltype (order);
+
         struct signature {
-            decltype (order) R;
-            decltype (order) S;
+            order_type R;
+            order_type S;
+
+            signature (): R (), S () {}
+            signature (const order_type &r, const order_type &s): R (r), S (s) {}
+
             bool operator == (const signature &x) const;
             friend std::ostream &operator << (std::ostream &o, const signature &x) {
                 return o << "{R: " << x.R << ", S: " << x.S << "}";
             }
+
+            operator DER () const;
+            signature (const DER &);
         };
 
         // sign with a random k
@@ -78,8 +87,6 @@ namespace data::crypto {
             bool operator == (const secret &x) const {
                 return static_cast<const scalar &> (*this) == static_cast<const scalar &> (x);
             }
-
-
         };
 
         static secret generate_key (random::source &oo) {

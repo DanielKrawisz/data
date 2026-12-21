@@ -76,23 +76,6 @@ namespace data {
             return range (0, b);
         }
 
-        using iterator = decltype (std::declval<std::span<X>> ().begin ());
-        using const_iterator = decltype (std::declval<const std::span<X>> ().begin ());
-        using reverse_iterator = decltype (std::declval<std::span<X>> ().rbegin ());
-        using const_reverse_iterator = decltype (std::declval<const std::span<X>> ().rbegin ());
-
-        constexpr iterator begin ();
-        constexpr iterator end ();
-
-        constexpr const_iterator begin () const;
-        constexpr const_iterator end () const;
-
-        constexpr reverse_iterator rbegin ();
-        constexpr reverse_iterator rend ();
-
-        constexpr const_reverse_iterator rbegin () const;
-        constexpr const_reverse_iterator rend () const;
-
     };
     
     template <typename X, size_t n> struct slice<X, n> : public std::span<X, n> {
@@ -125,37 +108,5 @@ namespace data {
         }
 
     };
-
-    template <typename X> constexpr slice<X>::iterator inline slice<X>::begin () {
-        return std::span<X>::begin ();
-    }
-
-    template <typename X> constexpr slice<X>::iterator inline slice<X>::end () {
-        return std::span<X>::end ();
-    }
-
-    template <typename X> constexpr slice<X>::const_iterator inline slice<X>::begin () const {
-        return std::span<X>::begin ();
-    }
-
-    template <typename X> constexpr slice<X>::const_iterator inline slice<X>::end () const {
-        return std::span<X>::end ();
-    }
-
-    template <typename X> constexpr slice<X>::reverse_iterator inline slice<X>::rbegin () {
-        return std::span<X>::rbegin ();
-    }
-
-    template <typename X> constexpr slice<X>::reverse_iterator inline slice<X>::rend () {
-        return std::span<X>::rend ();
-    }
-
-    template <typename X> constexpr slice<X>::const_reverse_iterator inline slice<X>::rbegin () const {
-        return std::span<X>::rbegin ();
-    }
-
-    template <typename X> constexpr slice<X>::const_reverse_iterator inline slice<X>::rend () const {
-        return std::span<X>::rend ();
-    }
 
 }
