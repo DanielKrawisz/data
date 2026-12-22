@@ -2,13 +2,16 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_STRING
-#define DATA_STRING
+#pragma once
 
 #include <data/stack.hpp>
 #include <data/bytes.hpp>
+#include <data/stream.hpp>
 
 namespace data {
+
+    // functions of string:
+    //   * easily convertible to bytes
 
     // the only difference between data::string and std::string is that
     // data::string prints with "" around it.
@@ -38,6 +41,8 @@ namespace data {
 
     // split a string by a delimiter.
     stack<string_view> split (string_view s, string_view delimiter);
+
+    data::writer<byte> & operator << (data::writer<byte> &, const string &);
 
     template <Sequence list>
     string string_join (list, string_view delimiter = {});
@@ -121,5 +126,3 @@ namespace data {
     }
 
 }
-
-#endif

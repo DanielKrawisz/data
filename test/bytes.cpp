@@ -6,7 +6,9 @@
 #include <data/string.hpp>
 #include <data/encoding/hex.hpp>
 #include <data/arithmetic/words.hpp>
-#include "gtest/gtest.h"
+#include <algorithm>
+
+#include <gtest/gtest.h>
 
 namespace data {
     
@@ -38,9 +40,9 @@ namespace data {
     template <std::unsigned_integral word>
     bytestring<word> bytes_from_bits (string x) {
         size_t size = x.size () / (sizeof (word) * 8);
-        bytestring<word> b (size);
+        std::vector<word> b (size);
         from_bits (b.data (), size, x);
-        return b;
+        return bytestring<word> (std::move (b));
     }
     
     template <typename T> void test_bit_negate (T a, T b) {
@@ -264,6 +266,229 @@ namespace data {
         EXPECT_EQ (slice<byte> (a)[0], 0);
         EXPECT_EQ (slice<byte> (a)[-1], 0);
         
+    }
+
+    void read_slice_void (
+        reader<byte> &reader,
+        slice<byte> output
+    ) {
+        reader.read (output.data (), output.size ());
+    }
+
+    void read_pointer_void (
+        reader<byte> &reader,
+        byte *output,
+        size_t size
+    ) {
+        reader.read (output, size);
+    }
+
+    size_t read_slice_result (
+        reader<byte> &reader,
+        slice<byte> output
+    ) {
+        reader.read (output.data (), output.size ());
+        return output.size ();
+    }
+
+    size_t read_pointer_result (
+        reader<byte> &reader,
+        byte *output,
+        size_t size
+    ) {
+        reader.read (output, size);
+        return size;
+    }
+
+    struct read_member_functions {
+
+        void read_slice_void (
+            reader<byte> &reader,
+            slice<byte> output
+        ) {
+            reader.read (output.data (), output.size ());
+        }
+
+        void read_pointer_void (
+            reader<byte> &reader,
+            byte *output,
+            size_t size
+        ) {
+            reader.read (output, size);
+        }
+
+        size_t read_slice_result (
+            reader<byte> &reader,
+            slice<byte> output
+        ) {
+            reader.read (output.data (), output.size ());
+            return output.size ();
+        }
+
+        size_t read_pointer_result (
+            reader<byte> &reader,
+            byte *output,
+            size_t size
+        ) {
+            reader.read (output, size);
+            return size;
+        }
+    };
+
+    // Checks that two byte sequences contain the same data.
+    template <typename A, typename B>
+    void expect_bytes (const A &actual, const B &expected) {
+        ASSERT_EQ (actual.size (), expected.size ());
+        EXPECT_TRUE (std::equal (
+            actual.begin (), actual.end (),
+            expected.begin (), expected.end ()
+        ));
+    }
+
+    TEST (ReadBytestring, FreeFunctionSliceVoid) {
+        auto test_data = bytes (data::string ("some test string"));
+        iterator_reader reader {test_data.begin (), test_data.end ()};
+
+        using it = typename bytes::iterator;
+
+        auto result = read_bytestring<byte> (
+            read_slice_void,
+            reader,
+            read_size {test_data.size ()}
+        );
+
+        expect_bytes (result, test_data);
+    }
+
+    TEST (ReadBytestring, FreeFunctionPointerVoid) {
+        auto test_data = bytes (data::string ("some test string"));
+        iterator_reader reader {test_data.begin (), test_data.end ()};
+
+        auto result = read_bytestring<byte> (
+            read_pointer_void,
+            reader,
+            read_size {test_data.size ()}
+        );
+
+        expect_bytes (result, test_data);
+    }
+
+    TEST (ReadBytestring, FreeFunctionSliceResult) {
+        auto test_data = bytes (data::string ("some test string"));
+        iterator_reader reader {test_data.begin (), test_data.end ()};
+
+        auto [result, count] = read_bytestring<byte> (
+            read_slice_result,
+            reader,
+            read_size {test_data.size ()}
+        );
+
+        expect_bytes (result, test_data);
+        EXPECT_EQ (count, test_data.size ());
+    }
+
+    TEST (ReadBytestring, FreeFunctionPointerResult) {
+        auto test_data = bytes (data::string ("some test string"));
+        iterator_reader reader {test_data.begin (), test_data.end ()};
+
+        auto [result, count] = read_bytestring<byte> (
+            read_pointer_result,
+            reader,
+            read_size {test_data.size ()}
+        );
+
+        expect_bytes (result, test_data);
+        EXPECT_EQ (count, test_data.size ());
+    }
+    TEST (ReadBytestring, MemberFunctionSliceVoid) {
+        auto test_data = bytes (data::string ("some test string"));
+        iterator_reader reader {test_data.begin (), test_data.end ()};
+        read_member_functions functions;
+
+        auto result = read_bytestring<byte> (
+            &read_member_functions::read_slice_void,
+            functions,
+            reader,
+            read_size {test_data.size ()}
+        );
+
+        expect_bytes (result, test_data);
+    }
+
+    TEST (ReadBytestring, MemberFunctionPointerVoid) {
+        auto test_data = bytes (data::string ("some test string"));
+        iterator_reader reader {test_data.begin (), test_data.end ()};
+        read_member_functions functions;
+
+        auto result = read_bytestring<byte> (
+            &read_member_functions::read_pointer_void,
+            functions,
+            reader,
+            read_size {test_data.size ()}
+        );
+
+        expect_bytes (result, test_data);
+    }
+
+    TEST (ReadBytestring, MemberFunctionSliceResult) {
+        auto test_data = bytes (data::string ("some test string"));
+        iterator_reader reader {test_data.begin (), test_data.end ()};
+        read_member_functions functions;
+
+        auto [result, count] = read_bytestring<byte> (
+            &read_member_functions::read_slice_result,
+            functions,
+            reader,
+            read_size {test_data.size ()}
+        );
+
+        expect_bytes (result, test_data);
+        EXPECT_EQ (count, test_data.size ());
+    }
+
+    TEST (ReadBytestring, MemberFunctionPointerResult) {
+        auto test_data = bytes (data::string ("some test string"));
+        iterator_reader reader {test_data.begin (), test_data.end ()};
+        read_member_functions functions;
+
+        auto [result, count] = read_bytestring<byte> (
+            &read_member_functions::read_pointer_result,
+            functions,
+            reader,
+            read_size {test_data.size ()}
+        );
+
+        expect_bytes (result, test_data);
+        EXPECT_EQ (count, test_data.size ());
+    }
+
+    TEST (ReadBytestring, PreferPointerOverSlice) {
+        auto test_data = bytes (data::string ("some test string"));
+        iterator_reader reader {test_data.begin (), test_data.end ()};
+
+        bool pointer_called = false;
+        bool slice_called = false;
+
+        auto read = [&] (auto &&...args) -> decltype(auto) {
+            if constexpr (sizeof...(args) == 2) {
+                pointer_called = true;
+            } else {
+                slice_called = true;
+            }
+
+            return reader.read (
+                std::forward<decltype (args)> (args)...
+            );
+        };
+
+        auto result = read_bytestring<byte> (
+            read,
+            read_size {test_data.size ()}
+        );
+
+        expect_bytes (result, test_data);
+        EXPECT_TRUE (pointer_called);
+        EXPECT_FALSE (slice_called);
     }
     
 }

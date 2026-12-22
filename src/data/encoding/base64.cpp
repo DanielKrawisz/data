@@ -2,10 +2,6 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#include <iterator>
-#include <vector>
-#include <string>
-
 #include <data/encoding/base64.hpp>
 #include <data/string.hpp>
 
@@ -13,11 +9,14 @@ namespace data::encoding::base64 {
     
     size_t size (string_view source) {
         size_t source_size = source.size ();
+
         if (source_size < 4) return 0;
+
         if (source[source_size - 1] == '=') {
             if (source[source_size - 2] == '=') return ((source_size - 4) / 4) * 3 + 1;
             else return ((source_size - 4) / 4) * 3 + 2;
         }
+
         return (source_size / 4) * 3;
     }
     
@@ -63,10 +62,10 @@ namespace data::encoding::base64 {
                         case 1:
                             b.push_back ((value >> 16) & mask);
                             b.push_back ((value >> 8) & mask);
-                            return b;
+                            return bytes (std::move (b));
                         case 2:
                             b.push_back ((value >> 10) & mask);
-                            return b;
+                            return bytes (std::move (b));
                         default:
                             return {};
                     }

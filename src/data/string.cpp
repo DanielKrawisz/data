@@ -22,9 +22,9 @@ namespace data {
     }
 
     string::operator bytes () const {
-        bytes b (this->size ());
+        std::vector<byte> b (this->size ());
         std::copy (begin (), end (), b.data ());
-        return b;
+        return bytes (std::move (b));
     }
 
     template <typename X>

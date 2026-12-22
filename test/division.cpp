@@ -2,11 +2,12 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#include "data/math/number/division.hpp"
-#include "data/math/number/bytes.hpp"
-#include "data/numbers.hpp"
-#include "data/tuple.hpp"
-#include "gtest/gtest.h"
+#include <data/math/number/division.hpp>
+#include <data/math/number/bytes.hpp>
+#include <data/numbers.hpp>
+#include <data/tuple.hpp>
+
+#include <gtest/gtest.h>
 
 namespace data {
     template <typename N>
@@ -16,33 +17,33 @@ namespace data {
 
     template <typename Z, typename N>
     void test_div_mod_2_positive () {
-        EXPECT_EQ (div_2 (Z {0}), Z {0});
-        EXPECT_EQ (mod_2 (Z {0}), N {0});
-        EXPECT_EQ (div_2 (Z {1}), Z {0});
-        EXPECT_EQ (mod_2 (Z {1}), N {1});
-        EXPECT_EQ (div_2 (Z {2}), Z {1});
-        EXPECT_EQ (mod_2 (Z {2}), N {0});
-        EXPECT_EQ (div_2 (Z {3}), Z {1});
-        EXPECT_EQ (mod_2 (Z {3}), N {1});
+        EXPECT_EQ (div_2 (Z (0)), Z (0));
+        EXPECT_EQ (mod_2 (Z (0)), N (0));
+        EXPECT_EQ (div_2 (Z (1)), Z (0));
+        EXPECT_EQ (mod_2 (Z (1)), N (1));
+        EXPECT_EQ (div_2 (Z (2)), Z (1));
+        EXPECT_EQ (mod_2 (Z (2)), N (0));
+        EXPECT_EQ (div_2 (Z (3)), Z (1));
+        EXPECT_EQ (mod_2 (Z (3)), N (1));
     }
 
     template <typename Z, typename N>
     void test_div_mod_2_integer () {
         test_div_mod_2_positive<Z, N> ();
-        EXPECT_EQ (div_2 (Z {-1}), Z {-1});
-        EXPECT_EQ (mod_2 (Z {-1}), N {1});
-        EXPECT_EQ (div_2 (Z {-2}), Z {-1});
-        EXPECT_EQ (mod_2 (Z {-2}), N {0});
+        EXPECT_EQ (div_2 (Z (-1)), Z (-1));
+        EXPECT_EQ (mod_2 (Z (-1)), N (1));
+        EXPECT_EQ (div_2 (Z (-2)), Z (-1));
+        EXPECT_EQ (mod_2 (Z (-2)), N (0));
     }
 
     template <typename Z>
     void test_div_mod_2_signed () {
         test_div_mod_2_positive<Z, Z> ();
-        EXPECT_EQ (div_2 (Z {-1}), Z {0});
-        EXPECT_EQ (mod_2 (Z {-1}), Z {-1});
-        auto result_div_2 = div_2 (Z {-2});
-        EXPECT_EQ (result_div_2, Z {-1}) << "expected div_2 (" << Z {-2} << ") -> " << Z {-1} << " but got " << result_div_2;
-        EXPECT_EQ (mod_2 (Z {-2}), Z {0});
+        EXPECT_EQ (div_2 (Z (-1)), Z (0));
+        EXPECT_EQ (mod_2 (Z (-1)), Z (-1));
+        auto result_div_2 = div_2 (Z (-2));
+        EXPECT_EQ (result_div_2, Z (-1)) << "expected div_2 (" << Z (-2) << ") -> " << Z (-1) << " but got " << result_div_2;
+        EXPECT_EQ (mod_2 (Z (-2)), Z (0));
     }
 
     template <typename N>
@@ -82,10 +83,10 @@ namespace data {
             EXPECT_THROW (divmod (N {0}, math::nonzero<N> {N {0}}), math::division_by_zero);
             EXPECT_THROW (divmod (N {1}, math::nonzero<N> {N {0}}), math::division_by_zero);
 
-            test_division_natural_case<N> (N {0}, N {1}, N {0}, N {0});
-            test_division_natural_case<N> (N {1}, N {1}, N {1}, N {0});
-            test_division_natural_case<N> (N {4}, N {2}, N {2}, N {0});
-            test_division_natural_case<N> (N {1145}, N {916}, N {1}, N {229});
+            test_division_natural_case<N> (N (0), N (1), N (0), N (0));
+            test_division_natural_case<N> (N (1), N (1), N (1), N (0));
+            test_division_natural_case<N> (N (4), N (2), N (2), N (0));
+            test_division_natural_case<N> (N (1145), N (916), N (1), N (229));
 
         }
     };
@@ -94,16 +95,16 @@ namespace data {
     struct test_division_integer_natural {
         test_division_integer_natural () {
 
-            EXPECT_THROW (divmod (Z {0}, math::nonzero {N {0}}), math::division_by_zero);
-            EXPECT_THROW (divmod (Z {1}, math::nonzero {N {0}}), math::division_by_zero);
+            EXPECT_THROW (divmod (Z (0), math::nonzero (N (0))), math::division_by_zero);
+            EXPECT_THROW (divmod (Z (1), math::nonzero (N (0))), math::division_by_zero);
 
-            test_division_integer_natural_case<Z, N> (Z {0}, N {1}, Z {0}, N {0});
-            test_division_integer_natural_case<Z, N> (Z {1}, N {1}, Z {1}, N {0});
-            test_division_integer_natural_case<Z, N> (Z {1145}, N {916}, Z {1}, N {229});
-            test_division_integer_natural_case<Z, N> (Z {-2}, N {3}, Z {-1}, N {1});
-            test_division_integer_natural_case<Z, N> (Z {-2}, N {2}, Z {-1}, N {0});
-            test_division_integer_natural_case<Z, N> (Z {-2}, N {1}, Z {-2}, N {0});
-            test_division_integer_natural_case<Z, N> (Z {-3}, N {2}, Z {-2}, N {1});
+            test_division_integer_natural_case<Z, N> (Z (0), N (1), Z (0), N (0));
+            test_division_integer_natural_case<Z, N> (Z (1), N (1), Z (1), N (0));
+            test_division_integer_natural_case<Z, N> (Z (1145), N (916), Z (1), N (229));
+            test_division_integer_natural_case<Z, N> (Z (-2), N (3), Z (-1), N (1));
+            test_division_integer_natural_case<Z, N> (Z (-2), N (2), Z (-1), N (0));
+            test_division_integer_natural_case<Z, N> (Z (-2), N (1), Z (-2), N (0));
+            test_division_integer_natural_case<Z, N> (Z (-3), N (2), Z (-2), N (1));
 
         }
     };
@@ -115,17 +116,17 @@ namespace data {
             EXPECT_THROW (divmod (Z {0}, math::nonzero {Z {0}}), math::division_by_zero);
             EXPECT_THROW (divmod (Z {1}, math::nonzero {Z {0}}), math::division_by_zero);
 
-            test_division_integer_case<Z, N> (Z {0}, Z {1}, Z {0}, N {0});
-            test_division_integer_case<Z, N> (Z {1}, Z {1}, Z {1}, N {0});
-            test_division_integer_case<Z, N> (Z {389}, Z {3}, Z {129}, N {2});
-            test_division_integer_case<Z, N> (Z {1145}, Z {916}, Z {1}, N {229});
-            test_division_integer_case<Z, N> (Z {-2}, Z {3}, Z {-1}, N {1});
-            test_division_integer_case<Z, N> (Z {2}, Z {-3}, Z {0}, N {2});
-            test_division_integer_case<Z, N> (Z {-2}, Z {-3}, Z {1}, N {1});
-            test_division_integer_case<Z, N> (Z {-2}, Z {2}, Z {-1}, N {0});
-            test_division_integer_case<Z, N> (Z {-2}, Z {1}, Z {-2}, N {0});
-            test_division_integer_case<Z, N> (Z {2}, Z {-2}, Z {-1}, N {0});
-            test_division_integer_case<Z, N> (Z {-3}, Z {2}, Z {-2}, N {1});
+            test_division_integer_case<Z, N> (Z (0), Z (1), Z (0), N (0));
+            test_division_integer_case<Z, N> (Z (1), Z (1), Z (1), N (0));
+            test_division_integer_case<Z, N> (Z (389), Z (3), Z (129), N (2));
+            test_division_integer_case<Z, N> (Z (1145), Z (916), Z (1), N (229));
+            test_division_integer_case<Z, N> (Z (-2), Z (3), Z (-1), N (1));
+            test_division_integer_case<Z, N> (Z (2), Z (-3), Z (0), N (2));
+            test_division_integer_case<Z, N> (Z (-2), Z (-3), Z (1), N (1));
+            test_division_integer_case<Z, N> (Z (-2), Z (2), Z (-1), N (0));
+            test_division_integer_case<Z, N> (Z (-2), Z (1), Z (-2), N (0));
+            test_division_integer_case<Z, N> (Z (2), Z (-2), Z (-1), N (0));
+            test_division_integer_case<Z, N> (Z (-3), Z (2), Z (-2), N (1));
 
         }
     };
@@ -137,13 +138,13 @@ namespace data {
             EXPECT_THROW (divmod (Z {0}, math::nonzero {Z {0}}), math::division_by_zero);
             EXPECT_THROW (divmod (Z {1}, math::nonzero {Z {0}}), math::division_by_zero);
 
-            test_division_integer_case<Z, Z> (Z {-2}, Z {3}, Z {0}, Z {-2});
-            test_division_integer_case<Z, Z> (Z {2}, Z {-3}, Z {0}, Z {2});
-            test_division_integer_case<Z, Z> (Z {-2}, Z {-3}, Z {0}, Z {-2});
-            test_division_integer_case<Z, Z> (Z {-2}, Z {2}, Z {-1}, Z {0});
-            test_division_integer_case<Z, Z> (Z {-2}, Z {1}, Z {-2}, Z {0});
-            test_division_integer_case<Z, Z> (Z {2}, Z {-2}, Z {-1}, Z {0});
-            test_division_integer_case<Z, Z> (Z {-3}, Z {2}, Z {-1}, Z {-1});
+            test_division_integer_case<Z, Z> (Z (-2), Z (3), Z (0), Z (-2));
+            test_division_integer_case<Z, Z> (Z (2), Z (-3), Z (0), Z (2));
+            test_division_integer_case<Z, Z> (Z (-2), Z (-3), Z (0), Z (-2));
+            test_division_integer_case<Z, Z> (Z (-2), Z (2), Z (-1), Z (0));
+            test_division_integer_case<Z, Z> (Z (-2), Z (1), Z (-2), Z (0));
+            test_division_integer_case<Z, Z> (Z (2), Z (-2), Z (-1), Z (0));
+            test_division_integer_case<Z, Z> (Z (-3), Z (2), Z (-1), Z (-1));
 
         }
     };

@@ -2,9 +2,10 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#include "data/math.hpp"
-#include "gtest/gtest.h"
-#include <data/version.hpp>
+#include <data/math.hpp>
+
+#include <gtest/gtest.h>
+
 namespace data {
     
     TEST (Abs, Decrement) {
@@ -50,9 +51,9 @@ namespace data {
     
     template <typename X> struct test_case_negative<X> {
         test_case_negative (int64 g, int64 e) {
-            auto given = X {g};
+            auto given = X (g);
             auto minus = -given;
-            auto expected = X {e};
+            auto expected = X (e);
         }
     };
     
@@ -82,8 +83,8 @@ namespace data {
     
     template <typename Z, typename N> struct test_case_abs<Z, N> {
         test_case_abs (int64 g, uint64 e) {
-            auto given = Z {g};
-            auto expected = N {e};
+            auto given = Z (g);
+            auto expected = N (e);
             auto absolute = abs (given);
             EXPECT_EQ (absolute, expected) << "expected abs (" << given << ") -> " << absolute << " to equal " << expected;
         }
@@ -125,5 +126,7 @@ namespace data {
         test_case (-70768521109235, 70768521109235u);
         
     }
+
+    // quadrance, inner
 }
 
