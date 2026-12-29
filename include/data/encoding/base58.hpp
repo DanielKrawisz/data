@@ -131,7 +131,7 @@ namespace data::encoding::base58 {
 
         template <std::integral I> explicit operator I () const;
 
-        friend string operator ""_b58 (const char*, size_t);
+        friend string operator ""_b58 (const char*, size_type);
         friend string operator ""_b58 (unsigned long long int);
 
         //division<string, uint64> divide (uint64) const;

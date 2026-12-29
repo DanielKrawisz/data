@@ -37,7 +37,7 @@ namespace data::encoding {
         template <endian::order r, Word word>
         std::ostream &write (std::ostream &, const N_bytes<r, word> &);
 
-        template <endian::order r, size_t x, Word word>
+        template <endian::order r, size_type x, Word word>
         std::ostream &write (std::ostream &o, const ubound<r, x, word> &);
         
         // a decimal string inherets from string but is
@@ -50,7 +50,7 @@ namespace data::encoding {
         template <endian::order r, Word word>
         string write (const N_bytes<r, word> &);
 
-        template <endian::order r, size_t x, Word word>
+        template <endian::order r, size_type x, Word word>
         string write (const ubound<r, x, word> &);
         
     }
@@ -71,7 +71,7 @@ namespace data::encoding {
         template <endian::order r, negativity neg, Word word>
         std::ostream &write (std::ostream &o, const Z_bytes<r, neg, word> &);
 
-        template <endian::order r, size_t x, Word word>
+        template <endian::order r, size_type x, Word word>
         std::ostream &write (std::ostream &o, const bound<r, x, word> &);
 
         // a signed decimal string inherets from string but is
@@ -84,7 +84,7 @@ namespace data::encoding {
         template <endian::order r, negativity c, Word word>
         string write (const Z_bytes<r, c, word> &);
 
-        template <endian::order r, size_t x, Word word>
+        template <endian::order r, size_type x, Word word>
         string write (const bound<r, x, word> &);
         
     }
@@ -131,10 +131,10 @@ namespace data::encoding {
         bool is_negative (const string<cx> &);
 
         template <negativity c, hex::letter_case cx>
-        size_t minimal_size (const string<cx> &);
+        size_type minimal_size (const string<cx> &);
 
         template <negativity c, hex::letter_case cx>
-        string<cx> extend (const string<cx> &, size_t);
+        string<cx> extend (const string<cx> &, size_type);
 
         template <negativity c, hex::letter_case cx>
         string<cx> trim (const string<cx> &);
@@ -278,12 +278,12 @@ namespace data::encoding::decimal {
         return o << std::dec << x;
     }
 
-    template <endian::order r, size_t x, Word word>
+    template <endian::order r, size_type x, Word word>
     std::ostream inline &write (std::ostream &o, const ubound<r, x, word> &n) {
         return write (o, N_bytes<r, word> (n));
     }
 
-    template <endian::order r, size_t x, Word word>
+    template <endian::order r, size_type x, Word word>
     string inline write (const ubound<r, x, word> &n) {
         std::stringstream ss;
         write (ss, n);
@@ -402,12 +402,12 @@ namespace data::encoding::signed_decimal {
         return string {ss.str ()};
     }
 
-    template <endian::order r, size_t x, Word word>
+    template <endian::order r, size_type x, Word word>
     std::ostream inline &write (std::ostream &o, const bound<r, x, word> &z) {
         return write (o, math::number::Z_bytes<r, negativity::twos, word> (z));
     }
 
-    template <endian::order r, size_t x, Word word>
+    template <endian::order r, size_type x, Word word>
     string inline write (const bound<r, x, word> &n) {
         std::stringstream ss;
         write (ss, n);
@@ -426,7 +426,7 @@ namespace data::encoding::hexidecimal {
         // TODO move into convert function.
         explicit operator integer<negativity (-int (n) + 5), cx> () const;
 
-        static integer<n, cx> zero (size_t size = 0, bool negative = false);
+        static integer<n, cx> zero (size_type size = 0, bool negative = false);
 
         integer<n, cx> &operator += (int64);
         integer<n, cx> &operator -= (int64);
@@ -493,12 +493,12 @@ namespace data::encoding::hexidecimal {
     }
 
     template <negativity c, hex::letter_case cx>
-    size_t inline minimal_size (const string<cx> &x) {
+    size_type inline minimal_size (const string<cx> &x) {
         return math::number::minimal_size (integer<c, cx> {x});
     }
 
     template <negativity c, hex::letter_case cx>
-    string<cx> inline extend (const string<cx> &x, size_t z) {
+    string<cx> inline extend (const string<cx> &x, size_type z) {
         return math::number::extend (integer<c, cx> {x}, z);
     }
 
@@ -519,13 +519,13 @@ namespace data::encoding::hexidecimal {
         return integer<n, zz> {ss.str ()};
     }
 
-    template <endian::order r, Word word, size_t x>
+    template <endian::order r, Word word, size_type x>
     std::ostream &write (std::ostream &o, const oriented<r, word, x> &z, hex_case q) {
         o << "0x";
         return encoding::hex::write (o, z.words ().reverse (), q);
     }
 
-    template <hex_case cx, endian::order r, Word word, size_t x>
+    template <hex_case cx, endian::order r, Word word, size_type x>
     string<cx> write (const oriented<r, word, x> &z) {
         std::stringstream ss;
         write (ss, z, cx);
@@ -1209,12 +1209,12 @@ namespace data::encoding::hexidecimal {
     template <std::integral I>
     integer<n, cx>::operator I () const {
 
-        size_t min_size = minimal_size<n> (*this);
-        size_t min_size_bytes = min_size / 2 - 1;
+        size_type min_size = minimal_size<n> (*this);
+        size_type min_size_bytes = min_size / 2 - 1;
 
         if (min_size_bytes == 0) return 0;
 
-        constexpr const size_t max_size_bytes = sizeof (I);
+        constexpr const size_type max_size_bytes = sizeof (I);
 
         if (is_positive (*this)) {
             if (min_size_bytes > max_size_bytes)
@@ -1694,16 +1694,16 @@ namespace data::math::def {
         else return encoding::hexidecimal::write<z> (math::convert<number::Z_bytes<endian::big, c>> (number::Z_bytes<endian::big, n> (i)));
     }
 
-    size_t inline size_in_base<dec_uint, 2>::operator () (const dec_uint &u) {
+    size_type inline size_in_base<dec_uint, 2>::operator () (const dec_uint &u) {
         return data::bit_width (N_bytes_big (u));
     }
 
-    size_t inline size_in_base<dec_int, 2>::operator () (const dec_int &i) {
+    size_type inline size_in_base<dec_int, 2>::operator () (const dec_int &i) {
         return data::bit_width (Z_bytes_big (i));
     }
 
     template<negativity neg, hex_case zz>
-    size_t inline size_in_base<hex::integer<neg, zz>, 2>::operator () (const hex::integer<neg, zz> &h) {
+    size_type inline size_in_base<hex::integer<neg, zz>, 2>::operator () (const hex::integer<neg, zz> &h) {
         if constexpr (neg == negativity::nones) return data::bit_width (N_bytes_big (h));
         else if (neg == negativity::twos) return data::bit_width (Z_bytes_big (h));
         else return data::bit_width (Z_bytes_BC_big (h));
@@ -1799,7 +1799,7 @@ namespace data::encoding::hexidecimal {
         // and then trimming the result. This would be much more efficient if we
         // just figured out how big the number would be beforehand. Do we really
         // need to bother making this work better though? I don't think so.
-        template <hex::letter_case cx, bool is_signed, size_t size>
+        template <hex::letter_case cx, bool is_signed, size_type size>
         string<cx> write_arith (const endian::integral<is_signed, endian::big, size> &z) {
             std::stringstream ss;
             if constexpr (is_signed) {
@@ -1903,7 +1903,7 @@ namespace data::encoding::hexidecimal {
     }
 
     template <negativity c, hex::letter_case cx>
-    integer<c, cx> complemented_string<c, cx>::zero (size_t size, bool negative) {
+    integer<c, cx> complemented_string<c, cx>::zero (size_type size, bool negative) {
         if constexpr (c == negativity::twos) {
             if (negative) throw exception {} << "neg ones has no negative zero";
         } else {
@@ -1982,7 +1982,7 @@ namespace data::math::number {
         if (!x.valid ())
             throw exception {} << "cannot trim invalid hexidecimal string: " << x;
         
-        size_t min_size = minimal_size (x);
+        size_type min_size = minimal_size (x);
         
         if (min_size == x.size ()) return x;
         
@@ -2098,7 +2098,7 @@ namespace data::encoding::hexidecimal {
         
         std::weak_ordering N_compare (string_view a, string_view b) {
             if (a.size () < b.size ()) return 0 <=> N_compare (b, a);
-            size_t size_difference = a.size () - b.size ();
+            size_type size_difference = a.size () - b.size ();
             for (int i = 0; i < size_difference; i++) if (a[i] != '0') return std::weak_ordering::greater; 
             return N_compare_same_size (a.substr (size_difference, a.size ()), b);
         }
@@ -2365,24 +2365,24 @@ namespace data::encoding::hexidecimal {
                     if (ab > bb) {
                         if (an) {
                             auto am = -a;
-                            size_t max_size = std::max (am.size (), b.size ());
+                            size_type max_size = std::max (am.size (), b.size ());
                             minus (n, math::number::extend (am, max_size), math::number::extend (b, max_size));
                             return -n;
                         } else {
                             auto bm = -b;
-                            size_t max_size = std::max (a.size (), bm.size ());
+                            size_type max_size = std::max (a.size (), bm.size ());
                             minus (n, math::number::extend (a, max_size), math::number::extend (bm, max_size));
                             return n;
                         }
                     } else {
                         if (an) {
                             auto am = -a;
-                            size_t max_size = std::max (am.size (), b.size ());
+                            size_type max_size = std::max (am.size (), b.size ());
                             minus (n, math::number::extend (b, max_size), math::number::extend (am, max_size));
                             return n;
                         } else {
                             auto bm = -b;
-                            size_t max_size = std::max (a.size (), bm.size ());
+                            size_type max_size = std::max (a.size (), bm.size ());
                             minus (n, math::number::extend (bm, max_size), math::number::extend (a, max_size));
                             return -n;
                         }
@@ -2774,7 +2774,7 @@ namespace data::math::number {
     }
     
     template <negativity neg, hex_case zz>
-    hex::integer<neg, zz> extend (const hex::integer<neg, zz> &x, size_t size) {
+    hex::integer<neg, zz> extend (const hex::integer<neg, zz> &x, size_type size) {
 
         if (!x.valid ()) throw exception {} << "invalid hexidecimal string: " << x;
         
@@ -2838,7 +2838,7 @@ namespace data::math::number {
     }
     
     template <hex_case zz>
-    size_t minimal_size (const hex::uint<zz> &x) {
+    size_type minimal_size (const hex::uint<zz> &x) {
         int zeros = 0;
         for (auto i = x.begin () + 2; i != x.end (); i += 2)
             if (i[0] == '0' && i[1] == '0') zeros += 2;
@@ -2847,7 +2847,7 @@ namespace data::math::number {
     }
     
     template <hex_case zz>
-    size_t minimal_size (const hex::int2<zz> &x) {
+    size_type minimal_size (const hex::int2<zz> &x) {
         if (x.size () == 2) return 2;
         // numbers that don't begin with 00 or ff are minimal. 
         char z = x[2];
@@ -2870,7 +2870,7 @@ namespace data::math::number {
     }
     
     template <hex_case zz>
-    size_t minimal_size (const hex::intBC<zz> &x) {
+    size_type minimal_size (const hex::intBC<zz> &x) {
         if (x.size () == 2) return 2;
         // numbers that don't begin with 00 or 80 are minimal. 
         char z = x[2];

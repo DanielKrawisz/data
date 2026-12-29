@@ -123,7 +123,7 @@ namespace data {
     // complement or sign-and-magnetude. For sign-and-magnetude,
     // the result is equal to bit_width (-x), whereas for two's
     // complement, it's equal to bit_width (~x).
-    template <typename A> constexpr size_t bit_width (const A &x);
+    template <typename A> constexpr size_type bit_width (const A &x);
 
     // get the ith base 2 digit of a number.
     template <typename A> constexpr bool digit (const A &, int32 i);
@@ -211,7 +211,7 @@ namespace data {
 
     template <typename A> concept proto_unsigned = proto_comparable<A> &&
         proto_number<A> && Unsigned<A> && requires (const A &n) {
-            { bit_width (n) } -> Same<size_t>;
+            { bit_width (n) } -> Same<size_type>;
         };
 
     // now we have two types that go together as signed and unsigned versions of each other.
@@ -223,7 +223,7 @@ namespace data {
         } && requires (const N &a) {
             { abs (negate (a)) } -> Same<N>;
         } && requires (const N &a) {
-            { bit_width (a) } -> Same<size_t>;
+            { bit_width (a) } -> Same<size_type>;
         } && Comparable<Z, N>;
 
     template <typename Z, typename N> concept proto_integral_system =
@@ -364,7 +364,7 @@ namespace data {
     template <typename X> concept Exponent = GroupNumber<X> &&
         requires (const X &n, int32 i) {
             { digit (n, i) } -> Same<bool>;
-            { bit_width (n) } -> ImplicitlyConvertible<size_t>;
+            { bit_width (n) } -> ImplicitlyConvertible<size_type>;
         } && requires (const X &n) {
             { div_2 (n) } -> ImplicitlyConvertible<X>;
             { mod_2 (n) } -> ImplicitlyConvertible<X>;
@@ -831,7 +831,7 @@ namespace data::math::def {
 
 namespace data {
 
-    template <typename A> constexpr size_t size_in_base_2 (const A &x) {
+    template <typename A> constexpr size_type size_in_base_2 (const A &x) {
         return math::def::size_in_base<A, 2> {} (x);
     }
 
@@ -847,7 +847,7 @@ namespace data {
         return math::def::div_2_pow<A> {} (x, u);
     }
 
-    template <typename A> constexpr size_t bit_width (const A &x) {
+    template <typename A> constexpr size_type bit_width (const A &x) {
         return math::def::size_in_base<A, 2> {} (x);
     }
 
@@ -1078,13 +1078,13 @@ namespace data::math::def {
     // people use ^ for power instead.
 
     template <std::unsigned_integral X> struct size_in_base<X, 2> {
-        constexpr size_t operator () (X x) {
+        constexpr size_type operator () (X x) {
             return std::bit_width (x);
         }
     };
 
     template <std::signed_integral X> struct size_in_base<X, 2> {
-        constexpr size_t operator () (X x) {
+        constexpr size_type operator () (X x) {
             if (x < 0) return std::bit_width (static_cast<std::make_unsigned_t<X>> (~x)) + 1;
             else return std::bit_width (static_cast<std::make_unsigned_t<X>> (x)) + 1;
         }

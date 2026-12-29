@@ -126,7 +126,7 @@ namespace data::math::def {
             // we have a problem here because we can underflow, and when that happens, we cannot correctly mod
             // the result. We transform to a signed type that is bigger than this and then transform back.
             if constexpr (UnsignedIntegral<Z>) {
-                constexpr size_t size = sizeof (Z);
+                constexpr size_type size = sizeof (Z);
                 using bigger =
                     std::conditional_t<size == 1, int16,
                     std::conditional_t<size == 2, int32,

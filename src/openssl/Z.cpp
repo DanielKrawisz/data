@@ -63,7 +63,7 @@ namespace OpenSSL {
     ZZ import_dec (const dec_int &x) {
         BIGNUM *raw = nullptr;
 
-        if (x.size () > static_cast<std::size_t> (std::numeric_limits<int>::max ()))
+        if (x.size () > static_cast<size_type> (std::numeric_limits<int>::max ()))
             throw std::runtime_error {"decimal integer too large"};
 
         std::unique_ptr<BIGNUM, decltype (&BN_free)> z {nullptr, &BN_free};
@@ -211,7 +211,7 @@ namespace data::math::def {
         return OpenSSL::Z {z};
     }
 
-    size_t size_in_base<OpenSSL::Z, 2>::operator () (const OpenSSL::Z &x) {
+    size_type size_in_base<OpenSSL::Z, 2>::operator () (const OpenSSL::Z &x) {
         if (!BN_is_negative (x.Value))
             return BN_num_bits (x.Value) + 1;
 

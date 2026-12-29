@@ -8,18 +8,18 @@
 
 namespace data::math::space {
 
-    template <Ring X, size_t dim> using scalar = exterior<X, dim, 0>;
-    template <Ring X, size_t dim> using vector = exterior<X, dim, 1>;
-    template <Ring X, size_t dim> using bivec = exterior<X, dim, 2>;
-    template <Ring X, size_t dim> using trivec = exterior<X, dim, 3>;
+    template <Ring X, size_type dim> using scalar = exterior<X, dim, 0>;
+    template <Ring X, size_type dim> using vector = exterior<X, dim, 1>;
+    template <Ring X, size_type dim> using bivec = exterior<X, dim, 2>;
+    template <Ring X, size_type dim> using trivec = exterior<X, dim, 3>;
 
     // affine geometry is like Euclid without circles.
     // technically, we do not have the full exterior algebra
     // available because we don't have the Hodge star without
     // a notion of perpendicularity.
-    template <Field X, size_t dim> struct affine {
+    template <Field X, size_type dim> struct affine {
         // technically, this is an incorrect use of the term.
-        template <size_t order> struct simplex;
+        template <size_type order> struct simplex;
 
         using point = simplex<0>;
         using line = simplex<1>;
@@ -30,15 +30,15 @@ namespace data::math::space {
         using planar = data::math::exterior<X, dim, 2>;
 
         // whether a line contains a point, etc.
-        template <size_t a, size_t b>
+        template <size_type a, size_type b>
         constexpr static bool contains (const simplex<a> &, const simplex<b> &);
 
         // connect two points to make a line, etc.
-        template <size_t a, size_t b>
+        template <size_type a, size_type b>
         constexpr static simplex<a + b> connect (const simplex<a> &, const simplex<b> &);
 
         // we represent objects as exterior algebraic objects of one higher dimension.
-        template <size_t order> struct simplex : data::math::exterior<X, dim + 1, order + 1> {
+        template <size_type order> struct simplex : data::math::exterior<X, dim + 1, order + 1> {
 
             // valid if nonzero and not parallel to the affine subspace.
             constexpr bool valid () const;
@@ -56,7 +56,7 @@ namespace data::math::space {
 
             constexpr transformation operator * (const transformation &) const;
 
-            template <size_t order>
+            template <size_type order>
             constexpr simplex<order> operator * (const simplex<order> &) const;
         };
 
@@ -64,14 +64,14 @@ namespace data::math::space {
         constexpr static transformation scale (const X &);
 
         // flip over the first exterior object, leave the other unchanged (must be linearly independent).
-        template <size_t order>
+        template <size_type order>
         constexpr static transformation flip (const exterior<X, dim, order> &, const exterior<X, dim, dim - order> &);
     };
 
-    template <Field X, size_t dim>
+    template <Field X, size_type dim>
     //requires normed<X> && Ordered<decltype (data::norm (std::declval<X> ()))>
     struct Euclidian : affine<X, dim> {
-        template <size_t order> using simplex = affine<X, dim>::simplex;
+        template <size_type order> using simplex = affine<X, dim>::simplex;
 
         using point = affine<X, dim>::point;
         using line = affine<X, dim>::line;
@@ -100,13 +100,13 @@ namespace data::math::space {
         // rotations can be made out of two vector flips multiplied together. We do not
         // have a native function for rotations because you cannot do an arbitrary
         // rotation, depending on the field.
-        template <size_t order>
+        template <size_type order>
         static transformation flip (const exterior<X, order, dim> &);
     };
 
-    template <Field X, size_t dim>
+    template <Field X, size_type dim>
     struct elliptic : Euclidian<X, dim> {
-        template <size_t order>
+        template <size_type order>
         struct simplex : Euclidian<X, dim>::template simplex<order> {
             using Euclidian<X, dim>::template simplex<order>::simplex;
 
@@ -119,7 +119,7 @@ namespace data::math::space {
         using plane = simplex<3>;
         using space = simplex<4>;
 
-        template <size_t a, size_t b>
+        template <size_type a, size_type b>
         static bool contains (const simplex<a> &, const simplex<b> &);
 
         struct transformation : matrix<X, dim + 1, dim + 1> {
@@ -128,15 +128,15 @@ namespace data::math::space {
 
             transformation operator * (const transformation &) const;
 
-            template <size_t order>
+            template <size_type order>
             simplex<order> operator * (const simplex<order> &) const;
         };
     };
 
-    template <Field X, size_t dim> struct projective {
-        template <size_t order> using affine_exterior = data::math::template exterior<X, order, dim + 1>;
+    template <Field X, size_type dim> struct projective {
+        template <size_type order> using affine_exterior = data::math::template exterior<X, order, dim + 1>;
 
-        template <size_t order>
+        template <size_type order>
         struct exterior : affine_exterior<order + 1> {
             using affine_exterior<order + 1>::affine_exterior;
             bool valid () const;
@@ -148,7 +148,7 @@ namespace data::math::space {
         using coordinate = unsigned_limit<X>;
 
         // no finite value can appear before an infinite value.
-        template <size_t order>
+        template <size_type order>
         struct simplex : data::math::exterior<coordinate, order, dim> {
             bool valid () const;
         };
@@ -162,10 +162,10 @@ namespace data::math::space {
             transformation (const simplex<dim> &from, const simplex<dim> &to);
             bool valid () const;
 
-            template <size_t order>
+            template <size_type order>
             transformation operator * (const exterior<order> &) const;
 
-            template <size_t order>
+            template <size_type order>
             simplex<order> operator * (const simplex<order> &) const;
         };
     };
@@ -177,13 +177,13 @@ namespace data::math::space {
 
 namespace data::math::space {
     // valid if nonzero.
-    template <Field X, size_t dim> template <size_t order>
+    template <Field X, size_type dim> template <size_type order>
     bool inline projective<X, dim>::exterior<order>::valid () const {
         return affine_exterior<order + 1>::valid () && static_cast<affine_exterior<order + 1>> (*this) != affine_exterior<order + 1> {0};
     }
 
-    template <Field X, size_t dim>
-    template <size_t order>
+    template <Field X, size_type dim>
+    template <size_type order>
     bool inline projective<X, dim>::exterior<order>::operator == (const exterior &x) const {
         auto ia = this->begin ();
         auto ib = x.begin ();
@@ -202,7 +202,7 @@ namespace data::math::space {
         return true;
     }
 
-    template <Field X, size_t dim> template <size_t order>
+    template <Field X, size_type dim> template <size_type order>
     bool projective<X, dim>::simplex<order>::valid () const {
         if (!space::template exterior<coordinate, order, dim>::valid ()) return false;
         // infinite values are not allowed to appear after the first finite value.
@@ -213,19 +213,19 @@ namespace data::math::space {
         return true;
     };
 
-    template <Field X, size_t dim> template <size_t order>
+    template <Field X, size_type dim> template <size_type order>
     bool inline elliptic<X, dim>::simplex<order>::valid () const {
         return static_cast<exterior<X, order + 1, dim + 1>> (*this) * static_cast<exterior<X, order + 1, dim + 1>> (*this) == X {0};
     }
 
-    template <Field X, size_t dim>
+    template <Field X, size_type dim>
     constexpr bool affine<X, dim>::transformation::valid () const {
         if (!invertable (*this) && (*this)[dim * dim - 1] != X {1}) return false;
         for (int index = dim * (dim - 1); index < dim * dim - 1; index++) if ((*this)[index] != X {0}) return false;
         return true;
     }
 
-    template <Field X, size_t dim> template <size_t order>
+    template <Field X, size_type dim> template <size_type order>
     constexpr affine<X, dim>::transformation inline affine<X, dim>::flip (const exterior<X, dim, order> &a, const exterior<X, dim, dim - order> &b) {
         return projector (b, a) - projector (a, b);
     }

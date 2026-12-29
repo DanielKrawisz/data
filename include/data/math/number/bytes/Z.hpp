@@ -11,10 +11,10 @@ namespace data::math::number {
     template <endian r, Word word> template <std::integral I>
     inline Z_bytes<r, negativity::nones, word>::Z_bytes (I x): Z_bytes {convert<Z_bytes> (x)} {}
 
-    template <endian r, Word word> template <endian Order, std::integral T, std::size_t n_bits, alignment Align>
+    template <endian r, Word word> template <endian Order, std::integral T, size_type n_bits, alignment Align>
     inline Z_bytes<r, negativity::nones, word>::Z_bytes (const endian_arithmetic<Order, T, n_bits, Align> &x): Z_bytes {convert<Z_bytes> (x)} {}
 
-    template <endian r, Word word> template <bool is_signed, endian o, size_t size, Word w>
+    template <endian r, Word word> template <bool is_signed, endian o, size_type size, Word w>
     inline Z_bytes<r, negativity::nones, word>::Z_bytes (const bounded<is_signed, o, size, w> &n): Z_bytes {convert<Z_bytes> (n)} {}
 
     template <endian r, Word word> template <data::endian o, Word w>
@@ -27,10 +27,10 @@ namespace data::math::number {
     template <endian r, Word word> template <std::integral I>
     inline Z_bytes<r, negativity::twos, word>::Z_bytes (I x): Z_bytes {convert<Z_bytes> (x)} {};
 
-    template <endian r, Word word> template <data::endian Order, std::integral T, std::size_t n_bits, alignment Align>
+    template <endian r, Word word> template <data::endian Order, std::integral T, size_type n_bits, alignment Align>
     inline Z_bytes<r, negativity::twos, word>::Z_bytes (const endian_arithmetic<Order, T, n_bits, Align> &x): Z_bytes {convert<Z_bytes> (x)} {}
 
-    template <endian r, Word word> template <bool is_signed, data::endian o, size_t size, Word w>
+    template <endian r, Word word> template <bool is_signed, data::endian o, size_type size, Word w>
     inline Z_bytes<r, negativity::twos, word>::Z_bytes (const bounded<is_signed, o, size, w> &n): Z_bytes {convert<Z_bytes> (n)} {}
 
     template <endian r, Word word>
@@ -42,7 +42,7 @@ namespace data::math::number {
     template <endian r, Word word>
     inline Z_bytes<r, negativity::BC, word>::Z_bytes (const N_bytes<r, word> &n): Z_bytes {convert<Z_bytes<r, negativity::BC, word>> (n)} {}
 
-    template <endian r, Word word> template <bool is_signed, data::endian o, size_t size, Word w>
+    template <endian r, Word word> template <bool is_signed, data::endian o, size_type size, Word w>
     inline Z_bytes<r, negativity::BC, word>::Z_bytes (const bounded<is_signed, o, size, w> &n): Z_bytes {convert<Z_bytes> (n)} {}
 
     // check if the number is negative, and then do bit shift on the absolute value.
@@ -333,12 +333,12 @@ namespace data::math::def {
     };
 
     template <endian r, Word word>
-    size_t inline size_in_base<N_bytes<r, word>, 2>::operator () (const N_bytes<r, word> &x) {
+    size_type inline size_in_base<N_bytes<r, word>, 2>::operator () (const N_bytes<r, word> &x) {
         return arithmetic::bit_width<negativity::nones> (x.words ());
     }
 
     template <endian r, negativity c, Word word>
-    size_t inline size_in_base<number::Z_bytes<r, c, word>, 2>::operator () (const number::Z_bytes<r, c, word> &x) {
+    size_type inline size_in_base<number::Z_bytes<r, c, word>, 2>::operator () (const number::Z_bytes<r, c, word> &x) {
         if constexpr (c == negativity::twos) return arithmetic::bit_width<c> (x.words ());
         else return arithmetic::bit_width<negativity::BC> (x.words ());
     }
@@ -384,22 +384,22 @@ namespace data::math::number {
     }
     
     template <endian r, Word word>
-    size_t inline minimal_size (const N_bytes<r, word> &x) {
+    size_type inline minimal_size (const N_bytes<r, word> &x) {
         return arithmetic::minimal_size<negativity::nones> (x.words ());
     }
     
     template <endian r, negativity c, Word word>
-    size_t inline minimal_size (const Z_bytes<r, c, word> &x) {
+    size_type inline minimal_size (const Z_bytes<r, c, word> &x) {
         return arithmetic::minimal_size<c> (x.words ());
     }
     
     template <endian r, Word word>
-    N_bytes<r, word> inline extend (const N_bytes<r, word> &x, size_t size) {
+    N_bytes<r, word> inline extend (const N_bytes<r, word> &x, size_type size) {
         return N_bytes<r, word> (std::move (arithmetic::extend<r, negativity::nones, word> (x, size)));
     }
     
     template <endian r, negativity c, Word word>
-    Z_bytes<r, c, word> inline extend (const Z_bytes<r, c, word> &x, size_t size) {
+    Z_bytes<r, c, word> inline extend (const Z_bytes<r, c, word> &x, size_type size) {
         return Z_bytes<r, c, word> (std::move (arithmetic::extend<r, c, word> (x, size)));
     }
     
@@ -461,17 +461,17 @@ namespace data::math::number {
     }
     
     template <endian r, Word word>
-    N_bytes<r, word> inline N_bytes<r, word>::zero (size_t size) {
+    N_bytes<r, word> inline N_bytes<r, word>::zero (size_type size) {
         return N_bytes<r, word> (std::move (arithmetic::zero<r, word> (size)));
     }
     
     template <endian r, Word word>
-    Z_bytes<r, negativity::twos, word> inline Z_bytes<r, negativity::twos, word>::zero (size_t size) {
+    Z_bytes<r, negativity::twos, word> inline Z_bytes<r, negativity::twos, word>::zero (size_type size) {
         return Z_bytes<r, negativity::twos, word> (std::move (arithmetic::zero<r, word> (size)));
     }
     
     template <endian r, Word word>
-    Z_bytes<r, negativity::BC, word> inline Z_bytes<r, negativity::BC, word>::zero (size_t size, bool negative) {
+    Z_bytes<r, negativity::BC, word> inline Z_bytes<r, negativity::BC, word>::zero (size_type size, bool negative) {
         return arithmetic::BC::zero<r, word> (size, negative);
     }
     

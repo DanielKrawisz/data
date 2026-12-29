@@ -14,7 +14,7 @@ namespace data::tool {
     template <typename X, List<X> list> bool operator == (const cycle<X, list> &, const cycle<X, list> &);
 
     template <typename X, List<X> list> bool empty (cycle<X, list>);
-    template <typename X, List<X> list> size_t size (cycle<X, list>);
+    template <typename X, List<X> list> size_type size (cycle<X, list>);
     
     template <typename X, List<X> list> struct cycle {
         
@@ -26,7 +26,7 @@ namespace data::tool {
         explicit cycle (list l);
         cycle (std::initializer_list<wrapped<X>> x);
         
-        size_t size () const;
+        size_type size () const;
         const X &head () const;
         cycle insert (inserted<X> x) const;
         cycle reverse () const;
@@ -49,13 +49,13 @@ namespace data::tool {
         return empty (x.Cycle);
     }
 
-    template <typename X, List<X> list> size_t size (cycle<X, list> x) {
+    template <typename X, List<X> list> size_type size (cycle<X, list> x) {
         return size (x.Cycle);
     }
     
     template <typename X, List<X> list>
     cycle<X, list> cycle<X, list>::remove () const {
-        size_t s = size ();
+        size_type s = size ();
         if (s == 0) return cycle {};
         return {Cycle.rest ()};
     }
@@ -63,14 +63,14 @@ namespace data::tool {
     template <typename X, List<X> list>
     cycle<X, list> cycle<X, list>::remove (uint32 n) const {
         if (n == 0) return *this;
-        size_t s = size ();
+        size_type s = size ();
         if (s > n) return cycle {};
         return remove (n - 1).remove ();
     }
     
     template <typename X, List<X> list>
     bool operator == (const cycle<X, list> &a, const cycle<X, list> &b) {
-        size_t size = a.size ();
+        size_type size = a.size ();
         if (size != b.size ()) return false;
         
         if (size == 0) return true;
@@ -101,7 +101,7 @@ namespace data::tool {
     }
         
     template <typename X, List<X> list>
-    inline size_t cycle<X, list>::size () const {
+    inline size_type cycle<X, list>::size () const {
         return data::size (Cycle);
     }
 

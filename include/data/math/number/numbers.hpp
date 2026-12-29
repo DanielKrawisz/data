@@ -25,7 +25,7 @@ namespace data::math::number {
 
     // bounded numbers that resemble built-in types, only bigger.
     // satisfies range<word> and integral.
-    template <bool u, endian, size_t size, Word word = byte> struct bounded;
+    template <bool u, endian, size_type size, Word word = byte> struct bounded;
 
     // an implementation of the natural numbers that is
     // encoded as a big or little endian sequence of bytes.
@@ -54,23 +54,23 @@ namespace data::math {
     using Z_bytes_BC = number::Z_bytes<r, negativity::BC, word>;
 
     // satisfies UnsignedIntegral
-    template <endian r, size_t x, Word word = byte>
+    template <endian r, size_type x, Word word = byte>
     using ubound = number::bounded<false, r, x, word>;
 
     // satisfies SignedIntegral
-    template <endian r, size_t x, Word word = byte>
+    template <endian r, size_type x, Word word = byte>
     using bound = number::bounded<true, r, x, word>;
 
-    template <size_t size, Word word = byte>
+    template <size_type size, Word word = byte>
     using ubound_little = typename number::bounded<false, endian::little, size, word>;
 
-    template <size_t size, Word word = byte>
+    template <size_type size, Word word = byte>
     using ubound_big = typename number::bounded<false, endian::big, size, word>;
 
-    template <size_t size, Word word = byte>
+    template <size_type size, Word word = byte>
     using bound_little = typename number::bounded<true, endian::little, size, word>;
 
-    template <size_t size, Word word = byte>
+    template <size_type size, Word word = byte>
     using bound_big = typename number::bounded<true, endian::big, size, word>;
 
 }
@@ -94,7 +94,7 @@ namespace data {
 
     template <endian r, Word word> struct oriented<r, word>;
 
-    template <endian r, Word word, size_t size> struct oriented<r, word, size>;
+    template <endian r, Word word, size_type size> struct oriented<r, word, size>;
 }
 
 namespace data::encoding {
@@ -120,10 +120,10 @@ namespace data::encoding::decimal {
 
     std::ostream &write (std::ostream &, const N &);
 
-    template <endian::order r, size_t x, Word word>
+    template <endian::order r, size_type x, Word word>
     std::ostream &write (std::ostream &o, const ubound<r, x, word> &);
 
-    template <endian::order r, size_t x, Word word>
+    template <endian::order r, size_type x, Word word>
     string write (const ubound<r, x, word> &);
 
     template <endian::order r, Word word> string write (const N_bytes<r, word> &z);
@@ -149,10 +149,10 @@ namespace data::encoding::signed_decimal {
 
     std::ostream &write (std::ostream &, const Z &);
 
-    template <endian::order r, size_t x, Word word>
+    template <endian::order r, size_type x, Word word>
     std::ostream &write (std::ostream &o, const bound<r, x, word> &);
 
-    template <endian::order r, size_t x, Word word>
+    template <endian::order r, size_type x, Word word>
     string write (const bound<r, x, word> &);
 
     template <endian::order r, negativity neg, Word word>
@@ -176,7 +176,7 @@ namespace data::encoding::hexidecimal {
     template <endian::order r, Word word>
     std::ostream &write (std::ostream &, const oriented<r, word> &, hex_case q = hex_case::lower);
 
-    template <endian::order r, Word word, size_t size>
+    template <endian::order r, Word word, size_type size>
     std::ostream &write (std::ostream &, const oriented<r, word, size> &, hex_case q = hex_case::lower);
 
     template <hex_case zz> struct string;
@@ -184,7 +184,7 @@ namespace data::encoding::hexidecimal {
     template <hex_case zz, endian::order r, Word word>
     string<zz> write (const oriented<r, word> &);
 
-    template <hex_case zz, endian::order r, Word word, size_t size>
+    template <hex_case zz, endian::order r, Word word, size_type size>
     string<zz> write (const oriented<r, word, size> &);
 
     template <negativity, hex_case> struct integer;
@@ -245,16 +245,16 @@ namespace data::math::number {
     template <endian r, Word word>
     std::istream &operator >> (std::istream &o, N_bytes<r, word> &n);
 
-    template <bool u, data::endian r, size_t x, Word word>
+    template <bool u, data::endian r, size_type x, Word word>
     std::ostream &operator << (std::ostream &s, const bounded<u, r, x, word> &n);
 
-    template <bool u, data::endian r, size_t x, Word word>
+    template <bool u, data::endian r, size_type x, Word word>
     std::istream &operator >> (std::istream &i, const bounded<u, r, x, word> &n);
 
-    template <bool u, data::endian r, size_t x, Word word>
+    template <bool u, data::endian r, size_type x, Word word>
     writer<word> &operator << (writer<word> &o, const bounded<u, r, x, word> &n);
 
-    template <bool u, data::endian r, size_t x, Word word>
+    template <bool u, data::endian r, size_type x, Word word>
     reader<word> &operator >> (reader<word> &o, bounded<u, r, x, word> &n);
 
     // increment and decrement.
@@ -320,35 +320,35 @@ namespace data::math::number {
         N_bytes<r, word> operator () (const N_bytes<r, word> &);
     };
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> operator ++ (bounded<u, r, size, word> &, int);
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> &operator ++ (bounded<u, r, size, word> &);
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> operator -- (bounded<u, r, size, word> &, int);
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> &operator -- (bounded<u, r, size, word> &);
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct increment<ubound<r, x, word>> {
         constexpr nonzero<ubound<r, x, word>> operator () (const ubound<r, x, word> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct decrement<ubound<r, x, word>> {
         constexpr ubound<r, x, word> operator () (const nonzero<ubound<r, x, word>> &);
         constexpr ubound<r, x, word> operator () (const ubound<r, x, word> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct increment<bound<r, x, word>> {
         constexpr bound<r, x, word> operator () (const bound<r, x, word> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct decrement<bound<r, x, word>> {
         constexpr bound<r, x, word> operator () (const bound<r, x, word> &);
     };
@@ -361,16 +361,16 @@ namespace data::math::number {
     bool is_minimal (const Z_bytes<r, neg, word> &x);
 
     template <endian r, Word word>
-    size_t minimal_size (const N_bytes<r, word> &);
+    size_type minimal_size (const N_bytes<r, word> &);
 
     template <endian r, negativity neg, Word word>
-    size_t minimal_size (const Z_bytes<r, neg, word> &);
+    size_type minimal_size (const Z_bytes<r, neg, word> &);
 
     template <endian r, Word word>
-    N_bytes<r, word> extend (const N_bytes<r, word> &, size_t);
+    N_bytes<r, word> extend (const N_bytes<r, word> &, size_type);
 
     template <endian r, negativity neg, Word word>
-    Z_bytes<r, neg, word> extend (const Z_bytes<r, neg, word> &, size_t);
+    Z_bytes<r, neg, word> extend (const Z_bytes<r, neg, word> &, size_type);
 
     template <endian r, negativity neg, Word word>
     Z_bytes<r, neg, word> trim (const Z_bytes<r, neg, word> &);
@@ -393,22 +393,22 @@ namespace data {
     };
 
     // signed versus unsigned.
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct make_unsigned<math::ubound<r, x, word>> {
         using type = math::ubound<r, x, word>;
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct make_signed<math::ubound<r, x, word>> {
         using type = math::bound<r, x, word>;
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct make_unsigned<math::bound<r, x, word>> {
         using type = math::ubound<r, x, word>;
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct make_signed<math::bound<r, x, word>> {
         using type = math::bound<r, x, word>;
     };
@@ -424,7 +424,7 @@ namespace data {
     template<negativity negl, hex_case b, negativity negr, hex_case d>
     bool identical (const hex::integer<negl, b> &, const hex::integer<negr, d> &);
 
-    template <bool u, endian e, size_t size, Word word>
+    template <bool u, endian e, size_type size, Word word>
     struct twice<math::number::bounded<u, e, size, word>> {
         using type = math::number::bounded<u, e, size * 2, word>;
     };
@@ -455,29 +455,29 @@ namespace data::math::number {
     std::weak_ordering operator <=> (const Z_bytes<rl, cl, wl> &a, const Z_bytes<rr, cr, wr> &b);
 
     // bounded
-    template <bool x, endian r, size_t n, bool y, endian o, size_t z, Word word>
+    template <bool x, endian r, size_type n, bool y, endian o, size_type z, Word word>
     constexpr bool operator == (const bounded<x, r, n, word> &, const bounded<y, o, z, word> &);
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr std::strong_ordering operator <=> (const bound<r, size, word> &, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr std::strong_ordering operator <=> (const ubound<r, size, word> &, const ubound<r, size, word> &);
 
-    template <bool x, endian r, size_t n, bool y, endian o, size_t z, Word word>
+    template <bool x, endian r, size_type n, bool y, endian o, size_type z, Word word>
     constexpr std::strong_ordering operator <=> (const bounded<x, r, n, word> &, const bounded<y, o, z, word> &);
 
     // comparisons of N/Z with N_bytes/Z_bytes and bounded types.
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     bool operator == (const Z &, const bounded<is_signed, r, size, word> &);
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     std::strong_ordering operator <=> (const Z &, const bounded<is_signed, r, size, word> &);
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     bool operator == (const N &, const bounded<is_signed, r, size, word> &);
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     std::strong_ordering operator <=> (const N &, const bounded<is_signed, r, size, word> &);
 
     template <endian r, negativity neg, Word word>
@@ -493,27 +493,27 @@ namespace data::math::number {
     std::strong_ordering operator <=> (const N &, const N_bytes<r, word> &);
 
     // Equality of _bytes types with bounded
-    template <endian r, size_t size, endian o, Word word>
+    template <endian r, size_type size, endian o, Word word>
     bool operator == (const bound<r, size, word> &, const Z_bytes<o, negativity::twos, word> &);
 
-    template <endian r, size_t size, endian o, Word word>
+    template <endian r, size_type size, endian o, Word word>
     std::weak_ordering operator <=> (const bound<r, size, word> &, const Z_bytes<o, negativity::twos, word> &);
 
-    template <endian r, size_t size, endian o, Word word>
+    template <endian r, size_type size, endian o, Word word>
     bool operator == (const ubound<r, size, word> &, const N_bytes<o, word> &);
 
-    template <endian r, size_t size, endian o, Word word>
+    template <endian r, size_type size, endian o, Word word>
     std::weak_ordering operator <=> (const ubound<r, size, word> &, const N_bytes<o, word> &);
 
-    template <endian r, size_t size, Word word,
+    template <endian r, size_type size, Word word,
     endian o, negativity neg, Word w>
     std::weak_ordering operator <=> (const ubound<r, size, word> &, const Z_bytes<o, neg, w> &);
 
     // comparisons with endian integral types.
-    template <bool x, endian r, size_t n, bool y, endian o, size_t z, Word word>
+    template <bool x, endian r, size_type n, bool y, endian o, size_type z, Word word>
     constexpr bool operator == (const bounded<x, r, n, word> &, const endian_integral<y, o, z> &);
 
-    template <bool x, endian r, size_t n, bool y, endian o, size_t z, Word word>
+    template <bool x, endian r, size_type n, bool y, endian o, size_type z, Word word>
     constexpr std::strong_ordering operator <=> (const bounded<x, r, n, word> &, const endian_integral<y, o, z> &);
 
     // comparisons with built-in types.
@@ -531,10 +531,10 @@ namespace data::math::number {
     template <endian r, negativity neg, Word word, std::integral I>
     std::weak_ordering operator <=> (const Z_bytes<r, neg, word> &, I);
 
-    template <bool u, endian r, size_t size, Word word, std::integral I>
+    template <bool u, endian r, size_type size, Word word, std::integral I>
     constexpr bool operator == (const bounded<u, r, size, word> &, I);
 
-    template <bool u, endian r, size_t size, Word word, std::integral I>
+    template <bool u, endian r, size_type size, Word word, std::integral I>
     constexpr std::strong_ordering operator <=> (const bounded<u, r, size, word> &, I x);
 
     /*************************************************************/
@@ -588,46 +588,46 @@ namespace data::math::number {
     N &operator >>= (N &, int);
 
     // bit operations for bounded types.
-    template <bool u, endian r, size_t x, Word word>
+    template <bool u, endian r, size_type x, Word word>
     constexpr bounded<u, r, x, word> operator ~ (const bounded<u, r, x, word> &);
 
-    template <bool u, endian r, size_t x, Word word>
+    template <bool u, endian r, size_type x, Word word>
     constexpr bounded<u, r, x, word> operator ^ (const bounded<u, r, x, word> &, const bounded<u, r, x, word> &);
 
-    template <bool u, endian r, size_t x, Word word>
+    template <bool u, endian r, size_type x, Word word>
     constexpr bounded<u, r, x, word> operator & (const bounded<u, r, x, word> &, const bounded<u, r, x, word> &);
 
-    template <bool u, endian r, size_t x, Word word>
+    template <bool u, endian r, size_type x, Word word>
     constexpr bounded<u, r, x, word> operator | (const bounded<u, r, x, word> &, const bounded<u, r, x, word> &);
 
-    template <bool u, endian r, size_t size, Word word, std::integral I>
+    template <bool u, endian r, size_type size, Word word, std::integral I>
     constexpr bounded<u, r, size, word> operator << (const bounded<u, r, size, word> &, I);
 
-    template <bool u, endian r, size_t size, Word word, std::integral I>
+    template <bool u, endian r, size_type size, Word word, std::integral I>
     constexpr bounded<u, r, size, word> operator >> (const bounded<u, r, size, word> &, I);
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> &operator &= (bounded<u, r, size, word> &, const bounded<u, r, size, word> &);
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> &operator |= (bounded<u, r, size, word> &, const bounded<u, r, size, word> &);
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> &operator ^= (bounded<u, r, size, word> &, const bounded<u, r, size, word> &);
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr ubound<r, size, word> &operator &= (ubound<r, size, word> &, const bound<r, size, word> &);
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> &operator |= (ubound<r, size, word> &, const bound<r, size, word> &);
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> &operator ^= (ubound<r, size, word> &, const bound<r, size, word> &);
 
-    template <bool u, endian r, size_t size, Word word, std::integral I>
+    template <bool u, endian r, size_type size, Word word, std::integral I>
     constexpr bounded<u, r, size, word> &operator <<= (bounded<u, r, size, word> &, I);
 
-    template <bool u, endian r, size_t size, Word word, std::integral I>
+    template <bool u, endian r, size_type size, Word word, std::integral I>
     constexpr bounded<u, r, size, word> &operator >>= (bounded<u, r, size, word> &, I);
 
     // bit negate
@@ -806,76 +806,76 @@ namespace data::math::number {
     Z_bytes<r, negativity::BC, word> operator || (const Z_bytes<r, negativity::BC, word> &, const Z_bytes<r, negativity::BC, word> &);
 
     // bit arithmetic with built-in types.
-    template <endian r, size_t size, Word word, std::integral I>
+    template <endian r, size_type size, Word word, std::integral I>
     constexpr ubound<r, size, word> operator & (const ubound<r, size, word> &, I);
 
-    template <std::integral I, endian r, size_t size, Word word>
+    template <std::integral I, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> operator & (I, const ubound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::signed_integral I>
+    template <endian r, size_type size, Word word, std::signed_integral I>
     constexpr bound<r, size, word> operator & (const bound<r, size, word> &, I);
 
-    template <std::signed_integral I, endian r, size_t size, Word word>
+    template <std::signed_integral I, endian r, size_type size, Word word>
     constexpr bound<r, size, word> operator & (I, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::unsigned_integral I>
+    template <endian r, size_type size, Word word, std::unsigned_integral I>
     constexpr ubound<r, size, word> operator & (const bound<r, size, word> &, I);
 
-    template <std::unsigned_integral I, endian r, size_t size, Word word>
+    template <std::unsigned_integral I, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> operator & (I, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::integral I>
+    template <endian r, size_type size, Word word, std::integral I>
     constexpr ubound<r, size, word> &operator &= (ubound<r, size, word> &, I);
 
-    template <endian r, size_t size, Word word, std::signed_integral I>
+    template <endian r, size_type size, Word word, std::signed_integral I>
     constexpr bound<r, size, word> &operator &= (bound<r, size, word> &, I);
 
-    template <endian r, size_t size, Word word, std::integral I>
+    template <endian r, size_type size, Word word, std::integral I>
     constexpr ubound<r, size, word> operator ^ (const ubound<r, size, word> &, I);
 
-    template <std::integral I, endian r, size_t size, Word word>
+    template <std::integral I, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> operator ^ (I, const ubound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::signed_integral I>
+    template <endian r, size_type size, Word word, std::signed_integral I>
     constexpr bound<r, size, word> operator ^ (const bound<r, size, word> &, I);
 
-    template <std::signed_integral I, endian r, size_t size, Word word>
+    template <std::signed_integral I, endian r, size_type size, Word word>
     constexpr bound<r, size, word> operator ^ (I, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::unsigned_integral I>
+    template <endian r, size_type size, Word word, std::unsigned_integral I>
     constexpr ubound<r, size, word> operator ^ (const bound<r, size, word> &, I);
 
-    template <std::unsigned_integral I, endian r, size_t size, Word word>
+    template <std::unsigned_integral I, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> operator ^ (I, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::integral I>
+    template <endian r, size_type size, Word word, std::integral I>
     constexpr ubound<r, size, word> &operator ^= (ubound<r, size, word> &, I);
 
-    template <endian r, size_t size, Word word, std::signed_integral I>
+    template <endian r, size_type size, Word word, std::signed_integral I>
     constexpr bound<r, size, word> &operator ^= (bound<r, size, word> &, I);
 
-    template <endian r, size_t size, Word word, std::integral I>
+    template <endian r, size_type size, Word word, std::integral I>
     constexpr ubound<r, size, word> operator | (const ubound<r, size, word> &, I);
 
-    template <std::integral I, endian r, size_t size, Word word>
+    template <std::integral I, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> operator | (I, const ubound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::signed_integral I>
+    template <endian r, size_type size, Word word, std::signed_integral I>
     constexpr bound<r, size, word> operator | (const bound<r, size, word> &, I);
 
-    template <std::signed_integral I, endian r, size_t size, Word word>
+    template <std::signed_integral I, endian r, size_type size, Word word>
     constexpr bound<r, size, word> operator | (I, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::unsigned_integral I>
+    template <endian r, size_type size, Word word, std::unsigned_integral I>
     constexpr ubound<r, size, word> operator | (const bound<r, size, word> &, I);
 
-    template <std::unsigned_integral I, endian r, size_t size, Word word>
+    template <std::unsigned_integral I, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> operator | (I, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::integral I>
+    template <endian r, size_type size, Word word, std::integral I>
     constexpr ubound<r, size, word> &operator |= (ubound<r, size, word> &, I);
 
-    template <endian r, size_t size, Word word, std::signed_integral I>
+    template <endian r, size_type size, Word word, std::signed_integral I>
     constexpr bound<r, size, word> &operator |= (bound<r, size, word> &, I);
 
     /*************************************************************/
@@ -894,7 +894,7 @@ namespace data::math::number {
     Z_bytes<r, neg, word> operator - (const Z_bytes<r, neg, word> &);
 
     // negate
-    template <bool u, endian r, size_t x, Word word>
+    template <bool u, endian r, size_type x, Word word>
     constexpr bounded<u, r, x, word> operator - (const bounded<u, r, x, word> &);
 
     Z operator + (const Z &, const Z &);
@@ -1106,114 +1106,114 @@ namespace data::math::number {
     Z_bytes_BC<r, word> &operator *= (Z_bytes_BC<r, word> &, I);
 
     // plus
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> operator + (const bounded<u, r, size, word> &, const bounded<u, r, size, word> &);
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> &operator += (bounded<u, r, size, word> &, const bounded<u, r, size, word> &);
 
     // minus
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> operator - (const bounded<u, r, size, word> &, const bounded<u, r, size, word> &);
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> &operator -= (bounded<u, r, size, word> &, const bounded<u, r, size, word> &);
 
     // times
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> operator * (const bounded<u, r, size, word> &, const bounded<u, r, size, word> &);
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     constexpr bounded<u, r, size, word> &operator *= (bounded<u, r, size, word> &, const bounded<u, r, size, word> &);
 
     // basic arithmetic with automatic conversions to unsigned.
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr ubound<r, size, word> &operator += (ubound<r, size, word> &, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr ubound<r, size, word> &operator -= (ubound<r, size, word> &, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr ubound<r, size, word> &operator *= (ubound<r, size, word> &, const bound<r, size, word> &);
 
     // basic arithmetic with built-in types.
-    template <endian r, size_t size, Word word, std::integral I>
+    template <endian r, size_type size, Word word, std::integral I>
     constexpr ubound<r, size, word> operator + (const ubound<r, size, word> &, I);
 
-    template <std::integral I, endian r, size_t size, Word word>
+    template <std::integral I, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> operator + (I, const ubound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::signed_integral I>
+    template <endian r, size_type size, Word word, std::signed_integral I>
     constexpr bound<r, size, word> operator + (const bound<r, size, word> &, I);
 
-    template <std::signed_integral I, endian r, size_t size, Word word>
+    template <std::signed_integral I, endian r, size_type size, Word word>
     constexpr bound<r, size, word> operator + (I, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::unsigned_integral I>
+    template <endian r, size_type size, Word word, std::unsigned_integral I>
     constexpr ubound<r, size, word> operator + (const bound<r, size, word> &, I);
 
-    template <std::unsigned_integral I, endian r, size_t size, Word word>
+    template <std::unsigned_integral I, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> operator + (I, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::integral I>
+    template <endian r, size_type size, Word word, std::integral I>
     constexpr ubound<r, size, word> &operator += (ubound<r, size, word> &, I);
 
-    template <endian r, size_t size, Word word, std::signed_integral I>
+    template <endian r, size_type size, Word word, std::signed_integral I>
     constexpr bound<r, size, word> &operator += (bound<r, size, word> &, I);
 
-    template <endian r, size_t size, Word word, std::integral I>
+    template <endian r, size_type size, Word word, std::integral I>
     constexpr ubound<r, size, word> operator - (const ubound<r, size, word> &, I);
 
-    template <std::integral I, endian r, size_t size, Word word>
+    template <std::integral I, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> operator - (I, const ubound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::signed_integral I>
+    template <endian r, size_type size, Word word, std::signed_integral I>
     constexpr bound<r, size, word> operator - (const bound<r, size, word> &, I);
 
-    template <std::signed_integral I, endian r, size_t size, Word word>
+    template <std::signed_integral I, endian r, size_type size, Word word>
     constexpr bound<r, size, word> operator - (I, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::unsigned_integral I>
+    template <endian r, size_type size, Word word, std::unsigned_integral I>
     constexpr ubound<r, size, word> operator - (const bound<r, size, word> &, I);
 
-    template <std::unsigned_integral I, endian r, size_t size, Word word>
+    template <std::unsigned_integral I, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> operator - (I, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::integral I>
+    template <endian r, size_type size, Word word, std::integral I>
     constexpr ubound<r, size, word> &operator -= (ubound<r, size, word> &, I);
 
-    template <endian r, size_t size, Word word, std::signed_integral I>
+    template <endian r, size_type size, Word word, std::signed_integral I>
     constexpr bound<r, size, word> &operator -= (bound<r, size, word> &, I);
 
-    template <endian r, size_t size, Word word, std::integral I>
+    template <endian r, size_type size, Word word, std::integral I>
     constexpr ubound<r, size, word> operator * (const ubound<r, size, word> &, I);
 
-    template <std::integral I, endian r, size_t size, Word word>
+    template <std::integral I, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> operator * (I, const ubound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::signed_integral I>
+    template <endian r, size_type size, Word word, std::signed_integral I>
     constexpr bound<r, size, word> operator * (const bound<r, size, word> &, I);
 
-    template <std::signed_integral I, endian r, size_t size, Word word>
+    template <std::signed_integral I, endian r, size_type size, Word word>
     constexpr bound<r, size, word> operator * (I, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::unsigned_integral I>
+    template <endian r, size_type size, Word word, std::unsigned_integral I>
     constexpr ubound<r, size, word> operator * (const bound<r, size, word> &, I);
 
-    template <std::unsigned_integral I, endian r, size_t size, Word word>
+    template <std::unsigned_integral I, endian r, size_type size, Word word>
     constexpr ubound<r, size, word> operator * (I, const bound<r, size, word> &);
 
-    template <endian r, size_t size, Word word, std::integral I>
+    template <endian r, size_type size, Word word, std::integral I>
     constexpr ubound<r, size, word> &operator *= (ubound<r, size, word> &, I);
 
-    template <endian r, size_t size, Word word, std::signed_integral I>
+    template <endian r, size_type size, Word word, std::signed_integral I>
     constexpr bound<r, size, word> &operator *= (bound<r, size, word> &, I);
 
     // mod and divmod
-    template <bool u, endian r, size_t x, Word word>
+    template <bool u, endian r, size_type x, Word word>
     constexpr bounded<u, r, x, word> operator / (const bounded<u, r, x, word> &, const bounded<u, r, x, word> &);
 
-    template <bool u, endian r, size_t x, Word word>
+    template <bool u, endian r, size_type x, Word word>
     constexpr bounded<u, r, x, word> operator % (const bounded<u, r, x, word> &, const bounded<u, r, x, word> &);
 
     // division
@@ -1266,106 +1266,106 @@ namespace data::math::number {
     template <endian r, Word word>
     N_bytes<r, word> &operator %= (N_bytes<r, word> &, uint64);
 
-    template <bool a, bool b, endian r, size_t x, Word word>
+    template <bool a, bool b, endian r, size_type x, Word word>
     constexpr ubound<r, x, word> inline operator ^ (const bounded<a, r, x, word> &n, const bounded<b, r, x, word> &m) {
         return ubound<r, x, word> (n) ^ ubound<r, x, word> (m);
     }
 
-    template <bool a, bool b, endian r, size_t x, Word word>
+    template <bool a, bool b, endian r, size_type x, Word word>
     constexpr ubound<r, x, word> inline operator & (const bounded<a, r, x, word> &n, const bounded<b, r, x, word> &m) {
         return ubound<r, x, word> (n) & ubound<r, x, word> (m);
     }
 
-    template <bool a, bool b, endian r, size_t x, Word word>
+    template <bool a, bool b, endian r, size_type x, Word word>
     constexpr ubound<r, x, word> inline operator | (const bounded<a, r, x, word> &n, const bounded<b, r, x, word> &m) {
         return ubound<r, x, word> (n) | ubound<r, x, word> (m);
     }
 
-    template <bool a, bool b, endian r, size_t x, Word word>
+    template <bool a, bool b, endian r, size_type x, Word word>
     constexpr ubound<r, x, word> inline operator + (const bounded<a, r, x, word> &n, const bounded<b, r, x, word> &m) {
         return ubound<r, x, word> (n) + ubound<r, x, word> (m);
     }
 
-    template <bool a, bool b, endian r, size_t x, Word word>
+    template <bool a, bool b, endian r, size_type x, Word word>
     constexpr ubound<r, x, word> inline operator - (const bounded<a, r, x, word> &n, const bounded<b, r, x, word> &m) {
         return ubound<r, x, word> (n) - ubound<r, x, word> (m);
     }
 
-    template <bool a, bool b, endian r, size_t x, Word word>
+    template <bool a, bool b, endian r, size_type x, Word word>
     constexpr ubound<r, x, word> inline operator * (const bounded<a, r, x, word> &n, const bounded<b, r, x, word> &m) {
         return ubound<r, x, word> (n) * ubound<r, x, word> (m);
     }
 
-    template <bool a, bool b, endian r, size_t x, Word word>
+    template <bool a, bool b, endian r, size_type x, Word word>
     constexpr ubound<r, x, word> inline operator / (const bounded<a, r, x, word> &n, const bounded<b, r, x, word> &m) {
         return ubound<r, x, word> (n) / ubound<r, x, word> (m);
     }
 
-    template <bool a, bool b, endian r, size_t x, Word word>
+    template <bool a, bool b, endian r, size_type x, Word word>
     constexpr ubound<r, x, word> inline operator % (const bounded<a, r, x, word> &n, const bounded<b, r, x, word> &m) {
         return ubound<r, x, word> (n) % ubound<r, x, word> (m);
     }
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr ubound<r, size, word> inline &operator &= (ubound<r, size, word> &a, const bound<r, size, word> &b) {
         return a &= ubound<r, size, word> (b);
     }
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr ubound<r, size, word> inline &operator |= (ubound<r, size, word> &a, const bound<r, size, word> &b) {
         return a |= ubound<r, size, word> (b);
     }
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr ubound<r, size, word> inline &operator ^= (ubound<r, size, word> &a, const bound<r, size, word> &b) {
         return a ^= ubound<r, size, word> (b);
     }
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr ubound<r, size, word> inline &operator += (ubound<r, size, word> &a, const bound<r, size, word> &b) {
         return a += ubound<r, size, word> (b);
     }
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr ubound<r, size, word> inline &operator -= (ubound<r, size, word> &a, const bound<r, size, word> &b) {
         return a -= ubound<r, size, word> (b);
     }
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr ubound<r, size, word> inline &operator *= (ubound<r, size, word> &a, const bound<r, size, word> &b) {
         return a *= ubound<r, size, word> (b);
     }
 
     // here we have some arithmetic with other number types.
 
-    template <endian r, size_t x, Word word, std::integral I>
+    template <endian r, size_type x, Word word, std::integral I>
     constexpr ubound<r, x, word> operator / (const ubound<r, x, word> &, I);
 
-    template <endian r, size_t x, Word word, std::signed_integral I>
+    template <endian r, size_type x, Word word, std::signed_integral I>
     constexpr bound<r, x, word> operator / (const bound<r, x, word> &, I);
 
-    template <endian r, size_t x, Word word, std::unsigned_integral I>
+    template <endian r, size_type x, Word word, std::unsigned_integral I>
     constexpr ubound<r, x, word> operator / (const bound<r, x, word> &, I);
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     constexpr uint64 operator % (const ubound<r, x, word> &, uint64);
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     constexpr uint64 operator % (const bound<r, x, word> &, uint64);
 
-    template <endian r, size_t x, Word word, std::unsigned_integral I>
+    template <endian r, size_type x, Word word, std::unsigned_integral I>
     constexpr ubound<r, x, word> &operator /= (ubound<r, x, word> &, I);
 
-    template <endian r, size_t x, Word word, std::integral I>
+    template <endian r, size_type x, Word word, std::integral I>
     constexpr bound<r, x, word> &operator /= (bound<r, x, word> &, I);
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     constexpr ubound<r, x, word> &operator %= (ubound<r, x, word> &, uint64);
 
-    template <bool u, endian r, size_t x, Word word>
+    template <bool u, endian r, size_type x, Word word>
     constexpr bounded<u, r, x, word> &operator /= (bounded<u, r, x, word> &, const bounded<u, r, x, word> &);
 
-    template <bool u, endian r, size_t z, Word word>
+    template <bool u, endian r, size_type z, Word word>
     constexpr bounded<u, r, z, word> &operator %= (bounded<u, r, z, word> &, const bounded<u, r, z, word> &);
 }
 
@@ -1984,22 +1984,22 @@ namespace data::math::def {
         I operator () (const Z &) const;
     };
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     struct convert<N, endian_arithmetic<Order, T, n_bits, Align>> {
         N operator () (const endian_arithmetic<Order, T, n_bits, Align> &) const;
     };
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     struct convert<Z, endian_arithmetic<Order, T, n_bits, Align>> {
         Z operator () (const endian_arithmetic<Order, T, n_bits, Align> &) const;
     };
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     struct convert<endian_arithmetic<Order, T, n_bits, Align>, N> {
         endian_arithmetic<Order, T, n_bits, Align> operator () (const N &) const;
     };
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     struct convert<endian_arithmetic<Order, T, n_bits, Align>, Z> {
         endian_arithmetic<Order, T, n_bits, Align> operator () (const Z &) const;
     };
@@ -2024,22 +2024,22 @@ namespace data::math::def {
         N operator () (const number::Z_bytes<r, neg, word> &) const;
     };
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     struct convert<Z, number::bounded<is_signed, r, size, word>> {
         Z operator () (const number::bounded<is_signed, r, size, word> &) const;
     };
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     struct convert<number::bounded<is_signed, r, size, word>, N> {
         number::bounded<is_signed, r, size, word> operator () (const N &) const;
     };
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     struct convert<number::bounded<is_signed, r, size, word>, Z> {
         number::bounded<is_signed, r, size, word> operator () (const Z &) const;
     };
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     struct convert<N, number::bounded<is_signed, r, size, word>> {
         N operator () (const number::bounded<is_signed, r, size, word> &) const;
     };
@@ -2084,52 +2084,52 @@ namespace data::math::def {
     };
 
     // convert between any bounded types.
-    template <bool a, endian r, size_t x, Word w, bool b, endian o, size_t y, Word u>
+    template <bool a, endian r, size_type x, Word w, bool b, endian o, size_type y, Word u>
     requires Unsame<number::bounded<a, r, x, w>, number::bounded<b, o, y, u>>
     struct convert<number::bounded<a, r, x, w>, number::bounded<b, o, y, u>> {
         constexpr number::bounded<a, r, x, w> operator () (const number::bounded<b, o, y, u> &) const;
     };
 
     // Z_bytes <=> bounded
-    template <bool is_signed, endian to_r, size_t to_size, Word to_word, endian from_r, negativity neg, Word from_word>
+    template <bool is_signed, endian to_r, size_type to_size, Word to_word, endian from_r, negativity neg, Word from_word>
     struct convert<number::bounded<is_signed, to_r, to_size, to_word>, number::Z_bytes<from_r, neg, from_word>> {
         number::bounded<is_signed, to_r, to_size, to_word> operator () (const number::Z_bytes<from_r, neg, from_word> &) const;
     };
 
-    template <endian to_r, negativity neg, Word to_word, bool is_signed, endian from_r, size_t size, Word from_word>
+    template <endian to_r, negativity neg, Word to_word, bool is_signed, endian from_r, size_type size, Word from_word>
     struct convert<number::Z_bytes<to_r, neg, to_word>, number::bounded<is_signed, from_r, size, from_word>> {
         number::Z_bytes<to_r, neg, to_word> operator () (const number::bounded<is_signed, from_r, size, from_word> &) const;
     };
 
     // Z_bytes <=> endian
-    template <endian to_r, negativity neg, Word to_word, endian o, std::integral T, std::size_t n_bits>
+    template <endian to_r, negativity neg, Word to_word, endian o, std::integral T, size_type n_bits>
     struct convert<number::Z_bytes<to_r, neg, to_word>, endian_arithmetic<o, T, n_bits, alignment::no>> {
         number::Z_bytes<to_r, neg, to_word> operator () (const endian_arithmetic<o, T, n_bits, alignment::no> &ear) const;
     };
 
-    template <endian o, std::integral T, std::size_t n_bits, endian FromEndian, negativity FromNeg, Word FromWord>
+    template <endian o, std::integral T, size_type n_bits, endian FromEndian, negativity FromNeg, Word FromWord>
     struct convert<endian_arithmetic<o, T, n_bits, alignment::no>, number::Z_bytes<FromEndian, FromNeg, FromWord>> {
         endian_arithmetic<o, T, n_bits, alignment::no> operator () (const number::Z_bytes<FromEndian, FromNeg, FromWord> &from) const;
     };
 
     // bounded <=> endian
-    template <bool is_signed, endian r, size_t size, Word word, endian o, std::integral T, std::size_t n_bits>
+    template <bool is_signed, endian r, size_type size, Word word, endian o, std::integral T, size_type n_bits>
     struct convert<endian_arithmetic<o, T, n_bits, alignment::no>, number::bounded<is_signed, r, size, word>> {
         constexpr endian_arithmetic<o, T, n_bits, alignment::no>
         operator () (const number::bounded<is_signed, r, size, word> &) const;
     };
 
-    template <bool is_signed, endian r, size_t size, Word word, endian o, std::integral T, std::size_t n_bits>
+    template <bool is_signed, endian r, size_type size, Word word, endian o, std::integral T, size_type n_bits>
     struct convert<number::bounded<is_signed, r, size, word>, endian_arithmetic<o, T, n_bits, alignment::no>> {
         constexpr number::bounded<is_signed, r, size, word> operator () (const endian_arithmetic<o, T, n_bits, alignment::no> &) const;
     };
 
-    template <bool is_signed, endian r, size_t size, Word word, std::integral I>
+    template <bool is_signed, endian r, size_type size, Word word, std::integral I>
     struct convert<number::bounded<is_signed, r, size, word>, I> {
         constexpr number::bounded<is_signed, r, size, word> operator () (const I &) const;
     };
 
-    template <std::integral I, bool is_signed, endian r, size_t size, Word word>
+    template <std::integral I, bool is_signed, endian r, size_type size, Word word>
     struct convert<I, number::bounded<is_signed, r, size, word>> {
         constexpr I operator () (const number::bounded<is_signed, r, size, word> &) const;
     };
@@ -2148,40 +2148,40 @@ namespace data::math::def {
         dec_uint operator () (const dec_int &) const;
     };
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     struct size_in_base<number::bounded<is_signed, r, size, word>, 2> {
-        constexpr size_t operator () (const number::bounded<is_signed, r, size, word> &);
+        constexpr size_type operator () (const number::bounded<is_signed, r, size, word> &);
     };
 
     template <endian r, Word word>
     struct size_in_base<N_bytes<r, word>, 2> {
-        size_t operator () (const N_bytes<r, word> &);
+        size_type operator () (const N_bytes<r, word> &);
     };
 
     template <endian r, negativity neg, Word word>
     struct size_in_base<number::Z_bytes<r, neg, word>, 2> {
-        size_t operator () (const number::Z_bytes<r, neg, word> &);
+        size_type operator () (const number::Z_bytes<r, neg, word> &);
     };
 
     template <> struct size_in_base<N, 2> {
-        size_t operator () (const N &);
+        size_type operator () (const N &);
     };
 
     template <> struct size_in_base<Z, 2> {
-        size_t operator () (const Z &);
+        size_type operator () (const Z &);
     };
 
     template <> struct size_in_base<dec_uint, 2> {
-        size_t operator () (const dec_uint &);
+        size_type operator () (const dec_uint &);
     };
 
     template <> struct size_in_base<dec_int, 2> {
-        size_t operator () (const dec_int &);
+        size_type operator () (const dec_int &);
     };
 
     template<negativity neg, hex_case zz>
     struct size_in_base<hex::integer<neg, zz>, 2> {
-        size_t operator () (const hex::integer<neg, zz> &);
+        size_type operator () (const hex::integer<neg, zz> &);
     };
 
     template <endian r, negativity neg, Word word>
@@ -2361,9 +2361,9 @@ namespace data::math::def {
         math::Z_bytes_BC<r, word> operator () (const math::Z_bytes_BC<r, word> &a, const math::Z_bytes_BC<r, word> &b);
     };
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     struct digit<number::bounded<is_signed, r, size, word>> {
-        constexpr size_t operator () (const number::bounded<is_signed, r, size, word> &, int32 i);
+        constexpr size_type operator () (const number::bounded<is_signed, r, size, word> &, int32 i);
     };
 
     template <endian r, Word word>
@@ -2382,17 +2382,17 @@ namespace data::math::def {
     };
 
     template <> struct digit<dec_uint> {
-        size_t operator () (const dec_uint &, int32 i);
+        size_type operator () (const dec_uint &, int32 i);
     };
 
     template <> struct digit<dec_int> {
-        size_t operator () (const dec_int &, int32 i);
+        size_type operator () (const dec_int &, int32 i);
     };
 
-    template <bool is_signed, endian r, size_t size, Word word = byte>
+    template <bool is_signed, endian r, size_type size, Word word = byte>
     using nbound = number::bounded<is_signed, r, size, word>;
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     struct times<nbound<is_signed, r, size, word>> {
         constexpr nbound<is_signed, r, size, word> operator ()
         (const nbound<is_signed, r, size, word> &a, const nbound<is_signed, r, size, word> &b) {
@@ -2403,82 +2403,82 @@ namespace data::math::def {
         (const nonzero<nbound<is_signed, r, size, word>> &a, const nonzero<nbound<is_signed, r, size, word>> &b);
     };
 
-    template <bool u, endian r, size_t x, Word word>
+    template <bool u, endian r, size_type x, Word word>
     struct inverse<plus<nbound<u, r, x, word>>, nbound<u, r, x, word>> {
         constexpr nbound<u, r, x, word> operator () (const nbound<u, r, x, word> &a, const nbound<u, r, x, word> &b);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct abs<ubound<r, x, word>> {
         constexpr ubound<r, x, word> operator () (const ubound<r, x, word> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct abs<bound<r, x, word>> {
         constexpr bound<r, x, word> operator () (const bound<r, x, word> &);
     };
 
-    template <bool u, endian r, size_t x, Word word>
+    template <bool u, endian r, size_type x, Word word>
     struct quadrance<nbound<u, r, x, word>> {
         constexpr nbound<u, r, x, word> operator () (const nbound<u, r, x, word> &z) {
             return z * z;
         }
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct sign<ubound<r, x, word>> {
         constexpr math::sign operator () (const ubound<r, x, word> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct sign<bound<r, x, word>> {
         constexpr math::sign operator () (const bound<r, x, word> &);
     };
 
-    template <bool u, endian r, size_t x, Word word>
+    template <bool u, endian r, size_type x, Word word>
     struct is_zero<nbound<u, r, x, word>> {
         constexpr bool operator () (const nbound<u, r, x, word> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct is_negative<ubound<r, x, word>> {
         constexpr bool operator () (const ubound<r, x, word> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct is_negative<bound<r, x, word>> {
         constexpr bool operator () (const bound<r, x, word> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct is_positive<ubound<r, x, word>> {
         constexpr bool operator () (const ubound<r, x, word> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct is_positive<bound<r, x, word>> {
         constexpr bool operator () (const bound<r, x, word> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct divmod<ubound<r, x, word>, ubound<r, x, word>> {
         constexpr division<ubound<r, x, word>, ubound<r, x, word>>
         operator () (const ubound<r, x, word> &, const nonzero<ubound<r, x, word>> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct divmod<bound<r, x, word>, bound<r, x, word>> {
         constexpr division<bound<r, x, word>, bound<r, x, word>>
         operator () (const bound<r, x, word> &, const nonzero<bound<r, x, word>> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct divmod<bound<r, x, word>, ubound<r, x, word>> {
         constexpr division<ubound<r, x, word>, ubound<r, x, word>>
         operator () (const bound<r, x, word> &, const nonzero<ubound<r, x, word>> &);
     };
 
-    template <bool a, endian r, size_t x, Word word>
+    template <bool a, endian r, size_type x, Word word>
     struct bit_xor<nbound<a, r, x, word>, nbound<a, r, x, word>> {
         constexpr nbound<a, r, x, word> operator () (
             const nbound<a, r, x, word> &m,
@@ -2489,7 +2489,7 @@ namespace data::math::def {
         }
     };
 
-    template <bool a, endian r, size_t x, Word word>
+    template <bool a, endian r, size_type x, Word word>
     struct bit_not<nbound<a, r, x, word>> {
         constexpr nbound<a, r, x, word> operator () (const nbound<a, r, x, word> &m) {
             nbound<a, r, x, word> result;
@@ -2498,7 +2498,7 @@ namespace data::math::def {
         }
     };
 
-    template <bool a, bool b, endian r, size_t x, Word word>
+    template <bool a, bool b, endian r, size_type x, Word word>
     struct plus_mod<nbound<a, r, x, word>, nbound<b, r, x, word>, ubound<r, x, word>> {
         constexpr ubound<r, x, word> operator () (
             const nbound<a, r, x, word> &,
@@ -2506,14 +2506,14 @@ namespace data::math::def {
             const nonzero<ubound<r, x, word>> &);
     };
 
-    template <bool a, endian r, size_t x, Word word>
+    template <bool a, endian r, size_type x, Word word>
     struct square_mod<nbound<a, r, x, word>, ubound<r, x, word>> {
         constexpr ubound<r, x, word> operator () (
             const nbound<a, r, x, word> &,
             const nonzero<ubound<r, x, word>> &);
     };
 
-    template <bool a, bool b, endian r, size_t x, Word word>
+    template <bool a, bool b, endian r, size_type x, Word word>
     struct times_mod<nbound<a, r, x, word>, nbound<b, r, x, word>, ubound<r, x, word>> {
         constexpr ubound<r, x, word> operator () (
             const nbound<a, r, x, word> &,
@@ -2521,22 +2521,22 @@ namespace data::math::def {
             const nonzero<ubound<r, x, word>> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct div_2_pow<ubound<r, x, word>> {
         constexpr ubound<r, x, word> operator () (const ubound<r, x, word> &, uint32 exp);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct mod_2<ubound<r, x, word>> {
         constexpr ubound<r, x, word> operator () (const ubound<r, x, word> &);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct div_2_pow<bound<r, x, word>> {
         constexpr bound<r, x, word> operator () (const bound<r, x, word> &, uint32 exp);
     };
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     struct mod_2<bound<r, x, word>> {
         constexpr bound<r, x, word> operator () (const bound<r, x, word> &);
     };
@@ -2834,16 +2834,16 @@ namespace data::math::number {
     bool is_minimal (const hex::intBC<cx> &);
 
     template <hex_case cx>
-    size_t minimal_size (const hex::uint<cx> &);
+    size_type minimal_size (const hex::uint<cx> &);
 
     template <hex_case cx>
-    size_t minimal_size (const hex::int2<cx> &);
+    size_type minimal_size (const hex::int2<cx> &);
 
     template <hex_case cx>
-    size_t minimal_size (const hex::intBC<cx> &);
+    size_type minimal_size (const hex::intBC<cx> &);
 
     template <negativity neg, hex_case zz>
-    hex::integer<neg, zz> extend (const hex::integer<neg, zz> &x, size_t size);
+    hex::integer<neg, zz> extend (const hex::integer<neg, zz> &x, size_type size);
 
     template <hex_case cx>
     hex::uint<cx> trim (const hex::uint<cx> &);
@@ -2859,6 +2859,7 @@ namespace data::math::number {
 #if DATA_CRYPTO
 namespace CryptoPP {
     struct Z;
+    using data::size_type;
 
     std::ostream &operator << (std::ostream &o, const Z &n);
 
@@ -2884,8 +2885,8 @@ namespace CryptoPP {
     Z operator & (const Z &, const Z &);
     Z operator ^ (const Z &, const Z &);
 
-    Z operator << (const Z &, size_t);
-    Z operator >> (const Z &, size_t);
+    Z operator << (const Z &, size_type);
+    Z operator >> (const Z &, size_type);
 
     Z &operator &= (Z &, const Z &);
     Z &operator |= (Z &, const Z &);
@@ -2895,8 +2896,8 @@ namespace CryptoPP {
     template <std::integral I> Z &operator |= (Z &, I);
     template <std::integral I> Z &operator ^= (Z &, I);
 
-    Z &operator <<= (Z &, size_t);
-    Z &operator >>= (Z &, size_t);
+    Z &operator <<= (Z &, size_type);
+    Z &operator >>= (Z &, size_type);
 
     Z operator - (const Z &);
 
@@ -2938,10 +2939,10 @@ namespace CryptoPP {
 
     std::strong_ordering operator <=> (const Z &, const data::Z &);
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     bool operator == (const Z &, const bounded<is_signed, r, size, word> &);
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     std::strong_ordering operator <=> (const Z &, const bounded<is_signed, r, size, word> &);
 
     template <endian r, negativity neg, Word word>
@@ -2953,6 +2954,7 @@ namespace CryptoPP {
 
 namespace OpenSSL {
     struct Z;
+    using data::size_type;
 
     std::ostream &operator << (std::ostream &o, const Z &n);
 
@@ -3034,10 +3036,10 @@ namespace OpenSSL {
 
     std::strong_ordering operator <=> (const Z &, const data::Z &);
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     bool operator == (const Z &, const bounded<is_signed, r, size, word> &);
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     std::strong_ordering operator <=> (const Z &, const bounded<is_signed, r, size, word> &);
 
     template <endian r, negativity neg, Word word>
@@ -3136,11 +3138,11 @@ namespace data::math::def {
     };
 
     template <> struct size_in_base<CryptoPP::Z, 2> {
-        size_t operator () (const CryptoPP::Z &);
+        size_type operator () (const CryptoPP::Z &);
     };
 
     template <> struct size_in_base<OpenSSL::Z, 2> {
-        size_t operator () (const OpenSSL::Z &);
+        size_type operator () (const OpenSSL::Z &);
     };
 
     template <> struct convert<CryptoPP::Z, OpenSSL::Z> {
@@ -3175,12 +3177,12 @@ namespace data::math::def {
         I operator () (const CryptoPP::Z &) const;
     };
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     struct convert<CryptoPP::Z, endian_arithmetic<Order, T, n_bits, Align>> {
         CryptoPP::Z operator () (const endian_arithmetic<Order, T, n_bits, Align> &) const;
     };
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     struct convert<endian_arithmetic<Order, T, n_bits, Align>, CryptoPP::Z> {
         endian_arithmetic<Order, T, n_bits, Align> operator () (const CryptoPP::Z &) const;
     };
@@ -3195,12 +3197,12 @@ namespace data::math::def {
         CryptoPP::Z operator () (const number::Z_bytes<r, neg, word> &) const;
     };
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     struct convert<CryptoPP::Z, number::bounded<is_signed, r, size, word>> {
         CryptoPP::Z operator () (const number::bounded<is_signed, r, size, word> &) const;
     };
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     struct convert<number::bounded<is_signed, r, size, word>, CryptoPP::Z> {
         number::bounded<is_signed, r, size, word> operator () (const CryptoPP::Z &) const;
     };
@@ -3233,12 +3235,12 @@ namespace data::math::def {
         I operator () (const OpenSSL::Z &) const;
     };
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     struct convert<OpenSSL::Z, endian_arithmetic<Order, T, n_bits, Align>> {
         OpenSSL::Z operator () (const endian_arithmetic<Order, T, n_bits, Align> &) const;
     };
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     struct convert<endian_arithmetic<Order, T, n_bits, Align>, OpenSSL::Z> {
         endian_arithmetic<Order, T, n_bits, Align> operator () (const OpenSSL::Z &) const;
     };
@@ -3253,12 +3255,12 @@ namespace data::math::def {
         OpenSSL::Z operator () (const number::Z_bytes<r, neg, word> &) const;
     };
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     struct convert<OpenSSL::Z, number::bounded<is_signed, r, size, word>> {
         OpenSSL::Z operator () (const number::bounded<is_signed, r, size, word> &) const;
     };
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     struct convert<number::bounded<is_signed, r, size, word>, OpenSSL::Z> {
         number::bounded<is_signed, r, size, word> operator () (const OpenSSL::Z &) const;
     };
@@ -3343,32 +3345,32 @@ namespace data::math::number {
 // Definitions of functions that do not need to know the size of the number types.
 namespace data::math::number {
 
-    template <bool x, endian r, size_t n, bool y, endian o, size_t z, Word word>
+    template <bool x, endian r, size_type n, bool y, endian o, size_type z, Word word>
     constexpr bool operator == (const bounded<x, r, n, word> &a, const bounded<y, o, z, word> &b) {
         return (a <=> b) == 0;
     }
 
-    template <bool x, endian r, size_t n, bool y, endian o, size_t z, Word word>
+    template <bool x, endian r, size_type n, bool y, endian o, size_type z, Word word>
     constexpr bool operator == (const bounded<x, r, n, word> &a, const endian_integral<y, o, z> &b) {
         return (a <=> b) == 0;
     }
 
-    template <std::integral I, bool u, endian r, size_t size, Word word>
+    template <std::integral I, bool u, endian r, size_type size, Word word>
     constexpr bool operator == (I x, const bounded<u, r, size, word> &y) {
         return (x <=> y) == 0;
     }
 
-    template <bool u, endian r, size_t size, Word word, std::integral I>
+    template <bool u, endian r, size_type size, Word word, std::integral I>
     constexpr bool operator == (const bounded<u, r, size, word> &x, I y) {
         return (x <=> y) == 0;
     }
 
-    template <endian r, size_t size, endian o, Word word>
+    template <endian r, size_type size, endian o, Word word>
     bool inline operator == (const bound<r, size, word> &a, const Z_bytes<o, negativity::twos, word> &b) {
         return (a <=> b) == 0;
     }
 
-    template <endian r, size_t size, endian o, Word word>
+    template <endian r, size_type size, endian o, Word word>
     bool inline operator == (const ubound<r, size, word> &a, const N_bytes<o, word> &b) {
         return (a <=> b) == 0;
     }
@@ -3378,12 +3380,12 @@ namespace data::math::number {
         return (a <=> b) == 0;
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     bool inline operator == (const Z &a, const bounded<is_signed, r, size, word> &b) {
         return (a <=> b) == 0;
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     bool inline operator == (const N &a, const bounded<is_signed, r, size, word> &b) {
         return (a <=> b) == 0;
     }

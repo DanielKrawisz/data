@@ -75,7 +75,7 @@
      *
      *    Inspection:
      *        empty (z)              -> bool
-     *        size (z)               -> std::size_t
+     *        size (z)               -> data::size_type
      *        first (z)              -> X const&        (return head value;
      *                                                   throws data::empty_sequence
      *                                                   if stack is empty.)

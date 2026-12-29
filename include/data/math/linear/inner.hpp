@@ -21,7 +21,7 @@ namespace data::math::linear {
         }
     };
     
-    template <typename X, size_t... sizes> requires inner_space<X, X> struct inner<X, array<X, sizes...>> {
+    template <typename X, size_type... sizes> requires inner_space<X, X> struct inner<X, array<X, sizes...>> {
         X operator () (const array<X, sizes...> &x, const array<X, sizes...> &y) {
             X r {};
             auto ai = x.begin ();
@@ -47,7 +47,7 @@ namespace data::math::linear {
         }
     };
 
-    template <typename X, size_t size> struct inner<X, array<X, size>> {
+    template <typename X, size_type size> struct inner<X, array<X, size>> {
         X operator () (const array<X, size> &a, const array<X, size> &b) {
             return a * b;
         }

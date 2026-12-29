@@ -44,13 +44,13 @@ namespace data {
             for (const auto &v : x) if (satisfies (v)) result = insert (result, v);
             return result;
         } else if constexpr (moved_vector_constructible<T> ){
-            stack<size_t> satisfied;
-            for (size_t i = 0; i < data::size (x); i++) if (satisfies (x[i])) satisfied >>= i;
+            stack<size_type> satisfied;
+            for (size_type i = 0; i < data::size (x); i++) if (satisfies (x[i])) satisfied >>= i;
             satisfied = data::reverse (satisfied);
 
             typename T::vector result (data::size (satisfied));
 
-            for (size_t i = 0; i < data::size (satisfied); i++) {
+            for (size_type i = 0; i < data::size (satisfied); i++) {
                 result[i] = x[data::first (satisfied)];
                 satisfied = data::rest (satisfied);
             }

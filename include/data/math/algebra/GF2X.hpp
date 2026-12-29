@@ -17,12 +17,12 @@ namespace data::math {
     template <auto mod, Natural N = decltype (mod)>
     struct GF2 {
 
-        static constexpr unsigned Degree = max (bit_width (mod), size_t {1}) - 1;
+        static constexpr unsigned Degree = max (bit_width (mod), size_type {1}) - 1;
 
         // the operations we use applied to N as numeric operations.
 
         constexpr static unsigned degree (const N &n) {
-            return max (bit_width (n), size_t {1}) - 1;
+            return max (bit_width (n), size_type {1}) - 1;
         }
 
         constexpr static N reduce (const N &);

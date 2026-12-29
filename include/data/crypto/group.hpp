@@ -105,7 +105,7 @@ namespace data::crypto {
     // a standard way of transforming a hash into a scalar.
     namespace NIST {
 
-        template <auto order, endian r, size_t s, std::unsigned_integral w>
+        template <auto order, endian r, size_type s, std::unsigned_integral w>
         math::number::modular<order> bits_to_scalar (const math::ubound<r, s, w> &);
     }
 

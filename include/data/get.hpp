@@ -29,7 +29,7 @@
  *
  *        get (z, k, rest...)   →   get (z[k], rest... )
  *
- *    for an array<X, size_t ...sizes> a and size_ts k_0, k_1... we have
+ *    for an array<X, size_type ...sizes> a and size_types k_0, k_1... we have
  *
  *        get (a, k_0, k_1, ..., k_(A-1), rest...) →
  *            get (a[k_0, k1, ..., k_(A-1)], rest... )
@@ -53,24 +53,24 @@ namespace data {
     // You don't need to read past this point.
     namespace {
         template <
-            std::size_t Last,                   // final dimension (stride factor)
+            size_type Last,                   // final dimension (stride factor)
             typename A>
         constexpr decltype (auto) inline
-        get_array_helper (std::index_sequence<Last>, std::size_t index, A&& array) {
+        get_array_helper (std::index_sequence<Last>, size_type index, A&& array) {
             if (index >= Last) throw exception {} << "array index " << index << " too big for size " << Last;
             return array.Values[index];
         }
 
         template <
-            std::size_t Last,                   // final dimension (stride factor)
-            std::size_t... RecursiveSizes,      // remaining dimensions
+            size_type Last,                   // final dimension (stride factor)
+            size_type... RecursiveSizes,      // remaining dimensions
             typename A,
             typename Next,
             typename... Remaining>
         constexpr decltype (auto)
-        get_array_helper (std::index_sequence<Last, RecursiveSizes...>, size_t index, A&& array, Next next, Remaining... remaining) {
+        get_array_helper (std::index_sequence<Last, RecursiveSizes...>, size_type index, A&& array, Next next, Remaining... remaining) {
             if (next >= Last) throw exception {} << "array index " << next << " too big for size " << Last;
-            size_t next_index = index * Last + static_cast<size_t> (next);
+            size_type next_index = index * Last + static_cast<size_type> (next);
             if constexpr (sizeof... (RecursiveSizes) == 0) {
                 return get (array.Values[next_index], remaining...);
             } else {
@@ -88,28 +88,28 @@ namespace data {
         }) {
             return get_array_helper (
                 typename array_info<std::remove_cvref_t<T>>::dims {},
-                size_t (0), std::forward<T> (x), static_cast<size_t> (k), std::forward<args> (a)...);
+                size_type (0), std::forward<T> (x), static_cast<size_type> (k), std::forward<args> (a)...);
         } else {
             return get (std::forward<T> (x)[k], std::forward<args> (a)...);
         }
     }
 
     namespace {
-        template <typename X, size_t N, size_t ...J>
-        decltype (auto) inline paste_into_get (X &&x, const array<size_t, N> &ind, std::index_sequence<J...>) {
+        template <typename X, size_type N, size_type ...J>
+        decltype (auto) inline paste_into_get (X &&x, const array<size_type, N> &ind, std::index_sequence<J...>) {
             return get (x, ind[J]...);
         }
 
-        template <typename X, size_t N> decltype (auto) inline paste_into_get (X &&x, const array<size_t, N> &ind) {
+        template <typename X, size_type N> decltype (auto) inline paste_into_get (X &&x, const array<size_type, N> &ind) {
             return paste_into_get (x, ind, std::make_index_sequence<N> {});
         }
     }
 
     // TODO this should be in array.hpp but we used paste_int_get, so it is here for now.
-    template <typename F, typename X, size_t ...sizes> void array_for_each_by (F &&f, const array<X, sizes...> &x) {
-        constexpr static const size_t N = sizeof... (sizes);
-        array<size_t, N> limit {sizes...};
-        array<size_t, N> index {};
+    template <typename F, typename X, size_type ...sizes> void array_for_each_by (F &&f, const array<X, sizes...> &x) {
+        constexpr static const size_type N = sizeof... (sizes);
+        array<size_type, N> limit {sizes...};
+        array<size_type, N> index {};
 
         while (true) {
             f (index, paste_into_get (x, index));

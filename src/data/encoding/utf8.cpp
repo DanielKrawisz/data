@@ -4,8 +4,8 @@
 
 namespace data::encoding::UTF8 {
 
-    size_t utf8_len (const std::u32string &u32_str) {
-        size_t utf8_len = 0;
+    size_type utf8_len (const std::u32string &u32_str) {
+        size_type utf8_len = 0;
 
         for (char32_t cp : u32_str) {
             if (cp < 0x80) {

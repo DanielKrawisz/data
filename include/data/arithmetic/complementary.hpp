@@ -11,13 +11,13 @@
 namespace data::arithmetic {
 
     // provide a zero of a given size.
-    template <endian r, std::integral word> bytestring<word> zero (size_t new_size);
+    template <endian r, std::integral word> bytestring<word> zero (size_type new_size);
 
     template <endian r, negativity c, std::integral word>
-    bytestring<word> &extend (bytestring<word> &, size_t new_size);
+    bytestring<word> &extend (bytestring<word> &, size_type new_size);
 
     template <endian r, negativity c, std::integral word>
-    bytestring<word> extend (slice<const word>, size_t new_size);
+    bytestring<word> extend (slice<const word>, size_type new_size);
 
     template <endian r, negativity c, std::integral word>
     bytestring<word> &trim (bytestring<word> &);
@@ -107,7 +107,7 @@ namespace data::arithmetic::BC {
     template <endian r, std::integral word> bytestring<word> &negate (bytestring<word> &);
     template <endian r, std::integral word> bytestring<word> negate (slice<const word>);
 
-    template <endian r, std::integral word> bytestring<word> zero (size_t size, bool negative = false);
+    template <endian r, std::integral word> bytestring<word> zero (size_type size, bool negative = false);
 
     template <endian r, std::integral word> bytestring<word> &increment (bytestring<word> &);
     template <endian r, std::integral word> bytestring<word> increment (slice<const word>);
@@ -139,7 +139,7 @@ namespace data::arithmetic::BC {
 namespace data::arithmetic {
 
     template <endian r, negativity c, std::integral word>
-    bytestring<word> inline extend (slice<const word> x, size_t new_size) {
+    bytestring<word> inline extend (slice<const word> x, size_type new_size) {
         bytestring<word> y {x};
         return extend<r, c> (y, new_size);
     }
@@ -153,7 +153,7 @@ namespace data::arithmetic {
     template <endian r, negativity c, std::integral word>
     bytestring<word> &bit_and (bytestring<word> &a, slice<const word> b) {
         if (a.size () >= b.size ()) {
-            const size_t size_diff = a.size () - b.size ();
+            const size_type size_diff = a.size () - b.size ();
             if constexpr (r == endian::little) {
                 for (int i = 0; i < b.size (); i++) a[i] &= b[i];
                 for (int i = 0; i < size_diff; i++) a[i + b.size ()] = 0;
@@ -170,7 +170,7 @@ namespace data::arithmetic {
     template <endian r, negativity c, std::integral word>
     bytestring<word> inline &bit_or (bytestring<word> &a, slice<const word> b) {
         if (a.size () >= b.size ()) {
-            const size_t offset = r == endian::little ? 0 : a.size () - b.size ();
+            const size_type offset = r == endian::little ? 0 : a.size () - b.size ();
             for (int i = 0; i < b.size (); i++) a[i + offset] |= b[i];
             return a;
         }
@@ -181,7 +181,7 @@ namespace data::arithmetic {
     template <endian r, negativity c, std::integral word>
     bytestring<word> inline &bit_xor (bytestring<word> &a, slice<const word> b) {
         if (a.size () >= b.size ()) {
-            const size_t offset = r == endian::little ? 0 : a.size () - b.size ();
+            const size_type offset = r == endian::little ? 0 : a.size () - b.size ();
             for (int i = 0; i < b.size (); i++) a[i + offset] ^= b[i];
             return a;
         }
@@ -366,14 +366,14 @@ namespace data::arithmetic {
         return Words<r, word> {slice<word> {const_cast<word *> (z.data ()), z.size ()}};
     }
 
-    template <endian r, std::integral word> bytestring<word> inline zero (size_t size) {
+    template <endian r, std::integral word> bytestring<word> inline zero (size_type size) {
         return bytestring<word> (size, 0);
     }
 
     template <endian r, negativity c, std::integral word>
     bytestring<word> &trim (bytestring<word> &x) {
         auto w = words<r> (x);
-        size_t min_size = minimal_size<c> (w);
+        size_type min_size = minimal_size<c> (w);
         if (min_size == size (w)) return x;
         auto n = zero<r, word> (min_size);
         std::copy (w.begin (), w.begin () + min_size, words<r> (n).begin ());
@@ -385,11 +385,11 @@ namespace data::arithmetic {
     }
 
     template <endian r, negativity c, std::integral word>
-    bytestring<word> &extend (bytestring<word> &x, size_t new_size) {
+    bytestring<word> &extend (bytestring<word> &x, size_type new_size) {
         auto w = words<r> (x);
 
         if (new_size < size (w)) {
-            size_t min_size = minimal_size<c> (w);
+            size_type min_size = minimal_size<c> (w);
             if (new_size < min_size) throw exception {} << "cannot extend smaller than minimal size";
             return extend<r, c> (trim<r, c> (x), new_size);
         }
@@ -547,7 +547,7 @@ namespace data::arithmetic::twos {
 
 namespace data::arithmetic::BC {
 
-    template <endian r, std::integral word> bytestring<word> zero (size_t size, bool negative) {
+    template <endian r, std::integral word> bytestring<word> zero (size_type size, bool negative) {
         if (negative && size == 0) throw exception {"cannot make negative zero of size zero."};
         bytestring<word> z (size, 0);
         if (negative) words<r> (z)[-1] = get_sign_bit<word>::value;

@@ -38,7 +38,7 @@ namespace data::math::number {
         Z_bytes &trim ();
 
         // get a representation of zero of any size.
-        static Z_bytes zero (size_t size = 0);
+        static Z_bytes zero (size_type size = 0);
 
         Z_bytes () : oriented<r, word> {} {}
 
@@ -48,10 +48,10 @@ namespace data::math::number {
         // if we try to construct with a negative number.
         template <std::integral I> Z_bytes (I x);
 
-        template <endian Order, std::integral T, std::size_t n_bits, alignment Align>
+        template <endian Order, std::integral T, size_type n_bits, alignment Align>
         Z_bytes (const endian_arithmetic<Order, T, n_bits, Align> &x);
 
-        template <bool is_signed, endian o, size_t size, Word w>
+        template <bool is_signed, endian o, size_type size, Word w>
         Z_bytes (const bounded<is_signed, o, size, w> &n);
 
         // Implicitly convert from unsigned N_bytes number types.
@@ -96,10 +96,10 @@ namespace data::math::number {
         // construct from any number literal.
         template <std::integral I> Z_bytes (I x);
 
-        template <data::endian Order, std::integral T, std::size_t n_bits, alignment Align>
+        template <data::endian Order, std::integral T, size_type n_bits, alignment Align>
         Z_bytes (const endian_arithmetic<Order, T, n_bits, Align> &x);
 
-        template <bool is_signed, data::endian o, size_t size, Word w>
+        template <bool is_signed, data::endian o, size_type size, Word w>
         Z_bytes (const bounded<is_signed, o, size, w> &n);
 
         Z_bytes (const N_bytes<r, word> &n);
@@ -126,7 +126,7 @@ namespace data::math::number {
 
         explicit operator double () const;
 
-        static Z_bytes zero (size_t size = 0);
+        static Z_bytes zero (size_type size = 0);
 
         // cast to any built in type
         template <std::integral I>
@@ -163,7 +163,7 @@ namespace data::math::number {
         Z_bytes (const N_bytes<r, word> &n);
 
         // explicitly convert from bounded types.
-        template <bool x, endian o, size_t u, Word w>
+        template <bool x, endian o, size_type u, Word w>
         explicit Z_bytes (const bounded<x, o, u, w> &n);
 
         // string constructors.
@@ -180,7 +180,7 @@ namespace data::math::number {
 
         explicit operator double () const;
 
-        static Z_bytes zero (size_t size = 0, bool negative = false);
+        static Z_bytes zero (size_type size = 0, bool negative = false);
 
         // cast to any built-in type.
         template <std::integral I>

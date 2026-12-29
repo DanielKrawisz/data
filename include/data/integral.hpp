@@ -18,7 +18,7 @@
 
 namespace data {
 
-    template <size_t size>
+    template <size_type size>
     consteval auto uint_word ()
     {
         static_assert (size > 0);
@@ -35,7 +35,7 @@ namespace data {
             static_assert (size == 0, "Unsupported integer size.");
     }
 
-    template <size_t size>
+    template <size_type size>
     using uint = std::conditional_t<
         size / sizeof (decltype (uint_word<size> ())) == 1,
         decltype (uint_word<size> ()),
@@ -46,16 +46,16 @@ namespace data {
 
     // fixed size numbers of any size, similar to the
     // built-in types.
-    template <size_t size, Word word = byte>
+    template <size_type size, Word word = byte>
     using int_little = math::bound_little<size, word>;
 
-    template <size_t size, Word word = byte>
+    template <size_type size, Word word = byte>
     using int_big = math::bound_big<size, word>;
 
-    template <size_t size, Word word = byte>
+    template <size_type size, Word word = byte>
     using uint_little = math::ubound_little<size, word>;
 
-    template <size_t size, Word word = byte>
+    template <size_type size, Word word = byte>
     using uint_big = math::ubound_big<size, word>;
 
     using  uint80  = math::ubound<endian::little, 5, uint16>;

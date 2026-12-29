@@ -18,7 +18,7 @@ namespace data::math::number {
 
         template <std::integral I> Z (I u): Value {NTL::conv<NTL::ZZ> (u)} {}
 
-        template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+        template <data::endian Order, class T, size_type n_bits, alignment Align>
         Z (endian_arithmetic<Order, T, n_bits, Align> &u): Value {NTL::conv<NTL::ZZ> (u)} {}
 
         static Z read (string_view x);
@@ -33,7 +33,7 @@ namespace data::math::number {
         template <endian r, negativity c, Word word>
         explicit Z (const Z_bytes<r, c, word> &u): Value {NTL::conv<NTL::ZZ> (u)} {}
 
-        template <bool is_signed, endian r, size_t size, Word word>
+        template <bool is_signed, endian r, size_type size, Word word>
         explicit Z (const bounded<is_signed, r, size, word> &u): Value {NTL::conv<NTL::ZZ> (u)} {}
 
         template <std::integral I>
@@ -55,10 +55,10 @@ namespace data::math::number {
             return NTL::conv<dec_int> (Value);
         }
 
-        template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+        template <data::endian Order, class T, size_type n_bits, alignment Align>
         explicit Z (const endian_arithmetic<Order, T, n_bits, Align> &x): Value {NTL::conv<NTL::ZZ> (x)} {}
 
-        template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+        template <data::endian Order, class T, size_type n_bits, alignment Align>
         explicit operator endian_arithmetic<Order, T, n_bits, Align> () const {
             return NTL::conv<endian_arithmetic<Order, T, n_bits, Align>> (Value);
         }
@@ -68,7 +68,7 @@ namespace data::math::number {
             return NTL::conv<Z_bytes<r, c, word>> (Value);
         }
 
-        template <bool is_signed, endian r, size_t size, Word word>
+        template <bool is_signed, endian r, size_type size, Word word>
         explicit operator bounded<is_signed, r, size, word> () const;
 
         template <hex_case zz> explicit operator hex::int2<zz> () const {
@@ -96,7 +96,7 @@ namespace data::math::number {
             if (u < 0) throw exception {} << "cannot instantiate N with negative number " << u;
         }
 
-        template <bool is_signed, data::endian r, std::size_t size>
+        template <bool is_signed, data::endian r, size_type size>
         N (endian_integral<is_signed, r, size> &u): Value {NTL::conv<NTL::ZZ> (u)} {
             if (u < 0) throw exception {} << "cannot instantiate N with negative number " << u;
         }
@@ -119,7 +119,7 @@ namespace data::math::number {
         template <endian r, Word word>
         explicit N (const N_bytes<r, word> &n) : Value {NTL::conv<NTL::ZZ> (n)} {}
 
-        template <bool is_signed, endian r, size_t size, Word word>
+        template <bool is_signed, endian r, size_type size, Word word>
         explicit N (const bounded<is_signed, r, size, word> &u): Value {NTL::conv<NTL::ZZ> (u)} {
             if (is_negative (u)) throw exception {} << "cannot instantiate N with negative number " << Value;
         }
@@ -154,10 +154,10 @@ namespace data::math::number {
             return encoding::hexidecimal::write<zz> (Z_bytes<endian::little, n, byte> (*this));
         }
 
-        template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+        template <data::endian Order, class T, size_type n_bits, alignment Align>
         explicit N (const endian_arithmetic<Order, T, n_bits, Align> &x): Value {NTL::conv<NTL::ZZ> (x)} {}
 
-        template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+        template <data::endian Order, class T, size_type n_bits, alignment Align>
         explicit operator endian_arithmetic<Order, T, n_bits, Align> () const {
             return NTL::conv<endian_arithmetic<Order, T, n_bits, Align>> (Value);
         }
@@ -167,7 +167,7 @@ namespace data::math::number {
             return NTL::conv<Z_bytes<r, c, word>> (Value);
         }
 
-        template <bool u, endian r, size_t size, Word word>
+        template <bool u, endian r, size_type size, Word word>
         explicit operator bounded<u, r, size, word> () const;
 
         explicit operator bool ();
@@ -267,7 +267,7 @@ namespace data::math::def {
     };
 
     template <> struct size_in_base<base58_uint, 2> {
-        size_t operator () (const base58_uint &);
+        size_type operator () (const base58_uint &);
     };
 
     template <> struct invert_mod<base58_uint, base58_uint> {
@@ -507,12 +507,12 @@ namespace data::math::number {
         return z;
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     inline Z::operator bounded<is_signed, r, size, word> () const {
         return NTL::conv<bounded<is_signed, r, size, word>> (Value);
     }
 
-    template <bool u, endian r, size_t size, Word word>
+    template <bool u, endian r, size_type size, Word word>
     inline N::operator bounded<u, r, size, word> () const {
         return NTL::conv<bounded<u, r, size, word>> (Value);
     }
@@ -546,12 +546,12 @@ namespace data::math::number {
         return a <=> Z (b);
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     std::strong_ordering operator <=> (const Z &a, const bounded<is_signed, r, size, word> &b) {
         return a <=> Z (b);
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     std::strong_ordering operator <=> (const N &a, const bounded<is_signed, r, size, word> &b) {
         return a <=> N (b);
     }
@@ -930,25 +930,25 @@ namespace data::math::def {
         return I (n);
     }
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     N inline convert<N, endian_arithmetic<Order, T, n_bits, Align>>::operator ()
     (const endian_arithmetic<Order, T, n_bits, Align> &u) const {
         return N (u);
     }
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     Z inline convert<Z, endian_arithmetic<Order, T, n_bits, Align>>::operator ()
     (const endian_arithmetic<Order, T, n_bits, Align> &i) const {
         return Z (i);
     }
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     endian_arithmetic<Order, T, n_bits, Align> inline
     convert<endian_arithmetic<Order, T, n_bits, Align>, N>::operator () (const N &n) const {
         return endian_arithmetic<Order, T, n_bits, Align> (n);
     }
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     endian_arithmetic<Order, T, n_bits, Align> inline
     convert<endian_arithmetic<Order, T, n_bits, Align>, Z>::operator () (const Z &n) const {
         return endian_arithmetic<Order, T, n_bits, Align> (n);
@@ -959,25 +959,25 @@ namespace data::math::def {
         return Z (z);
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     number::bounded<is_signed, r, size, word> inline
     convert<number::bounded<is_signed, r, size, word>, Z>::operator () (const Z &z) const {
         return number::bounded<is_signed, r, size, word> (z);
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     Z inline convert<Z, number::bounded<is_signed, r, size, word>>::operator ()
     (const number::bounded<is_signed, r, size, word> &n) const {
         return Z (n);
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     number::bounded<is_signed, r, size, word> inline
     convert<number::bounded<is_signed, r, size, word>, N>::operator () (const N &n) const {
         return number::bounded<is_signed, r, size, word> (n);
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     N inline convert<N, number::bounded<is_signed, r, size, word>>::operator ()
     (const number::bounded<is_signed, r, size, word> &n) const {
         return N (n);
@@ -1042,15 +1042,15 @@ namespace data::math::def {
         return number::Z_bytes<r, neg, word> (z);
     };
 
-    size_t inline size_in_base<N, 2>::operator () (const N &n) {
+    size_type inline size_in_base<N, 2>::operator () (const N &n) {
         return NTL::NumBits (n.Value);
     }
 
-    size_t inline size_in_base<Z, 2>::operator () (const Z &n) {
+    size_type inline size_in_base<Z, 2>::operator () (const Z &n) {
         return NTL::bit_width (n.Value);
     }
 
-    size_t inline size_in_base<base58_uint, 2>::operator () (const base58_uint &u) {
+    size_type inline size_in_base<base58_uint, 2>::operator () (const base58_uint &u) {
         return data::bit_width (N (u));
     }
 

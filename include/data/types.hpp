@@ -4,16 +4,20 @@
 
 #pragma once
 
+// types.hpp contains conditions and basic type aliases from
+// the standard library that are used throughout the project.
+
 #include <vector>
 #include <array>
 #include <string>
 #include <memory>
-#include <stdint.h>
+#include <cstdint>
 #include <algorithm>
 #include <random>
 #include <functional>
 #include <expected>
 
+// ensure that we have signed and unsigned types for 8, 16, 32, and 64 bits.
 #ifndef UINT8_MAX
 static_assert (false, "Must support bytes");
 #endif
@@ -70,6 +74,6 @@ namespace data {
     template <typename X> using unref = std::remove_reference_t<X>;
     template <typename X> using unconst = std::remove_const_t<X>;
 
-    using std::size_t;
+    using size_type = std::size_t;
 
 }

@@ -15,28 +15,6 @@
 #include <utility>
 
 /*
- *
- * Reading and writing:
- *
- * - bytestring<word> is designed to work with reader<word> and writer<word>.
- *
- * - For any types that can be written to a writer<word> using operator<<,
- *   write<bytes> (value1, value2, ...) constructs a bytestring by writing
- *   those values to a writer and collecting the resulting words. The
- *   resulting bytestring type may be any type that is move constructible
- *   from std::vector<word>.
- *
- * - read<bytes> (reader<word>&, size_t) constructs a bytestring by reading
- *   the specified number of words from a reader. As with write<bytes>, the
- *   resulting bytestring type may be any type that is move constructible
- *   from std::vector<word>.
- *
- * These reading and writing functions provide a convenient way to construct
- * complete bytestrings without exposing intermediate storage or requiring
- * callers to manage partially initialized sequences.
- */
-
-/*
  * A bytestring<word> is a sequence of words satisfying std::unsigned_integral
  * with bytes = bytestring<byte>. It is designed to represent raw data.
  *
@@ -55,9 +33,9 @@
  *
  * - bytestring()
  * - bytestring(size, fill)
- * - bytestring(size, size_t => word)
- * - bytestring(begin, end, size_t => word)
- * - bytestring(begin, end, increment, size_t => word)
+ * - bytestring(size, size_type => word)
+ * - bytestring(begin, end, size_type => word)
+ * - bytestring(begin, end, increment, size_type => word)
  * - Construction from std::vector<word> by move.
  *
  * See cross.hpp for details and examples of these constructors.
@@ -67,9 +45,11 @@
  *
  * Example:
  *
- *     bytes b = hex_string{"deadbeef"};
+ *     bytes b = hex_string {"deadbeef"};
  *
  * Reading and writing
+ *
+ * - bytestring<word> is designed to work with reader<word> and writer<word>.
  *
  * The read and write functions provide convenient ways to construct complete
  * bytestrings from readers and writers, without exposing intermediate storage.
@@ -80,14 +60,14 @@
  *
  * Example:
  *
- *     bytes b = write<bytes>(value1, value2, value3);
+ *     bytes b = write<bytes> (value1, value2, value3);
  *
  * read<bytes> constructs a bytestring by reading the specified number of
  * words from a reader<word>.
  *
  * Example:
  *
- *     bytes b = read<bytes>(reader, size);
+ *     bytes b = read<bytes> (reader, size);
  *
  * Both read and write can construct any bytestring type that is
  * move constructible from std::vector<word>, not just bytes.
@@ -166,10 +146,10 @@ namespace data {
         };
 
     template <moved_vector_constructible bytes, Word word>
-    bytes read (reader<word> &r, size_t size);
+    bytes read (reader<word> &r, size_type size);
 
     template <Word word>
-    bytestring<word> read (reader<word> &r, size_t size);
+    bytestring<word> read (reader<word> &r, size_type size);
 
     template <moved_vector_constructible bytes>
     bytes write ();
@@ -179,27 +159,27 @@ namespace data {
     bytes write (P &&...p);
 
     template <moved_vector_constructible bytes>
-    bytes write (size_t size);
+    bytes write (size_type size);
 
     template <moved_vector_constructible bytes, typename... P>
     requires (Serializable<P> && ...) && (sizeof...(P) > 0)
-    bytes write (size_t size, P &&...p);
+    bytes write (size_type size, P &&...p);
 
     template <moved_vector_constructible bytes, typename F>
     requires std::invocable<F, writer<byte> &> && (!Serializable<F, byte>)
-    bytes inline write (size_t, F &&f);
+    bytes inline write (size_type, F &&f);
 
     /*
      * use write<result> => result to write some data with a lazy writer.
      *
      *     Write a bytes of a given sizes from the given arguments.
-     *     (size_t is not serializable so there is no confusing here.)
-     *         write<result> (size_t, series, of, serializable, values...);
+     *     (size_type is not serializable so there is no confusing here.)
+     *         write<result> (size_type, series, of, serializable, values...);
      *
      */
 
     template <Word word>
-    bytestring<word> inline read (reader<word> &r, size_t size) {
+    bytestring<word> inline read (reader<word> &r, size_type size) {
         return read<bytestring<word>, word> (r, size);
     }
 
@@ -209,14 +189,14 @@ namespace data {
     }
 
     template <moved_vector_constructible bytes>
-    bytes inline write (size_t size) {
+    bytes inline write (size_type size) {
         if (size != 0) throw exception {} << "failed to fill written data with the expected size.";
         return bytes {};
     }
 
     template <moved_vector_constructible bytes, typename... P>
     requires (Serializable<P> && ...) && (sizeof...(P) > 0)
-    bytes inline write (size_t size, P &&...p) {
+    bytes inline write (size_type size, P &&...p) {
         std::vector<byte> b (size);
         {
             iterator_writer w (b.begin (), b.end ());
@@ -227,7 +207,7 @@ namespace data {
     }
 
     template <moved_vector_constructible bytes, Word word>
-    bytes inline read (reader<word> &r, size_t size) {
+    bytes inline read (reader<word> &r, size_type size) {
         std::vector<word> w (size);
         r.read (w.data (), size);
         return bytes (std::move (w));
@@ -235,7 +215,7 @@ namespace data {
 
     template <moved_vector_constructible bytes, typename F>
     requires std::invocable<F, writer<byte> &> && (!Serializable<F, byte>)
-    bytes inline write (size_t size, F &&f) {
+    bytes inline write (size_type size, F &&f) {
         std::vector<byte> v (size);
         iterator_writer w {v.begin (), v.end ()};
         f (w);
@@ -247,7 +227,7 @@ namespace data {
     // The Size member specifies the number of X elements to allocate.
     // Exactly one read_size argument must be supplied to read_bytestring.
     struct read_size {
-        size_t Size;
+        size_type Size;
     };
 
     template <
@@ -259,26 +239,26 @@ namespace data {
     namespace {
         // Counts the read_size arguments in a parameter pack.
         template <typename... Args>
-        inline constexpr size_t read_size_count =
-            (size_t (std::is_same_v<std::remove_cvref_t<Args>, read_size>) + ... + 0);
+        inline constexpr size_type read_size_count =
+            (size_type (std::is_same_v<std::remove_cvref_t<Args>, read_size>) + ... + 0);
 
         // Finds the index of the read_size argument.
         // This helper is only instantiated when exactly one such argument exists.
-        template <size_t index, typename First, typename... Rest>
+        template <size_type index, typename First, typename... Rest>
         struct read_size_index_impl {
-            static constexpr size_t value =
+            static constexpr size_type value =
                 std::is_same_v<std::remove_cvref_t<First>, read_size>
                     ? index
                     : read_size_index_impl<index + 1, Rest...>::value;
         };
 
-        template <size_t index, typename Last>
+        template <size_type index, typename Last>
         struct read_size_index_impl<index, Last> {
-            static constexpr size_t value = index;
+            static constexpr size_type value = index;
         };
 
         template <typename... Args>
-        inline constexpr size_t read_size_index =
+        inline constexpr size_type read_size_index =
             read_size_index_impl<0, Args...>::value;
 
         // The result is a tuple containing the bytestring and, if the callable
@@ -306,21 +286,21 @@ namespace data {
             "read_bytestring requires exactly one read_size argument"
         );
 
-        constexpr size_t index = read_size_index<Args...>;
+        constexpr size_type index = read_size_index<Args...>;
 
         // Capture the requested buffer size before forwarding the arguments.
         auto arguments = std::forward_as_tuple (
             std::forward<Args> (args)...
         );
 
-        const size_t size = std::get<index> (arguments).Size;
+        const size_type size = std::get<index> (arguments).Size;
 
         std::vector<X> buffer (size);
         // Expands one argument into a tuple.
-        // The read_size argument becomes either (X *, size_t) or slice<X>.
-        auto expand_argument = [&] <size_t I> () {
+        // The read_size argument becomes either (X *, size_type) or slice<X>.
+        auto expand_argument = [&] <size_type I> () {
             if constexpr (I == index) {
-                return std::tuple<X *, size_t> {
+                return std::tuple<X *, size_type> {
                     buffer.data (), buffer.size ()
                 };
             } else {
@@ -331,12 +311,12 @@ namespace data {
         };
 
         // Concatenate the expanded arguments and invoke the callable.
-        auto invoke = [&] <size_t... I> (std::index_sequence<I...>) {
+        auto invoke = [&] <size_type... I> (std::index_sequence<I...>) {
             auto expanded = std::tuple_cat (
                 expand_argument.template operator()<I> ()...
             );
 
-            return [&] <size_t... J> (std::index_sequence<J...>) {
+            return [&] <size_type... J> (std::index_sequence<J...>) {
                 if constexpr (std::invocable<
                     F,
                     decltype (std::get<J> (expanded))...
@@ -347,9 +327,9 @@ namespace data {
                     );
                     } else {
                         // Replace the pointer-and-size pair with a slice.
-                        auto sliced = [&] <size_t... K> (std::index_sequence<K...>) {
+                        auto sliced = [&] <size_type... K> (std::index_sequence<K...>) {
                             return std::tuple_cat (
-                                [&] <size_t L> () {
+                                [&] <size_type L> () {
                                     if constexpr (L == index)
                                         return std::tuple<slice<X>> {
                                             slice<X> {buffer.data (), buffer.size ()}
@@ -362,7 +342,7 @@ namespace data {
                             );
                         } (std::make_index_sequence<sizeof...(Args)> {});
 
-                        return [&] <size_t... K> (std::index_sequence<K...>) {
+                        return [&] <size_type... K> (std::index_sequence<K...>) {
                             return std::invoke (
                                 std::forward<F> (function),
                                                 std::get<K> (sliced)...
@@ -467,7 +447,7 @@ namespace data {
 
 namespace data {
 
-    template <endian r, typename word, size_t ... sizes> struct oriented;
+    template <endian r, typename word, size_type ... sizes> struct oriented;
 
     template <endian r, Word word>
     struct oriented<r, word> : public bytestring<word> {
@@ -491,7 +471,7 @@ namespace data {
     };
 
     // all constructors constexpr
-    template <endian r, Word word, size_t size>
+    template <endian r, Word word, size_type size>
     struct oriented<r, word, size> : public bytes_array<word, size> {
         using bytes_array<word, size>::bytes_array;
         constexpr oriented (const bytes_array<word, size> &x) : bytes_array<word, size> {x} {}

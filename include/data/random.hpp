@@ -44,7 +44,7 @@ namespace data::random {
             }
         };
 
-        void skip (size_t size) final override {}
+        void skip (size_type size) final override {}
     };
 
     template <std::integral X>
@@ -67,7 +67,7 @@ namespace data::random {
 
         one_time_pad (byte_slice b) : Entropy {b}, Position {0} {}
 
-        void read (byte *b, size_t x) final override {
+        void read (byte *b, size_type x) final override {
             if (x > Entropy.size () - Position) throw source::fail {};
 
             for (int i = 0; i < x; i++) {
@@ -84,15 +84,15 @@ namespace data::random {
     // replicatable condition for testing.
     struct fixed_entropy final : source {
         bytes String;
-        size_t Index;
+        size_type Index;
 
         fixed_entropy (byte_slice b): String {b}, Index {0} {}
 
         fixed_entropy (bytes &&b): String {std::move (b)}, Index {0} {}
 
-        void read (byte *result, size_t remaining) final override {
+        void read (byte *result, size_type remaining) final override {
             while (remaining > 0) {
-                size_t bytes_to_copy = remaining > (String.size () - Index) ? (String.size () - Index) : remaining;
+                size_type bytes_to_copy = remaining > (String.size () - Index) ? (String.size () - Index) : remaining;
                 std::copy (String.begin () + Index, String.begin () + Index + bytes_to_copy, result);
                 result += bytes_to_copy;
                 remaining -= bytes_to_copy;
@@ -110,12 +110,12 @@ namespace data::random {
         std::istream &Cin;
 
         bytes Input;
-        size_t Position;
+        size_type Position;
 
         user_entropy (const std::string &ask, const std::string &ask_more, const std::string &confirm, std::ostream &out, std::istream &in) :
         UserMessageAsk {ask}, UserMessageAskMore {ask_more}, UserMessageConfirm {confirm}, Cout {out}, Cin {in}, Input {}, Position {0} {}
 
-        void read (byte *, size_t x) final override;
+        void read (byte *, size_type x) final override;
     };
 
     template <typename engine> concept DRBG =
@@ -142,7 +142,7 @@ namespace data::random {
             reseed (b);
         }
 
-        void read (byte *b, size_t z) override {
+        void read (byte *b, size_type z) override {
             for (int i = 0; i < z; i++) b[i] = Engine ();
         }
 
@@ -153,37 +153,37 @@ namespace data::random {
             Engine.seed (seed);
         }
 
-        constexpr const static size_t MinEntropyLength = 8;
+        constexpr const static size_type MinEntropyLength = 8;
     };
 
     struct reseed_required : exception::base<reseed_required> {};
 
     // satisfy DRBG concept
-    template <DRBG drbg, size_t min_seed_length = drbg::MinEntropyLength>
+    template <DRBG drbg, size_type min_seed_length = drbg::MinEntropyLength>
     struct automatic_reseed final : generator {
         source &Source;
         drbg Random;
-        size_t BytesBeforeReseed;
-        size_t BytesRemaining;
+        size_type BytesBeforeReseed;
+        size_type BytesRemaining;
 
         // NOTE: EntropySize is not the same thing as strength.
         // The source we request ought to have a size that is
         // at least as much as the strength, but depending on
         // the quality of the source source, longer strings
         // may be required.
-        size_t EntropySize;
+        size_type EntropySize;
 
-        static bytes get_seed (source &e, size_t source_size) {
+        static bytes get_seed (source &e, size_type source_size) {
             return data::read (e, source_size);
         }
 
         template <typename ...rest>
-        automatic_reseed (source &source, size_t bytes_before_reseed, rest &&...r):
+        automatic_reseed (source &source, size_type bytes_before_reseed, rest &&...r):
             Source {source}, Random {byte_slice (get_seed (source, min_seed_length)), std::forward<rest> (r)...},
             BytesBeforeReseed {bytes_before_reseed},
             BytesRemaining {0}, EntropySize {min_seed_length} {}
 
-        void read (byte *b, size_t size) final override {
+        void read (byte *b, size_type size) final override {
             if (BytesRemaining == 0) {
                 Random.reseed (get_seed (Source, EntropySize));
                 BytesRemaining = BytesBeforeReseed;

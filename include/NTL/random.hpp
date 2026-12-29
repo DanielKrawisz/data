@@ -9,14 +9,16 @@
 
 namespace NTL {
 
+    using data::size_type;
+
     // A deterministic random source.  The same seed produces the same
     // sequence of bytes.
     struct generator : data::random::generator {
-        constexpr static const size_t MinEntropyLength = NTL_PRG_KEYLEN;
+        constexpr static const size_type MinEntropyLength = NTL_PRG_KEYLEN;
 
         explicit generator (data::byte_slice seed);
 
-        void read (data::byte *data, size_t size) override;
+        void read (data::byte *data, size_type size) override;
         void reseed (data::byte_slice seed) override;
 
         RandomStream Stream;

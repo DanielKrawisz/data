@@ -42,11 +42,11 @@ namespace data {
     // a whole is contained in the given list.
     template <typename elem> struct sublists {
         stack<elem> List;
-        size_t FromSize;
-        size_t ToSize;
+        size_type FromSize;
+        size_type ToSize;
 
-        sublists (const stack<elem> &a, size_t size);
-        sublists (const stack<elem> &a, size_t from, size_t to);
+        sublists (const stack<elem> &a, size_type size);
+        sublists (const stack<elem> &a, size_type from, size_type to);
 
         template <typename N> N count () const;
         operator list<stack<elem>> () const;
@@ -79,17 +79,17 @@ namespace data {
         iterator end () const;
 
         // make a list of all sublists of a list for a given size.
-        static list<stack<elem>> make (stack<elem> a, size_t size);
+        static list<stack<elem>> make (stack<elem> a, size_type size);
     };
 
     // a representation of the partitions of a list that can be iterated over.
     template <typename elem> struct partitions {
         stack<elem> List;
-        math::nonzero<size_t> Size;
-        math::nonzero<size_t> Offset;
+        math::nonzero<size_type> Size;
+        math::nonzero<size_type> Offset;
 
-        partitions (const stack<elem> &a, math::nonzero<size_t> size);
-        partitions (const stack<elem> &a, math::nonzero<size_t> size, math::nonzero<size_t> offset);
+        partitions (const stack<elem> &a, math::nonzero<size_type> size);
+        partitions (const stack<elem> &a, math::nonzero<size_type> size, math::nonzero<size_type> offset);
 
         template <typename N> N count () const;
         operator list<stack<elem>> () const;
@@ -111,11 +111,11 @@ namespace data {
             iterator operator + (uint32);
 
             iterator ();
-            iterator (const partitions &, size_t i);
+            iterator (const partitions &, size_type i);
 
         private:
             partitions const *Partitions;
-            size_t Index;
+            size_type Index;
         };
 
         iterator begin () const;
@@ -151,7 +151,7 @@ namespace data {
 
         struct SJT_complex {
             face Face;
-            size_t Value;
+            size_type Value;
             bool operator == (const SJT_complex &x) const {
                 return Face == x.Face && Value == x.Value;
             }
@@ -164,7 +164,7 @@ namespace data {
             std::swap (Permuted[i], Permuted[j]);
         }
 
-        size_t size () const {
+        size_type size () const {
             return Permuted.size ();
         }
     };
@@ -185,16 +185,16 @@ namespace data {
         return reverse (x);
     }
 
-    template <typename elem> inline sublists<elem>::sublists (const stack<elem> &a, size_t size):
+    template <typename elem> inline sublists<elem>::sublists (const stack<elem> &a, size_type size):
         List {a}, FromSize {size}, ToSize {size} {}
 
-    template <typename elem> inline sublists<elem>::sublists (const stack<elem> &a, size_t from, size_t to) :
+    template <typename elem> inline sublists<elem>::sublists (const stack<elem> &a, size_type from, size_type to) :
         List {a}, FromSize {from}, ToSize {to} {}
 
-    template <typename elem> inline partitions<elem>::partitions (const stack<elem> &a, math::nonzero<size_t> size):
+    template <typename elem> inline partitions<elem>::partitions (const stack<elem> &a, math::nonzero<size_type> size):
         partitions (a, size, size) {}
 
-    template <typename elem> inline partitions<elem>::partitions (const stack<elem> &a, math::nonzero<size_t> size, math::nonzero<size_t> offset):
+    template <typename elem> inline partitions<elem>::partitions (const stack<elem> &a, math::nonzero<size_type> size, math::nonzero<size_type> offset):
         List {a}, Size {size}, Offset {offset} {
         if (Offset.Value <= 0 || Size.Value <= 0) throw exception {} << "offset cannot be " << Offset;
     }
@@ -230,7 +230,7 @@ namespace data {
     template <typename elem> sublists<elem>::operator list<stack<elem>> () const {
         auto x = List;
         return reduce<list<stack<elem>>, list<list<stack<elem>>>> (&join<list<stack<elem>>>,
-            lift ([x] (size_t size) -> list<stack<elem>> {
+            lift ([x] (size_type size) -> list<stack<elem>> {
                 return make (x, size);
             }, range (FromSize, ToSize)));
     }
@@ -240,7 +240,7 @@ namespace data {
         return prepend (static_cast<list<stack<elem>>> (partitions (drop (List, Offset.Value), Size, Offset)), take (List, Size.Value));
     }
 
-    template <typename elem> list<stack<elem>> sublists<elem>::make (stack<elem> a, size_t size) {
+    template <typename elem> list<stack<elem>> sublists<elem>::make (stack<elem> a, size_type size) {
         if (size > a.size () || size < 0) return {};
         if (size == 0) return {{}};
 
@@ -279,7 +279,7 @@ namespace data {
         std::vector<SJT_complex> sjt {size ()};
 
         face initial_dir = end ? right : left;
-        for (size_t i = 0; i < size (); i++) sjt[i] = {initial_dir, i};
+        for (size_type i = 0; i < size (); i++) sjt[i] = {initial_dir, i};
         SJT = cross<SJT_complex> (std::move (sjt));
     }
 
@@ -292,7 +292,7 @@ namespace data {
     template <typename elem> inline partitions<elem>::iterator::iterator ():
         Partitions {nullptr}, Index {0} {}
 
-    template <typename elem> inline partitions<elem>::iterator::iterator (const partitions &p, size_t i):
+    template <typename elem> inline partitions<elem>::iterator::iterator (const partitions &p, size_type i):
         Partitions {&p}, Index {i} {}
 
     template <typename elem> bool inline permutations<elem>::iterator::operator == (const iterator &i) const {
@@ -320,14 +320,14 @@ namespace data {
     }
 
     template <typename elem> sublists<elem>::iterator sublists<elem>::begin () const {
-        size_t indices_size = FromSize > List.size () ? List.size () + 1 : FromSize;
+        size_type indices_size = FromSize > List.size () ? List.size () + 1 : FromSize;
         std::vector<int> ind (indices_size);
         for (int i = 0; i < indices_size; i++) ind[i] = i;
         return iterator {*this, ind};
     }
 
     template <typename elem> sublists<elem>::iterator sublists<elem>::end () const {
-        size_t indices_size = ToSize > List.size () ? List.size () + 1 : ToSize + 1;
+        size_type indices_size = ToSize > List.size () ? List.size () + 1 : ToSize + 1;
         std::vector<int> ind (indices_size);
         for (int i = 0; i < indices_size; i++) ind[i] = i;
         return iterator {*this, ind};
@@ -338,7 +338,7 @@ namespace data {
     }
 
     template <typename elem> inline partitions<elem>::iterator partitions<elem>::end () const {
-        size_t z = count<size_t> ();
+        size_type z = count<size_type> ();
         return iterator {*this, z * Offset.Value};
     }
 
@@ -371,7 +371,7 @@ namespace data {
 
         } else {
             // flip the king with the adjacent element in his preferred direction.
-            size_t king_value = SJT[max_mobile_index].Value;
+            size_type king_value = SJT[max_mobile_index].Value;
             swap (max_mobile_index, max_mobile_index + int8 (SJT[max_mobile_index].Face));
             // flip every higher value
             for (int i = 0; i < size (); i++)

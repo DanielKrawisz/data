@@ -48,7 +48,7 @@ namespace data::arithmetic {
         
         constexpr Words<endian::big, digit> reverse () const;
         
-        constexpr size_t size () const {
+        constexpr size_type size () const {
             return Data.size ();
         }
         
@@ -85,7 +85,7 @@ namespace data::arithmetic {
         
         constexpr Words<endian::little, digit> reverse () const;
         
-        constexpr size_t size () const {
+        constexpr size_type size () const {
             return Data.size ();
         }
         

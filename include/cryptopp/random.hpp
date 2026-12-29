@@ -17,7 +17,7 @@ namespace CryptoPP {
     // turn a cryptopp RNG into a random::source.
     template <std::derived_from<RandomNumberGenerator> rng>
     struct crypto_pp_secure_source : data::random::source {
-        void read (byte *b, size_t z) override {
+        void read (byte *b, size_type z) override {
             RNG.GenerateBlock (b, z);
         }
 
@@ -30,7 +30,7 @@ namespace CryptoPP {
 
         to_crypto_pp_RNG (data::random::source &rand): Rand {rand} {}
 
-        void GenerateBlock (byte *output, size_t size) final override {
+        void GenerateBlock (byte *output, size_type size) final override {
             return Rand.read (output, size);
         }
     };

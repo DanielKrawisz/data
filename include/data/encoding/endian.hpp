@@ -48,9 +48,9 @@ namespace data::encoding::endian {
         }
     };
     
-    template <bool is_signed, size_t bytes> struct native_representation;
+    template <bool is_signed, size_type bytes> struct native_representation;
     
-    template <bool is_signed, size_t bytes> using to_native = native_representation<is_signed, bytes>::type;
+    template <bool is_signed, size_type bytes> using to_native = native_representation<is_signed, bytes>::type;
     
     template <> struct native_representation<true, 1> {
         using type = int_least8_t;
@@ -116,7 +116,7 @@ namespace data::encoding::endian {
         using type = uint_least64_t;
     };
 
-    template <bool is_signed, order r, size_t size>
+    template <bool is_signed, order r, size_type size>
     using integral = boost::endian::endian_arithmetic<r, to_native<is_signed, size>, 8 * size, boost::endian::align::no>;
     
 }
@@ -125,7 +125,7 @@ namespace data {
 
     using endian = encoding::endian::order;
 
-    template <bool is_signed, endian r, size_t size>
+    template <bool is_signed, endian r, size_type size>
     using endian_integral = encoding::endian::integral<is_signed, r, size>;
 
     using boost::endian::endian_arithmetic;
@@ -154,9 +154,9 @@ namespace boost::endian {
 
 namespace data::meta {
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct size<endian_arithmetic<Order, T, n_bits, Align>> {
-        constexpr size_t operator () (endian_arithmetic<Order, T, n_bits, Align>) {
+        constexpr size_type operator () (endian_arithmetic<Order, T, n_bits, Align>) {
             return n_bits / 8;
         }
     };
@@ -164,7 +164,7 @@ namespace data::meta {
 
 namespace data::math::number {
 
-    template <endian Order, std::unsigned_integral T, size_t n_bits, alignment Align>
+    template <endian Order, std::unsigned_integral T, size_type n_bits, alignment Align>
     struct increment<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr nonzero<endian_arithmetic<Order, T, n_bits, Align>> operator () (
             const endian_arithmetic<Order, T, n_bits, Align> &x) const {
@@ -174,7 +174,7 @@ namespace data::math::number {
         }
     };
 
-    template <endian Order, std::unsigned_integral T, size_t n_bits, alignment Align>
+    template <endian Order, std::unsigned_integral T, size_type n_bits, alignment Align>
     struct decrement<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             const nonzero<endian_arithmetic<Order, T, n_bits, Align>> &x) const {
@@ -189,7 +189,7 @@ namespace data::math::number {
         }
     };
 
-    template <endian Order, std::signed_integral T, size_t n_bits, alignment Align>
+    template <endian Order, std::signed_integral T, size_type n_bits, alignment Align>
     struct increment<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             const endian_arithmetic<Order, T, n_bits, Align> &z) const {
@@ -197,7 +197,7 @@ namespace data::math::number {
         }
     };
 
-    template <endian Order, std::signed_integral T, size_t n_bits, alignment Align>
+    template <endian Order, std::signed_integral T, size_type n_bits, alignment Align>
     struct decrement<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             const endian_arithmetic<Order, T, n_bits, Align> &z) const {
@@ -208,7 +208,7 @@ namespace data::math::number {
 
 namespace data::math {
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct numeric_limits<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr static const endian_arithmetic<Order, T, n_bits, Align> Max {std::numeric_limits<T>::max ()};
         constexpr static const endian_arithmetic<Order, T, n_bits, Align> Min {std::numeric_limits<T>::min ()};
@@ -225,7 +225,7 @@ namespace data::math {
 
 namespace data::math::def {
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct abs<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             const endian_arithmetic<Order, T, n_bits, Align> &x) {
@@ -233,7 +233,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct negate<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             const endian_arithmetic<Order, T, n_bits, Align> &x) {
@@ -241,7 +241,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct plus<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             endian_arithmetic<Order, T, n_bits, Align> a,
@@ -250,7 +250,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct minus<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             endian_arithmetic<Order, T, n_bits, Align> a,
@@ -259,7 +259,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct inverse<
         plus<endian_arithmetic<Order, T, n_bits, Align>>,
         endian_arithmetic<Order, T, n_bits, Align>> {
@@ -270,7 +270,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct times<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             const endian_arithmetic<Order, T, n_bits, Align> &a,
@@ -285,7 +285,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, std::unsigned_integral T, size_t n_bits, alignment Align>
+    template <endian Order, std::unsigned_integral T, size_type n_bits, alignment Align>
     struct divmod<endian_arithmetic<Order, T, n_bits, Align>, endian_arithmetic<Order, T, n_bits, Align>> {
         using ue = endian_arithmetic<Order, T, n_bits, Align>;
         constexpr division<ue, ue> operator () (const ue &dividend, const nonzero<ue> &divisor) {
@@ -295,7 +295,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, std::signed_integral T, std::unsigned_integral U, size_t n_bits, alignment Align>
+    template <endian Order, std::signed_integral T, std::unsigned_integral U, size_type n_bits, alignment Align>
     struct divmod<endian_arithmetic<Order, T, n_bits, Align>, endian_arithmetic<Order, U, n_bits, Align>> {
         using se = endian_arithmetic<Order, T, n_bits, Align>;
         using ue = endian_arithmetic<Order, U, n_bits, Align>;
@@ -305,7 +305,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, std::signed_integral T, size_t n_bits, alignment Align>
+    template <endian Order, std::signed_integral T, size_type n_bits, alignment Align>
     struct divmod<endian_arithmetic<Order, T, n_bits, Align>, endian_arithmetic<Order, T, n_bits, Align>> {
         using se = endian_arithmetic<Order, T, n_bits, Align>;
         constexpr division<se, se> operator () (const se &dividend, const nonzero<se> &divisor) {
@@ -314,7 +314,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct mod<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr auto operator () (
             const endian_arithmetic<Order, T, n_bits, Align> &x,
@@ -323,7 +323,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct negate_mod<endian_arithmetic<Order, T, n_bits, Align>,
         endian_arithmetic<Order, std::make_unsigned_t<T>, n_bits, Align>> {
         constexpr endian_arithmetic<Order, std::make_unsigned_t<T>, n_bits, Align> operator () (
@@ -333,7 +333,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct square_mod<endian_arithmetic<Order, T, n_bits, Align>,
     endian_arithmetic<Order, std::make_unsigned_t<T>, n_bits, Align>> {
         constexpr endian_arithmetic<Order, std::make_unsigned_t<T>, n_bits, Align> operator () (
@@ -343,7 +343,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct square<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             endian_arithmetic<Order, T, n_bits, Align> a) {
@@ -351,7 +351,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class u, class w, class v, size_t n_bits, alignment Align>
+    template <endian Order, class u, class w, class v, size_type n_bits, alignment Align>
     struct times_mod<endian_arithmetic<Order, u, n_bits, Align>,
         endian_arithmetic<Order, w, n_bits, Align>,
         endian_arithmetic<Order, v, n_bits, Align>> {
@@ -365,7 +365,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct bit_not<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             const endian_arithmetic<Order, T, n_bits, Align> &x) {
@@ -373,7 +373,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct bit_and<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             endian_arithmetic<Order, T, n_bits, Align> a,
@@ -382,7 +382,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct bit_xor<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             endian_arithmetic<Order, T, n_bits, Align> a,
@@ -391,7 +391,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct div_2_pow<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             endian_arithmetic<Order, T, n_bits, Align> a, uint32 exp) {
@@ -399,7 +399,7 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct mod_2<endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (
             endian_arithmetic<Order, T, n_bits, Align> a) {
@@ -407,15 +407,15 @@ namespace data::math::def {
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct size_in_base<endian_arithmetic<Order, T, n_bits, Align>, 2> {
-        constexpr size_t operator () (
+        constexpr size_type operator () (
             endian_arithmetic<Order, T, n_bits, Align> a) {
             return data::bit_width (a.value ());
         }
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align, std::integral B>
+    template <endian Order, class T, size_type n_bits, alignment Align, std::integral B>
     struct convert<endian_arithmetic<Order, T, n_bits, Align>, B> {
         constexpr endian_arithmetic<Order, T, n_bits, Align> operator () (B x) {
             if constexpr (std::is_signed_v<B>) {
@@ -434,7 +434,7 @@ namespace data::math::def {
         }
     };
 
-    template <std::integral A, endian Order, class T, size_t n_bits, alignment Align>
+    template <std::integral A, endian Order, class T, size_type n_bits, alignment Align>
     struct convert<A, endian_arithmetic<Order, T, n_bits, Align>> {
         constexpr A operator () (endian_arithmetic<Order, T, n_bits, Align> y) {
             T x = T (y);
@@ -449,17 +449,17 @@ namespace data::math::def {
 }
 
 namespace data {
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct make_unsigned<endian_arithmetic<Order, T, n_bits, Align>> {
         using type = endian_arithmetic<Order, std::make_unsigned_t<T>, n_bits, Align>;
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct make_signed<endian_arithmetic<Order, T, n_bits, Align>> {
         using type = endian_arithmetic<Order, std::make_signed_t<T>, n_bits, Align>;
     };
 
-    template <endian Order, class T, size_t n_bits, alignment Align>
+    template <endian Order, class T, size_type n_bits, alignment Align>
     struct twice<endian_arithmetic<Order, T, n_bits, Align>,
         std::void_t<typename encoding::int_by_size<sizeof (T) * 2>::type>> {
         using type = endian_arithmetic<Order, typename encoding::int_by_size<sizeof (T) * 2>::type, n_bits * 2, Align>;

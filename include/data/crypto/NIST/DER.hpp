@@ -11,7 +11,7 @@ namespace data::crypto {
         DER ();
         DER (const Z_bytes_big &, const Z_bytes_big &);
 
-        size_t serialized_size () {
+        size_type serialized_size () {
             return R.size () + S.size () + 6;
         }
 

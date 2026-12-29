@@ -16,10 +16,10 @@ namespace data {
 
 namespace data::functional {
     template <Stack list>
-    list remove_stack (const list &ll, size_t e) {
+    list remove_stack (const list &ll, size_type e) {
         list result;
         list x = ll;
-        size_t i = 0;
+        size_type i = 0;
         while (!empty (x)) {
             if (i != e) result >>= first (x);
             x = rest (x);

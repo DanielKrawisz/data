@@ -16,10 +16,10 @@ namespace data::math::def {
         template <endian ToEndian, negativity ToNeg, Word ToWord, negativity FromNeg, typename X>
         number::Z_bytes<ToEndian, ToNeg, ToWord> convert_to_Z_bytes (const X &val);
 
-        template <bool IsSigned, endian ToEndian, size_t ToSize, Word ToWord, negativity FromNeg, typename X>
+        template <bool IsSigned, endian ToEndian, size_type ToSize, Word ToWord, negativity FromNeg, typename X>
         constexpr number::bounded<IsSigned, ToEndian, ToSize, ToWord> convert_to_bounded (const X &val);
 
-        template <endian ToEndian, std::integral T, std::size_t to_n_bits, negativity FromNeg, typename X>
+        template <endian ToEndian, std::integral T, size_type to_n_bits, negativity FromNeg, typename X>
         constexpr endian_arithmetic<ToEndian, T, to_n_bits, alignment::no> convert_to_endian_arithmetic (const X &val);
 
         template <std::integral T, negativity FromNeg,typename X>
@@ -37,7 +37,7 @@ namespace data::math::def {
     }
 
     // convert between any bounded types.
-    template <bool a, endian r, size_t x, Word w, bool b, endian o, size_t y, Word u>
+    template <bool a, endian r, size_type x, Word w, bool b, endian o, size_type y, Word u>
     requires Unsame<number::bounded<a, r, x, w>, number::bounded<b, o, y, u>>
     constexpr number::bounded<a, r, x, w>
     convert<number::bounded<a, r, x, w>, number::bounded<b, o, y, u>>::operator ()
@@ -46,14 +46,14 @@ namespace data::math::def {
     }
 
     // Z_bytes <--> bounded
-    template <bool is_signed, endian to_r, size_t to_size, Word to_word, endian from_r, negativity neg, Word from_word>
+    template <bool is_signed, endian to_r, size_type to_size, Word to_word, endian from_r, negativity neg, Word from_word>
     number::bounded<is_signed, to_r, to_size, to_word>
     convert<number::bounded<is_signed, to_r, to_size, to_word>, number::Z_bytes<from_r, neg, from_word>>::operator ()
     (const number::Z_bytes<from_r, neg, from_word> &z) const {
         return convert_to_bounded<is_signed, to_r, to_size, to_word, neg> (z);
     }
 
-    template <endian to_r, negativity neg, Word to_word, bool is_signed, endian from_r, size_t size, Word from_word>
+    template <endian to_r, negativity neg, Word to_word, bool is_signed, endian from_r, size_type size, Word from_word>
     number::Z_bytes<to_r, neg, to_word>
     convert<number::Z_bytes<to_r, neg, to_word>, number::bounded<is_signed, from_r, size, from_word>>::operator ()
     (const number::bounded<is_signed, from_r, size, from_word> &u) const {
@@ -69,14 +69,14 @@ namespace data::math::def {
     }
 
     // bounded <--> endian arithmetic
-    template <bool is_signed, endian r, size_t size, Word word, endian o, std::integral T, std::size_t n_bits>
+    template <bool is_signed, endian r, size_type size, Word word, endian o, std::integral T, size_type n_bits>
     constexpr endian_arithmetic<o, T, n_bits, alignment::no>
     convert<endian_arithmetic<o, T, n_bits, alignment::no>, number::bounded<is_signed, r, size, word>>::operator ()
     (const number::bounded<is_signed, r, size, word> &u) const {
         return convert_to_endian_arithmetic<o, T, n_bits, is_signed ? negativity::twos : negativity::nones> (u);
     }
 
-    template <bool is_signed, endian r, size_t size, Word word, endian o, std::integral T, std::size_t n_bits>
+    template <bool is_signed, endian r, size_type size, Word word, endian o, std::integral T, size_type n_bits>
     constexpr number::bounded<is_signed, r, size, word>
     convert<number::bounded<is_signed, r, size, word>, endian_arithmetic<o, T, n_bits, alignment::no>>::operator ()
     (const endian_arithmetic<o, T, n_bits, alignment::no> &ear) const {
@@ -84,14 +84,14 @@ namespace data::math::def {
     }
 
     // Z_bytes <--> endian arithmetic
-    template <endian to_r, negativity neg, Word to_word, endian o, std::integral T, std::size_t n_bits>
+    template <endian to_r, negativity neg, Word to_word, endian o, std::integral T, size_type n_bits>
     number::Z_bytes<to_r, neg, to_word>
     convert<number::Z_bytes<to_r, neg, to_word>, endian_arithmetic<o, T, n_bits, alignment::no>>::operator ()
     (const endian_arithmetic<o, T, n_bits, alignment::no> &ear) const {
         return convert_to_Z_bytes<to_r, neg, to_word, std::signed_integral<T> ? negativity::twos : negativity::nones> (ear);
     }
 
-    template <endian o, std::integral T, std::size_t n_bits, endian FromEndian, negativity FromNeg, Word FromWord>
+    template <endian o, std::integral T, size_type n_bits, endian FromEndian, negativity FromNeg, Word FromWord>
     endian_arithmetic<o, T, n_bits, alignment::no>
     convert<endian_arithmetic<o, T, n_bits, alignment::no>, number::Z_bytes<FromEndian, FromNeg, FromWord>>::operator ()
     (const number::Z_bytes<FromEndian, FromNeg, FromWord> &from) const {
@@ -99,7 +99,7 @@ namespace data::math::def {
     }
 
     // conversions to integral types.
-    template <std::integral I, bool is_signed, endian r, size_t size, Word word>
+    template <std::integral I, bool is_signed, endian r, size_type size, Word word>
     constexpr I convert<I, number::bounded<is_signed, r, size, word>>::operator () (const number::bounded<is_signed, r, size, word> &x) const {
         return convert_to_integral<I, is_signed ? negativity::twos : negativity::nones> (x);
     }
@@ -114,10 +114,10 @@ namespace data::math::def {
         template <endian ToEndian, negativity ToNeg, Word ToWord, negativity FromNeg, std::random_access_iterator In>
         number::Z_bytes<ToEndian, ToNeg, ToWord> range_to_Z_bytes (In in_begin, In in_end);
 
-        template <bool IsSigned, endian ToEndian, size_t ToSize, Word ToWord, negativity FromNeg, std::random_access_iterator In>
+        template <bool IsSigned, endian ToEndian, size_type ToSize, Word ToWord, negativity FromNeg, std::random_access_iterator In>
         constexpr number::bounded<IsSigned, ToEndian, ToSize, ToWord> range_to_bounded (In in_begin, In in_end);
 
-        template <endian ToEndian, std::integral T, std::size_t to_n_bits, negativity FromNeg, std::random_access_iterator In>
+        template <endian ToEndian, std::integral T, size_type to_n_bits, negativity FromNeg, std::random_access_iterator In>
         constexpr endian_arithmetic<ToEndian, T, to_n_bits, alignment::no> range_to_endian_arithmetic (In in_begin, In in_end);
 
         template <std::integral T, negativity FromNeg, std::random_access_iterator In>
@@ -127,7 +127,7 @@ namespace data::math::def {
         struct negative_to_unsigned {};
     }
 
-    template <bool is_signed, endian r, size_t size, Word word, std::integral I>
+    template <bool is_signed, endian r, size_type size, Word word, std::integral I>
     constexpr number::bounded<is_signed, r, size, word> convert<number::bounded<is_signed, r, size, word>, I>::operator () (const I &x) const {
         std::make_unsigned_t<I> y = static_cast<std::make_unsigned_t<I>> (x);
         try {
@@ -160,7 +160,7 @@ namespace data::math::def {
             }
         }
 
-        template <bool IsSigned, endian ToEndian, size_t ToSize, Word ToWord, negativity FromNeg, typename X>
+        template <bool IsSigned, endian ToEndian, size_type ToSize, Word ToWord, negativity FromNeg, typename X>
         constexpr number::bounded<IsSigned, ToEndian, ToSize, ToWord> convert_to_bounded (const X &val) {
             try {
                 return range_to_bounded<IsSigned, ToEndian, ToSize, ToWord, FromNeg> (val.words ().begin (), val.words ().end ());
@@ -171,7 +171,7 @@ namespace data::math::def {
             }
         }
 
-        template <endian ToEndian, std::integral T, std::size_t to_n_bits, negativity FromNeg, typename X>
+        template <endian ToEndian, std::integral T, size_type to_n_bits, negativity FromNeg, typename X>
         constexpr endian_arithmetic<ToEndian, T, to_n_bits, alignment::no> convert_to_endian_arithmetic (const X &val) {
             try {
                 return range_to_endian_arithmetic<ToEndian, T, to_n_bits, FromNeg> (val.words ().begin (), val.words ().end ());
@@ -199,7 +199,7 @@ namespace data::math::def {
             negativity ToNeg,
             negativity FromNeg,
             std::random_access_iterator X>
-        constexpr size_t result_min_size (const X begin, const X end);
+        constexpr size_type result_min_size (const X begin, const X end);
 
         template <
             negativity ToNeg,
@@ -226,7 +226,7 @@ namespace data::math::def {
             return result;
         }
 
-        template <bool IsSigned, endian ToEndian, size_t ToSize, Word ToWord, negativity FromNeg, std::random_access_iterator In>
+        template <bool IsSigned, endian ToEndian, size_type ToSize, Word ToWord, negativity FromNeg, std::random_access_iterator In>
         constexpr number::bounded<IsSigned, ToEndian, ToSize, ToWord> range_to_bounded (In in_begin, In in_end) {
             if (result_min_size<ToWord, IsSigned ? negativity::twos : negativity::nones, FromNeg> (in_begin, in_end) > ToSize)
                 throw out_of_bounds_err {};
@@ -236,7 +236,7 @@ namespace data::math::def {
             return ub;
         }
 
-        template <endian ToEndian, std::integral T, std::size_t to_n_bits, negativity FromNeg, std::random_access_iterator In>
+        template <endian ToEndian, std::integral T, size_type to_n_bits, negativity FromNeg, std::random_access_iterator In>
         constexpr endian_arithmetic<ToEndian, T, to_n_bits, alignment::no> range_to_endian_arithmetic (In in_begin, In in_end) {
 
             if (result_min_size<byte, std::signed_integral<T> ? negativity::twos : negativity::nones, FromNeg> (in_begin, in_end) > sizeof (T))
@@ -282,7 +282,7 @@ namespace data::math::def {
             negativity ToNeg,
             negativity FromNeg,
             std::random_access_iterator X>
-        constexpr size_t result_min_size (const X begin, const X end) {
+        constexpr size_type result_min_size (const X begin, const X end) {
 
             math::sign sgn = arithmetic::sign<FromNeg> (begin, end);
 
@@ -290,7 +290,7 @@ namespace data::math::def {
 
             // Start with the bit width of the input value. For signed representations,
             // this includes the sign bit.
-            size_t bits = arithmetic::bit_width<FromNeg> (begin, end);
+            size_type bits = arithmetic::bit_width<FromNeg> (begin, end);
 
             // Determine whether the input represents a negative value.
             bool negative = false;
@@ -323,7 +323,7 @@ namespace data::math::def {
                     --bits;
             }
 
-            constexpr size_t to_bits = sizeof (ToWord) * CHAR_BIT;
+            constexpr size_type to_bits = sizeof (ToWord) * CHAR_BIT;
 
             // Calculate the number of destination words needed to hold the value.
             return (bits + to_bits - 1) / to_bits;
@@ -346,7 +346,7 @@ namespace data::math::def {
             In begin;
             In end;
             bool carry;
-            size_t Count;
+            size_type Count;
 
         public:
             constexpr word_reader (In begin, In end)
@@ -357,7 +357,7 @@ namespace data::math::def {
                 return begin == end && !carry;
             }
 
-            constexpr size_t count () const {
+            constexpr size_type count () const {
                 return Count;
             }
 
@@ -408,7 +408,7 @@ namespace data::math::def {
             std::random_access_iterator In,
             std::random_access_iterator Out
         >
-        constexpr size_t transfer_words (
+        constexpr size_type transfer_words (
             In in_begin,
             In in_stop,
             Out & out_digit,
@@ -417,8 +417,8 @@ namespace data::math::def {
             using ToWord = std::iter_value_t<Out>;
             using FromWord = std::iter_value_t<In>;
 
-            constexpr std::size_t from_bits = sizeof (FromWord) * CHAR_BIT;
-            constexpr std::size_t to_bits   = sizeof (ToWord) * CHAR_BIT;
+            constexpr size_type from_bits = sizeof (FromWord) * CHAR_BIT;
+            constexpr size_type to_bits   = sizeof (ToWord) * CHAR_BIT;
 
             word_reader<Transformation, LastDigitSpecial, In> wr {in_begin, in_stop};
 
@@ -428,13 +428,13 @@ namespace data::math::def {
                     out_digit++;
                 }
             } else if constexpr (to_bits < from_bits) {
-                constexpr std::size_t digits_per_word = from_bits / to_bits;
+                constexpr size_type digits_per_word = from_bits / to_bits;
                 constexpr ToWord mask = std::numeric_limits<ToWord>::max ();
 
                 while (out_digit != out_end && !wr.completed ()) {
                     FromWord source_word = wr.get ();
 
-                    for (std::size_t i = 0; i < digits_per_word; ++i) {
+                    for (size_type i = 0; i < digits_per_word; ++i) {
                         // TODO we don't really need to return the count here.
                         // the count only matters in case three
                         if (out_digit == out_end) return wr.count ();
@@ -445,15 +445,15 @@ namespace data::math::def {
                 }
             } else {
                 // case 3
-                constexpr std::size_t digits_per_output_word = to_bits / from_bits;
+                constexpr size_type digits_per_output_word = to_bits / from_bits;
 
                 while (out_digit != out_end && !wr.completed ()) {
                     ToWord destination_word = 0;
 
-                    std::size_t i = 0;
+                    size_type i = 0;
 
                     while (true) {
-                        const std::size_t shift = i * from_bits;
+                        const size_type shift = i * from_bits;
 
                         destination_word |= static_cast<ToWord> (wr.get ()) << shift;
 
@@ -490,8 +490,8 @@ namespace data::math::def {
             using ToWord = std::iter_value_t<Out>;
             using FromWord = std::iter_value_t<In>;
 
-            constexpr std::size_t from_bits = sizeof (FromWord) * CHAR_BIT;
-            constexpr std::size_t to_bits   = sizeof (ToWord) * CHAR_BIT;
+            constexpr size_type from_bits = sizeof (FromWord) * CHAR_BIT;
+            constexpr size_type to_bits   = sizeof (ToWord) * CHAR_BIT;
 
             constexpr bool from_signed = FromNeg != negativity::nones;
             constexpr bool to_signed = ToNeg != negativity::nones;
@@ -517,7 +517,7 @@ namespace data::math::def {
 
             if (in_begin != in_stop) {
 
-                size_t words_read;
+                size_type words_read;
 
                 if constexpr (
                     FromNeg != ToNeg && from_signed && to_signed
@@ -541,8 +541,8 @@ namespace data::math::def {
                 // current output word.
                 if constexpr (to_bits > from_bits) {
 
-                    const std::size_t input_bits = words_read * from_bits;
-                    const std::size_t used_bits = input_bits % to_bits;
+                    const size_type input_bits = words_read * from_bits;
+                    const size_type used_bits = input_bits % to_bits;
 
                     if (used_bits != 0 && out_digit != out_end) {
 
@@ -577,7 +577,7 @@ namespace data::math::def {
 
             if (begin == end) return false;
 
-            constexpr size_t bytes = sizeof (Word);
+            constexpr size_type bytes = sizeof (Word);
             constexpr Word byte_mask = 0xff;
 
             bool found_sign = false;
@@ -585,7 +585,7 @@ namespace data::math::def {
             for (auto i = begin; i != end; ++i) {
                 Word word = *i;
 
-                for (size_t b = 0; b < bytes; ++b) {
+                for (size_type b = 0; b < bytes; ++b) {
                     const auto byte = (word >> (b * CHAR_BIT)) & byte_mask;
 
                     if (!found_sign) {
@@ -615,14 +615,14 @@ namespace data::math::def {
 
             if (begin == end) return false;
 
-            constexpr size_t bits = sizeof (Word) * CHAR_BIT;
+            constexpr size_type bits = sizeof (Word) * CHAR_BIT;
             constexpr Word sign_mask = Word (1) << (bits - 1);
 
             // The BC sign bit must indicate a negative value.
             if (!(*(end - 1) & sign_mask)) return false;
 
             // Ignore the sign bit and count the set bits in the magnitude.
-            size_t set_bits = 0;
+            size_type set_bits = 0;
 
             for (auto i = begin; i != end; ++i) {
                 Word word = *i;

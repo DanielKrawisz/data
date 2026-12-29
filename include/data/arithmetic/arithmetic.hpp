@@ -194,11 +194,11 @@ namespace data::arithmetic {
     template <Word word, typename it, typename sen, std::integral I>
     requires std::output_iterator<it, word> && std::sentinel_for<sen, it>
     constexpr void bit_shift_left (it i, sen z, I x, bool fill) {
-        size_t words = x / (8 * sizeof (decltype (*i)));
+        size_type words = x / (8 * sizeof (decltype (*i)));
         uint32 bits = x % (8 * sizeof (decltype (*i)));
         word filler = fill ? ~0 : 0;
 
-        size_t size = z - i;
+        size_type size = z - i;
         if (words <= size) arithmetic::shift_left (i, z, i + words, bits, filler);
 
         while (i != z) {
@@ -210,11 +210,11 @@ namespace data::arithmetic {
     template <Word word, typename it, typename sen, std::integral I>
     requires std::output_iterator<it, word> && std::sentinel_for<sen, it>
     constexpr void bit_shift_right (it i, sen z, I x, bool fill) {
-        size_t words = x / (8 * sizeof (decltype (*i)));
+        size_type words = x / (8 * sizeof (decltype (*i)));
         uint32 bits = x % (8 * sizeof (decltype (*i)));
         word filler = fill ? ~0 : 0;
 
-        size_t size = z - i;
+        size_type size = z - i;
         if (words <= size) arithmetic::shift_right (i, z, i + words, bits, filler);
 
         while (i != z) {
@@ -223,22 +223,22 @@ namespace data::arithmetic {
         }
     }
 
-    template <size_t size, size_t mod8 = size % 8, size_t mod4 = size % 4, size_t mod2 = size % 2>
+    template <size_type size, size_type mod8 = size % 8, size_type mod4 = size % 4, size_type mod2 = size % 2>
     struct max_word_size;
 
-    template <size_t size> struct max_word_size<size, 0, 0, 0> {
+    template <size_type size> struct max_word_size<size, 0, 0, 0> {
         using type = uint64;
     };
 
-    template <size_t size> struct max_word_size<size, 4, 0, 0> {
+    template <size_type size> struct max_word_size<size, 4, 0, 0> {
         using type = uint32;
     };
 
-    template <size_t size, size_t mod8> struct max_word_size<size, mod8, 2, 0> {
+    template <size_type size, size_type mod8> struct max_word_size<size, mod8, 2, 0> {
         using type = uint16;
     };
 
-    template <size_t size, size_t mod8, size_t mod4> struct max_word_size<size, mod8, mod4, 0> {
+    template <size_type size, size_type mod8, size_type mod4> struct max_word_size<size, mod8, mod4, 0> {
         using type = byte;
     };
 
@@ -262,7 +262,7 @@ namespace data::arithmetic {
     template <typename X> using digit = std::remove_const_t<unref<decltype (std::declval<const X> ()[0])>>;
 
     template <range X>
-    constexpr size_t size (const X x) {
+    constexpr size_type size (const X x) {
         return x.end () - x.begin ();
     }
 
@@ -315,15 +315,15 @@ namespace data::arithmetic {
     }
 
     template <negativity c, std::random_access_iterator X>
-    constexpr size_t minimal_size (const X begin, const X end) {
+    constexpr size_type minimal_size (const X begin, const X end) {
 
-        const size_t size = end - begin;
+        const size_type size = end - begin;
 
         if (size == 0) return 0;
 
         X rbegin = begin + (size - 1);
 
-        size_t min_size = size;
+        size_type min_size = size;
 
         if constexpr (c == negativity::nones) {
 
@@ -390,7 +390,7 @@ namespace data::arithmetic {
     }
 
     template <negativity neg, range X>
-    constexpr size_t minimal_size (X x) {
+    constexpr size_type minimal_size (X x) {
         return minimal_size<neg> (x.begin (), x.end ());
     }
 
@@ -481,8 +481,8 @@ namespace data::arithmetic {
     template <negativity neg, range X>
     constexpr bool get_digit (X x, int32 i) {
         if (i < 0) return false;
-        constexpr size_t digit_size = sizeof (*x.begin ()) * CHAR_BIT;
-        size_t range_size = size (x);
+        constexpr size_type digit_size = sizeof (*x.begin ()) * CHAR_BIT;
+        size_type range_size = size (x);
 
         if constexpr (neg == negativity::nones) {
             if (i >= range_size * digit_size) return false;
@@ -496,14 +496,14 @@ namespace data::arithmetic {
     }
 
     template <negativity neg, std::random_access_iterator X>
-    constexpr size_t bit_width (const X begin, const X end) {
-        constexpr const size_t word_bits = sizeof (std::iter_value_t<X>) * CHAR_BIT;
-        size_t size = end - begin;
+    constexpr size_type bit_width (const X begin, const X end) {
+        constexpr const size_type word_bits = sizeof (std::iter_value_t<X>) * CHAR_BIT;
+        size_type size = end - begin;
 
         if constexpr (neg == negativity::nones) {
             if (size == 0) return 0;
 
-            size_t width = size * word_bits;
+            size_type width = size * word_bits;
 
             auto i = end;
 
@@ -520,7 +520,7 @@ namespace data::arithmetic {
         } else {
             if (size == 0) return 1;
 
-            size_t width = size * word_bits;
+            size_type width = size * word_bits;
 
                 if constexpr (neg == negativity::twos) {
 
@@ -580,16 +580,16 @@ namespace data::arithmetic {
 
     template <negativity neg, range X>
     requires Word<digit<X>>
-    constexpr size_t bit_width (X x) {
+    constexpr size_type bit_width (X x) {
         return bit_width<neg> (x.begin (), x.end ());
     }
 
     template <negativity neg, std::random_access_iterator X>
-    constexpr size_t is_minimal (const X begin, const X end) {
+    constexpr size_type is_minimal (const X begin, const X end) {
 
         using digit = std::remove_const_t<unref<decltype (*begin)>>;
 
-        size_t size = end - begin;
+        size_type size = end - begin;
 
         if constexpr (neg == negativity::nones) {
             return size == 0 || *(begin + size - 1) != 0;
@@ -670,7 +670,7 @@ namespace data::arithmetic {
             auto za = size (a);
             auto zb = size (b);
             if (za < zb) return 0 <=> compare<neg> (b, a);
-            size_t size_difference = za - zb;
+            size_type size_difference = za - zb;
 
             auto ai = a.rbegin ();
             for (int i = 0; i < size_difference; i++) {
@@ -701,7 +701,7 @@ namespace data::arithmetic {
             const X *greater;
             const X *lesser;
 
-            size_t size_difference;
+            size_type size_difference;
             bool reversed;
 
             if (za >= zb) {
@@ -761,7 +761,7 @@ namespace data::arithmetic {
                     ++ai;
 
                     // All remaining excess words must be zero.
-                    for (size_t i = 1; i < size_difference; ++i) {
+                    for (size_type i = 1; i < size_difference; ++i) {
                         if (*ai != 0)
                             return orient (std::strong_ordering::greater);
 

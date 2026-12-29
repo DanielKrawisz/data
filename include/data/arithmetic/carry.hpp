@@ -193,7 +193,7 @@ namespace data::arithmetic {
     template <typename digit>
     constexpr std::enable_if_t<!has_twice<digit>::value, multiply_result<digit>>
     multiply_with_carry (digit a, digit b) {
-        constexpr static size_t half_size = sizeof (digit) / 2;
+        constexpr static size_type half_size = sizeof (digit) / 2;
 
         digit d1 = static_cast<digit> (lesser_half (a)) * static_cast<digit> (lesser_half (b));
 

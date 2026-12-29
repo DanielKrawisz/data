@@ -17,7 +17,7 @@
 
 namespace data::crypto {
 
-    template <Number num, size_t bits>
+    template <Number num, size_type bits>
     struct RSA {
         using natural = num;
 
@@ -84,7 +84,7 @@ namespace data::crypto {
     template struct RSA<N, 3072>;
     template struct RSA<N, 4096>;
 
-    template <Number num, size_t bits> bool RSA<num, bits>::secret::valid () const {
+    template <Number num, size_type bits> bool RSA<num, bits>::secret::valid () const {
         if (!P.valid () || !Q.valid ()) return false;
 
         natural n = P.Value * Q.Value;
@@ -111,10 +111,10 @@ namespace data::crypto {
         return bool (invert_mod (D, math::nonzero {LCM (decrement (P.Value), decrement (Q.Value))}));
     }
 
-    template <Number num, size_t bits> RSA<num, bits>::secret RSA<num, bits>::generate (random::source &x, const natural &e) {
+    template <Number num, size_type bits> RSA<num, bits>::secret RSA<num, bits>::generate (random::source &x, const natural &e) {
 
-        constexpr size_t p_size = (bits + 1) / 2;
-        constexpr size_t q_size = bits / 2;
+        constexpr size_type p_size = (bits + 1) / 2;
+        constexpr size_type q_size = bits / 2;
 
         natural p;
         natural q;
@@ -153,7 +153,7 @@ namespace data::crypto {
         }
     }
 
-    template <Number num, size_t bits>
+    template <Number num, size_type bits>
     inline RSA<num, bits>::secret::secret (const math::number::prime<natural> &p, const math::number::prime<natural> &q, const natural &d): P {p}, Q {q}, D {d},
     // there is a problem with these next two lines because of a narrowing conversion warning.
     // if p and q are signed, then subtracting 1u turns them into unsigned.
@@ -161,7 +161,7 @@ namespace data::crypto {
     DQ {mod (d, math::nonzero<natural> {natural (decrement (q.Value))})},
     Q_{*invert_mod (q.Value, p)} {}
 
-    template <Number num, size_t bits>
+    template <Number num, size_type bits>
     RSA<num, bits>::pubkey RSA<num, bits>::secret::to_public () const {
 
         natural carmichael = LCM (P.Value - 1, Q.Value - 1);
@@ -173,7 +173,7 @@ namespace data::crypto {
         return pubkey {P.Value * Q.Value, *e};
     }
 
-    template <Number num, size_t bits>
+    template <Number num, size_type bits>
     RSA<num, bits>::encrypted inline RSA<num, bits>::encrypt (const message &m, const pubkey &pk) {
         return pow_mod (m, pk.E, math::nonzero {pk.N});
     }
@@ -238,7 +238,7 @@ namespace data::crypto {
     }
 
     // TODO we can use the chinese remainder theorem to optimize this.
-    template <Number num, size_t bits>
+    template <Number num, size_type bits>
     RSA<num, bits>::message RSA<num, bits>::decrypt (const encrypted &c, const secret &sk, random::source &source) {
         pubkey p = sk.to_public ();
 

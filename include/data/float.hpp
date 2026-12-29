@@ -18,13 +18,13 @@
 
 namespace data {
     template <std::floating_point T>
-    constexpr size_t count_storage_bits ();
+    constexpr size_type count_storage_bits ();
 
     template <std::floating_point T>
-    constexpr size_t count_exponent_bits ();
+    constexpr size_type count_exponent_bits ();
 
     template <std::floating_point T>
-    constexpr size_t count_mantissa_bits ();
+    constexpr size_type count_mantissa_bits ();
 
     template <std::floating_point F>
     constexpr bool get_sign (F x);
@@ -45,12 +45,12 @@ namespace data {
     constexpr void set_mantissa (F &x, N mantissa);
 
     template <std::floating_point T>
-    constexpr size_t count_storage_bits () {
+    constexpr size_type count_storage_bits () {
         return sizeof (T) * CHAR_BIT;
     }
 
     template <std::floating_point T>
-    constexpr size_t count_exponent_bits () {
+    constexpr size_type count_exponent_bits () {
         int exponent_range = ::std::numeric_limits<T>::max_exponent -
             ::std::numeric_limits<T>::min_exponent;
         int bits = 0;
@@ -59,7 +59,7 @@ namespace data {
     }
 
     template <std::floating_point T>
-    constexpr size_t count_mantissa_bits () {
+    constexpr size_type count_mantissa_bits () {
         return ::std::numeric_limits<T>::digits - 1;
     }
     
@@ -312,8 +312,8 @@ namespace data {
         endian byte_order,
         negativity negative
     ) {
-        constexpr size_t word_bits = sizeof (U) * 8;
-        constexpr size_t mantissa_bits = count_mantissa_bits<F> ();
+        constexpr size_type word_bits = sizeof (U) * 8;
+        constexpr size_type mantissa_bits = count_mantissa_bits<F> ();
 
         if (x.empty ())
             return F {};
@@ -324,14 +324,14 @@ namespace data {
         *
         * bit 0 is the least-significant bit of the represented integer.
         */
-        auto get_bit = [&] (size_t bit) -> bool {
-            constexpr size_t word_bits = sizeof (U) * 8;
+        auto get_bit = [&] (size_type bit) -> bool {
+            constexpr size_type word_bits = sizeof (U) * 8;
 
-            const size_t word = bit / word_bits;
-            const size_t offset = bit % word_bits;
+            const size_type word = bit / word_bits;
+            const size_type offset = bit % word_bits;
 
             // Map the represented word number to the element in x.
-            const size_t index =
+            const size_type index =
                 word_order == endian::little
                     ? word
                     : x.size () - 1 - word;
@@ -360,7 +360,7 @@ namespace data {
         */
         const bool sign = get_bit (x.size () * word_bits - 1);
 
-        size_t end_bit = x.size () * word_bits;
+        size_type end_bit = x.size () * word_bits;
 
         // for negativity nones, there is no sign bit
         // otherwise we skip it.
@@ -392,19 +392,19 @@ namespace data {
         * We only need enough bits to fill the floating-point significand,
         * plus one guard bit for rounding.
         */
-        const size_t precision = mantissa_bits + 1;
+        const size_type precision = mantissa_bits + 1;
 
-        const size_t begin_bit =
+        const size_type begin_bit =
             end_bit > precision
                 ? end_bit - precision
                 : 0;
 
         uint64_t value {};
-        size_t power {};
+        size_type power {};
 
         if (sign && negative == negativity::twos) {
 
-            for (size_t bit = end_bit; bit-- > begin_bit;) {
+            for (size_type bit = end_bit; bit-- > begin_bit;) {
                 value <<= 1;
 
                 if (!get_bit (bit))
@@ -414,7 +414,7 @@ namespace data {
 
             power = std::bit_width (value) - 1;
         } else {
-                for (size_t bit = end_bit; bit-- > begin_bit;) {
+                for (size_type bit = end_bit; bit-- > begin_bit;) {
                 value <<= 1;
 
                 if (get_bit (bit))

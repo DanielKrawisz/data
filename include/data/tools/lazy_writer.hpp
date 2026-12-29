@@ -23,22 +23,22 @@ namespace data {
     template <moved_vector_constructible bytes, std::integral word>
     class lazy_writer : public writer<word> {
         bytes &Bytes;
-        size_t Capacity;
+        size_type Capacity;
         stack<std::vector<word>> Parts;
 
     public:
-        size_t Written {0};
+        size_type Written {0};
 
-        lazy_writer (bytes &b, size_t capacity = 1024 / sizeof (word)) noexcept: Bytes {b}, Capacity {capacity}, Parts {} {
+        lazy_writer (bytes &b, size_type capacity = 1024 / sizeof (word)) noexcept: Bytes {b}, Capacity {capacity}, Parts {} {
             Parts >>= std::vector<word> {};
             Parts.first ().reserve (capacity);
         }
 
-        void write (const word* b, size_t size) final override {
+        void write (const word* b, size_type size) final override {
             Written += size;
 
             std::vector<word> *current = &first (Parts);
-            std::size_t remaining = current->capacity () - current->size ();
+            size_type remaining = current->capacity () - current->size ();
 
             if (remaining < size) {
                 current->insert (current->end (), b, b + remaining);

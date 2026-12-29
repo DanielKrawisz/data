@@ -10,40 +10,40 @@
 
 namespace data::math {
 
-    template <Field X, size_t A> using vector = array<X, A>;
-    template <Field X, size_t A, size_t B> using matrix = array<X, A, B>;
+    template <Field X, size_type A> using vector = array<X, A>;
+    template <Field X, size_type A, size_type B> using matrix = array<X, A, B>;
 
-    template <Field X, size_t A, size_t B> constexpr X det (const matrix<X, A, B> &);
+    template <Field X, size_type A, size_type B> constexpr X det (const matrix<X, A, B> &);
 
-    template <Field X, size_t A, size_t B> constexpr bool invertable (const matrix<X, A, B> &);
-    template <Field X, size_t A> matrix<X, A, A> invert (const matrix<X, A, A> &);
-    template <Field X, size_t A, size_t B> matrix<X, B, A> transpose (const matrix<X, A, B> &);
-    template <Field X, size_t A> X tr (const matrix<X, A, A> &);
+    template <Field X, size_type A, size_type B> constexpr bool invertable (const matrix<X, A, B> &);
+    template <Field X, size_type A> matrix<X, A, A> invert (const matrix<X, A, A> &);
+    template <Field X, size_type A, size_type B> matrix<X, B, A> transpose (const matrix<X, A, B> &);
+    template <Field X, size_type A> X tr (const matrix<X, A, A> &);
 
-    template <Field X, size_t A> matrix<X, A, A> identity ();
+    template <Field X, size_type A> matrix<X, A, A> identity ();
 
-    template<Field X, size_t dim, size_t order>
+    template<Field X, size_type dim, size_type order>
     using tensor = typename seq_to_array_params<
             meta::repeat_value<dim, order>
         >::template apply<X>;
 
-    template <Field X, size_t A, size_t B> constexpr bool inline invertable (const matrix<X, A, B> &x) {
+    template <Field X, size_type A, size_type B> constexpr bool inline invertable (const matrix<X, A, B> &x) {
         return det (x) != X {};
     }
 
-    template <Field X, size_t A> X tr (const matrix<X, A, A> &x) {
+    template <Field X, size_type A> X tr (const matrix<X, A, A> &x) {
         X result {};
-        for (size_t i = 0; i < A; i++) result += x[i, i];
+        for (size_type i = 0; i < A; i++) result += x[i, i];
         return result;
     }
 
-    template <Field X, size_t A, size_t B> constexpr X inline det (const matrix<X, A, B> &m) {
+    template <Field X, size_type A, size_type B> constexpr X inline det (const matrix<X, A, B> &m) {
         if constexpr (A != B)
             return X {};
         else {
-            std::vector<size_t> indices (A);
+            std::vector<size_type> indices (A);
             for (int i = 0; i < A; i++) indices [i] = i;
-            permutations<size_t> perm {cross<size_t> (std::move (indices))};
+            permutations<size_type> perm {cross<size_type> (std::move (indices))};
 
             X Det {0};
             int sign = 1;
@@ -59,17 +59,17 @@ namespace data::math {
         }
     }
 
-    template <Field X, size_t A> matrix<X, A, A> identity () {
+    template <Field X, size_type A> matrix<X, A, A> identity () {
         matrix<X, A, A> I {};
         for (int i = 0; i < A; i++) I[i, i] = X {1};
         return I;
     }
 
-    template <Field X, size_t A, size_t B> matrix<X, B, A> inline transpose (const matrix<X, A, B> &x) {
+    template <Field X, size_type A, size_type B> matrix<X, B, A> inline transpose (const matrix<X, A, B> &x) {
         return data::transpose<> (x);
     }
 
-    template <Field X, size_t N> matrix<X, N, N> invert (const matrix<X, N, N> &A) {
+    template <Field X, size_type N> matrix<X, N, N> invert (const matrix<X, N, N> &A) {
         matrix<X, N, N> I = identity<X, N> ();
 
         matrix<X, N, N> M = I;
@@ -78,7 +78,7 @@ namespace data::math {
         // the last one will be the det.
         X c = -tr (A);
 
-        for (size_t k = 2; k <= N; k++) {
+        for (size_type k = 2; k <= N; k++) {
             M = AM + I * c;
             AM = A * M;
             c = -tr (AM) / k;

@@ -70,7 +70,7 @@ namespace data::math::number {
         stack<prime<N>> Primes;
         eratosthenes<N> Eratosthenes;
 
-        prime<N> operator [] (size_t n) {
+        prime<N> operator [] (size_type n) {
             if (n == 0) return first ();
             return rest ()[n - 1];
         }

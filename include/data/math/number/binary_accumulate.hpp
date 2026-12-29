@@ -26,7 +26,7 @@ namespace data::math {
         constexpr N operator () (N so_far, A x2n, B p) {
 
             int32 i = 0;
-            size_t width = bit_width (p);
+            size_type width = bit_width (p);
             while (i < width) {
                 if (digit (p, i)) so_far = C (so_far, x2n);
                 x2n = D (x2n);

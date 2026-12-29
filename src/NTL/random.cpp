@@ -1,11 +1,11 @@
 #include <NTL/random.hpp>
 
 namespace NTL {
-    void generator::read (data::byte *data, size_t size) {
+    void generator::read (data::byte *data, size_type size) {
         while (size != 0) {
 
             // RandomStream::get takes a long.
-            const auto n = static_cast<size_t> ( std::min ( size, static_cast<size_t> (std::numeric_limits<long>::max ()) ) );
+            const auto n = static_cast<size_type> ( std::min ( size, static_cast<size_type> (std::numeric_limits<long>::max ()) ) );
 
             Stream.get (
                 reinterpret_cast<unsigned char *> (data),

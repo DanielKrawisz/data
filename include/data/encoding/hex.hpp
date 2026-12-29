@@ -60,7 +60,7 @@ namespace data::encoding::hex {
         string () : std::string {} {}
         explicit string (const char *x) : std::string {x} {}
         explicit string (const std::string &x) : std::string {x} {}
-        string (size_t n) : std::string (2 * n, '0') {}
+        string (size_type n) : std::string (2 * n, '0') {}
         
         bool valid () const {
             return hex::valid (*this);
@@ -86,7 +86,7 @@ namespace data::encoding::hex {
     template <std::input_iterator iti, std::sentinel_for<iti> sen, typename ito>
     constexpr void encode (iti it, sen end, ito out, letter_case q = letter_case::lower) {
         using word_type = unconst<unref<decltype (*it)>>;
-        constexpr size_t word_size = sizeof (word_type);
+        constexpr size_type word_size = sizeof (word_type);
 
         while (it != end) {
             word_type value = *it++;
@@ -107,7 +107,7 @@ namespace data::encoding::hex {
     writer<byte> &operator << (data::writer<byte> &, const string &);
     
     // a fixed-size hex string.
-    template <size_t n> struct fixed : string {
+    template <size_type n> struct fixed : string {
         using string::string;
         fixed (const std::string &x) : string {x} {}
         fixed () : string (n) {}
@@ -125,10 +125,10 @@ namespace data::encoding::hex {
     fixed<2> write (uint16, letter_case = letter_case::upper);
     fixed<1> write (byte, letter_case = letter_case::upper);
     
-    template <endian::order o, size_t x>
+    template <endian::order o, size_type x>
     fixed<x> write (endian::integral<false, o, x>, letter_case = letter_case::upper);
     
-    template <endian::order o, size_t x>
+    template <endian::order o, size_type x>
     fixed<x> write (endian::integral<false, o, x> n, letter_case q) {
         fixed<x> output;
         encode (n.begin (), n.end (), output.begin (), q);
@@ -149,7 +149,7 @@ namespace data::encoding::hex {
     template <std::input_iterator iti, std::sentinel_for<iti> sen, typename ito>
     constexpr void decode (iti it, sen end, ito out) {
         using word_type = unconst<unref<decltype (*out)>>;
-        constexpr const size_t word_size = sizeof (word_type);
+        constexpr const size_type word_size = sizeof (word_type);
         while (it != end) {
             *out = 0;
 
@@ -166,7 +166,7 @@ namespace data::encoding::hex {
         }
     }
 
-    template <size_t n> fixed<n>::operator byte_array<n> () const {
+    template <size_type n> fixed<n>::operator byte_array<n> () const {
         if (!this->valid ()) throw invalid {} << ": " << *this;
         byte_array<n> T;
         encoding::hex::decode (this->begin (), this->end (), T.data ());
@@ -180,7 +180,7 @@ namespace data {
     using hex_case = encoding::hex::letter_case;
     using hex_string = encoding::hex::string;
 
-    template <std::integral word, size_t size>
+    template <std::integral word, size_type size>
     std::ostream inline &operator << (std::ostream &o, const bytes_array<word, size> &s) {
         return o << "\"" << encoding::hex::write (slice<const word> (s)) << "\"";
     }

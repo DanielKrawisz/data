@@ -11,9 +11,9 @@ namespace OpenSSL {
             return source;
         }
 
-        void read (data::byte *b, size_t z) override {
+        void read (data::byte *b, size_type z) override {
             while (z > 0) {
-                auto n = std::min (z, size_t (INT_MAX));
+                auto n = std::min (z, size_type (INT_MAX));
 
                 if (RAND_priv_bytes (
                     b, static_cast<int> (n)
@@ -32,7 +32,7 @@ namespace OpenSSL {
     };
 
     // Mix additional random data from data::random::source into OpenSSL.
-    void inline seed (data::random::source &source, size_t size = 32) {
+    void inline seed (data::random::source &source, size_type size = 32) {
         std::vector<data::byte> bytes (size);
         source.read (bytes.data (), bytes.size ());
 

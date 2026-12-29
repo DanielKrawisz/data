@@ -7,8 +7,8 @@
 
 namespace data::encoding::base64 {
     
-    size_t size (string_view source) {
-        size_t source_size = source.size ();
+    size_type size (string_view source) {
+        size_type source_size = source.size ();
 
         if (source_size < 4) return 0;
 
@@ -21,7 +21,7 @@ namespace data::encoding::base64 {
     }
     
     uint32 padding (string_view source) {
-        size_t source_size = source.size ();
+        size_type source_size = source.size ();
 
         if (source_size < 4) return 0;
 
@@ -44,7 +44,7 @@ namespace data::encoding::base64 {
 
         uint32_t value = 0;
         for (auto cursor = source.begin (); cursor < source.end ();) {
-            for (size_t position = 0; position < 4; position++) {
+            for (size_type position = 0; position < 4; position++) {
                 value <<= 6;
                 if (*cursor >= 0x41 && *cursor <= 0x5A)
                     value |= *cursor - 0x41;
@@ -91,7 +91,7 @@ namespace data::encoding::base64 {
 
         uint32_t value;
         auto cursor = sourceBytes.begin ();
-        for (size_t position = 0; position < size / 3; position++)
+        for (size_type position = 0; position < size / 3; position++)
         {
             // Convert to big endian.
             value = (*cursor++) << 16;

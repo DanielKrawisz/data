@@ -8,13 +8,13 @@
 #include <concepts>
 
 namespace data::encoding {
-    template <std::size_t S> struct int_by_size;
+    template <size_type S> struct int_by_size;
     template <> struct int_by_size<1> { using type = std::int8_t; };
     template <> struct int_by_size<2> { using type = std::int16_t; };
     template <> struct int_by_size<4> { using type = std::int32_t; };
     template <> struct int_by_size<8> { using type = std::int64_t; };
 
-    template <std::size_t S> struct uint_by_size;
+    template <size_type S> struct uint_by_size;
     template <> struct uint_by_size<1> { using type = std::uint8_t; };
     template <> struct uint_by_size<2> { using type = std::uint16_t; };
     template <> struct uint_by_size<4> { using type = std::uint32_t; };

@@ -15,7 +15,7 @@ namespace data {
 
     namespace math::number {
 
-        template <endian r, size_t size, Word word>
+        template <endian r, size_type size, Word word>
         struct bounded<false, r, size, word> : public oriented<r, word, size> {
 
             constexpr bounded () : oriented<r, word, size> () {}
@@ -27,28 +27,28 @@ namespace data {
             template <std::integral I> requires (sizeof (I) <= (size * sizeof (word)))
             constexpr bounded (I x);
 
-            template <bool x, endian o, size_t u, Word w>
+            template <bool x, endian o, size_type u, Word w>
             requires (u * sizeof (w) <= (size * sizeof (word)))
             constexpr bounded (const bounded<x, o, u, w> &n);
 
-            template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+            template <data::endian Order, class T, size_type n_bits, alignment Align>
             requires (n_bits / CHAR_BIT <= (size * sizeof (word)))
             constexpr bounded (const endian_arithmetic<Order, T, n_bits, Align> &x);
 
             template <std::integral I> requires ((size * sizeof (word)) <= sizeof (I))
             constexpr operator I () const;
 
-            template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+            template <data::endian Order, class T, size_type n_bits, alignment Align>
             requires ((size * sizeof (word)) <= n_bits / CHAR_BIT)
             constexpr operator endian_arithmetic<Order, T, n_bits, Align> () const;
 
             // explicitly convert from a larger number.
 
-            template <bool x, endian o, size_t u, Word w>
+            template <bool x, endian o, size_type u, Word w>
             requires (u * sizeof (w) > (size * sizeof (word)))
             constexpr explicit bounded (const bounded<x, o, u, w> &n);
 
-            template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+            template <data::endian Order, class T, size_type n_bits, alignment Align>
             requires (n_bits / CHAR_BIT > (size * sizeof (word)))
             constexpr explicit bounded (const endian_arithmetic<Order, T, n_bits, Align> &x);
 
@@ -62,7 +62,7 @@ namespace data {
             template <std::integral I> requires ((size * sizeof (word)) > sizeof (I))
             constexpr explicit operator I () const;
 
-            template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+            template <data::endian Order, class T, size_type n_bits, alignment Align>
             requires ((size * sizeof (word)) > n_bits / CHAR_BIT)
             constexpr explicit operator endian_arithmetic<Order, T, n_bits, Align> () const;
 
@@ -95,18 +95,18 @@ namespace data {
 
         };
 
-        template <endian r, size_t size, Word word>
+        template <endian r, size_type size, Word word>
         struct bounded<true, r, size, word> : public oriented<r, word, size> {
 
             constexpr bounded () : oriented<r, word, size> {} {}
 
             // implicitly convert from a smaller or equal size signed number.
 
-            template <bool is_signed, endian o, size_t u, Word w>
+            template <bool is_signed, endian o, size_type u, Word w>
             requires (u * sizeof (w) < (size * sizeof (word)) || u * sizeof (w) == (size * sizeof (word)) && is_signed)
             constexpr bounded (const bounded<is_signed, o, u, w> &n);
 
-            template <endian o, class T, std::size_t n_bits>
+            template <endian o, class T, size_type n_bits>
             requires (n_bits / CHAR_BIT < (size * sizeof (word)) || n_bits / CHAR_BIT == (size * sizeof (word)) && std::signed_integral<T>)
             constexpr bounded (const endian_arithmetic<o, T, n_bits, alignment::no> &n);
 
@@ -116,11 +116,11 @@ namespace data {
 
             // Explicitly convert from a greater size or equal size unsigned number.
 
-            template <bool is_signed, endian o, size_t u, Word w>
+            template <bool is_signed, endian o, size_type u, Word w>
             requires (u * sizeof (w) > (size * sizeof (word)) || u * sizeof (w) == (size * sizeof (word)) && !is_signed)
             constexpr explicit bounded (const bounded<is_signed, o, u, w> &n);
 
-            template <endian o, class T, std::size_t n_bits>
+            template <endian o, class T, size_type n_bits>
             requires (n_bits / CHAR_BIT > (size * sizeof (word)) || n_bits / CHAR_BIT == (size * sizeof (word)) && std::unsigned_integral<T>)
             constexpr explicit bounded (const endian_arithmetic<o, T, n_bits, alignment::no> &n);
 
@@ -159,7 +159,7 @@ namespace data {
 
     namespace math {
 
-        template <bool is_signed, endian r, size_t size, Word word>
+        template <bool is_signed, endian r, size_type size, Word word>
         struct numeric_limits<number::bounded<is_signed, r, size, word>> {
             constexpr static const number::bounded<is_signed, r, size, word> Max = number::bounded<is_signed, r, size, word>::max ();
             constexpr static const number::bounded<is_signed, r, size, word> Min = number::bounded<is_signed, r, size, word>::min ();

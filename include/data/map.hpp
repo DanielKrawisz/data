@@ -22,7 +22,7 @@ namespace data {
     }
 
     template <typename K, typename V>
-    size_t size (const map<K, V> &);
+    size_type size (const map<K, V> &);
 
     template <typename K, typename V, typename E>
     map<K, V> insert (const map<K, V> &m, const K &k, E &&v);
@@ -34,7 +34,7 @@ namespace data {
     map<K, V> erase (const map<K, V> &, E &&v);
 
     template <typename K, typename V>
-    size_t inline size (const map<K, V> &m) {
+    size_type inline size (const map<K, V> &m) {
         return m.size ();
     }
 

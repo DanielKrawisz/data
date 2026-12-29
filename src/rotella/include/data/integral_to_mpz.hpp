@@ -6,7 +6,7 @@
 #include <gmp.h>
 #include <gmpxx.h>
 
-// solution to the problem that size_t is bigger than
+// solution to the problem that size_type is bigger than
 // any of the built-in constructors for mpz_class.
 template <std::unsigned_integral X>
 requires (sizeof (std::declval<X> ()) <= sizeof (std::declval<unsigned long> ()))

@@ -52,7 +52,7 @@ namespace data {
 namespace data::functional { 
     
     template <Stack list> 
-    list take_stack (const list &x, size_t n, const list &z = {});
+    list take_stack (const list &x, size_type n, const list &z = {});
     
     template <Stack list>
     list join_stack (const list &a, const list &b);
@@ -62,7 +62,7 @@ namespace data::functional {
     L merge_stack (const L &a, const L &b);
 
     template <Stack list>
-    list remove_stack (const list &ll, size_t e);
+    list remove_stack (const list &ll, size_type e);
     
     template <typename times, typename L1, typename L2, typename plus, typename value>
     value inner (times t, L1 l1, L2 l2, plus p);
@@ -122,7 +122,7 @@ namespace data::functional {
     struct stack_node {
         X First;
         Y Rest;
-        size_t Size;
+        size_type Size;
         
         stack_node (inserted<X> x, Y r);
         stack_node (inserted<X> x);
@@ -132,7 +132,7 @@ namespace data::functional {
         Y rest () const;
         
         bool valid () const;
-        size_t size () const;
+        size_type size () const;
         bool contains (X x) const;
     };
     
@@ -158,7 +158,7 @@ namespace data::functional {
     }
     
     template <typename X, typename Y>
-    inline size_t stack_node<X, Y>::size () const {
+    inline size_type stack_node<X, Y>::size () const {
         return Size;
     }
     

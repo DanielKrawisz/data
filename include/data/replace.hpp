@@ -36,30 +36,30 @@ namespace data {
     template <typename X>
     cross<X> replace (const cross<X> &, replacements<X>);
 
-    template <typename X, size_t ...sizes>
+    template <typename X, size_type ...sizes>
     array<X, sizes...> replace (const array<X, sizes...> &, replacements<X>);
 
     template <typename key, typename value, typename E>
     map<key, value> replace_at (const map<key, value> &m, const key &k, E &&v);
 
     template <typename X, typename E>
-    stack<X> replace_at (const stack<X> &, size_t ind, E &&val);
+    stack<X> replace_at (const stack<X> &, size_type ind, E &&val);
 
     template <typename X, typename E>
-    list<X> replace_at (const list<X> &, size_t ind, E &&val);
+    list<X> replace_at (const list<X> &, size_type ind, E &&val);
 
     template <typename X, typename E>
-    cross<X> replace_at (const cross<X> &, size_t ind, E &&val);
+    cross<X> replace_at (const cross<X> &, size_type ind, E &&val);
 
-    template <typename X, size_t ...sizes>
-    array<X, sizes...> replace_at (const array<X, sizes...> &, size_t ind, X &&val);
+    template <typename X, size_type ...sizes>
+    array<X, sizes...> replace_at (const array<X, sizes...> &, size_type ind, X &&val);
 
     template <typename key, typename value>
     map<key, value> apply_at (const map<key, value> &m, const key &k, function<value (const value &)> f);
 
     template <typename X> cross<X> replace (const cross<X> &x, replacements<X> r) {
         std::vector<X> result (x.size ());
-        for (size_t i = 0; i < x.size (); i++) {
+        for (size_type i = 0; i < x.size (); i++) {
             bool replaced = false;
             for (const pair<X> &rr : r) if (rr.first == x[i]) {
                 result[i] = rr.second;
@@ -71,9 +71,9 @@ namespace data {
         return cross<X> (std::move (result));
     }
 
-    template <typename X, size_t ...sizes> array<X, sizes...> replace (const array<X, sizes...> &x, replacements<X> r) {
+    template <typename X, size_type ...sizes> array<X, sizes...> replace (const array<X, sizes...> &x, replacements<X> r) {
         array<X, sizes...> result;
-        for (size_t i = 0; i < array<X, sizes...>::Size; i++) {
+        for (size_type i = 0; i < array<X, sizes...>::Size; i++) {
             bool replaced = false;
             for (const pair<X> &rr : r) if (rr.first == x.Values[i]) {
                 result.Values[i] = rr.second;

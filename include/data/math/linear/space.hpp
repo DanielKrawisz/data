@@ -16,7 +16,7 @@ namespace data::math::linear {
     template <typename F, typename V>
     concept Space = algebraic_module<F, V> && Field<F>;
     
-    using dimension = unsigned_limit<size_t>;
+    using dimension = unsigned_limit<size_type>;
     
     template <typename F, typename V> requires Space<F, V> struct dimensions;
     
@@ -25,12 +25,12 @@ namespace data::math::linear {
         constexpr static dimension value = 1;
     };
     
-    template <typename F, size_t size> 
+    template <typename F, size_type size>
     struct dimensions<F, array<F, size>> {
         constexpr static dimension value = size;
     };
     
-    template <typename F, size_t size, size_t... sizes> 
+    template <typename F, size_type size, size_type... sizes>
     struct dimensions<F, array<F, size, sizes...>> {
         constexpr static dimension value = dimensions<F, array<F, sizes...>>::value * size;
     };
@@ -40,7 +40,7 @@ namespace data::math::linear {
 
 namespace data::math::def {
     
-    template <math::Field F, size_t... sizes>
+    template <math::Field F, size_type... sizes>
     struct inverse<plus<array<F, sizes...>>, array<F, sizes...>> {
         array<F, sizes...> operator () (const array<F, sizes...> &a, const array<F, sizes...> &b) {
             return b - a;

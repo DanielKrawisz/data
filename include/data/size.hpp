@@ -13,7 +13,7 @@ namespace data {
         
         template <typename X>
         concept has_finite_size_method = requires(X x) {
-            { x.size () } -> Same<size_t>;
+            { x.size () } -> Same<size_type>;
         };
         
         template <typename X>
@@ -29,21 +29,21 @@ namespace data {
     namespace meta {
         
         template <typename X> struct size {
-            math::unsigned_limit<size_t> operator () (const X &) {
+            math::unsigned_limit<size_type> operator () (const X &) {
                 return 0;
             }
             
-            math::unsigned_limit<size_t> operator () (const X *) {
+            math::unsigned_limit<size_type> operator () (const X *) {
                 return 0;
             }
         };
         
         template <interface::has_finite_size_method X> struct size<X> {
-            size_t operator () (const X &x) {
+            size_type operator () (const X &x) {
                 return x.size ();
             }
             
-            size_t operator () (const X *x) {
+            size_type operator () (const X *x) {
                 return x == nullptr ? 0 : x->size ();
             }
         };

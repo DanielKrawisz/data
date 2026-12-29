@@ -12,7 +12,7 @@ namespace data::math::number {
     template <Number N> N generate_random_by_digits (random::source &oo, uint32 bits) {
         if (bits == 0) return N {};
 
-        size_t num_bytes = (bits + 7) / 8;
+        size_type num_bytes = (bits + 7) / 8;
 
         auto nb = data::math::N_bytes<endian::big>::zero (num_bytes);
 
@@ -29,7 +29,7 @@ namespace data::math::number {
     template <Number N> N generate_random_by_max_digits (random::source &oo, uint32 bits) {
         if (bits == 0) return N {};
 
-        size_t num_bytes = (bits + 7) / 8;
+        size_type num_bytes = (bits + 7) / 8;
 
         auto nb = data::math::N_bytes<endian::big>::zero (num_bytes);
 

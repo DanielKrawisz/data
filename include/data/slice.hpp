@@ -5,8 +5,7 @@
 #pragma once
 
 #include <span>
-#include <data/tools/index_iterator.hpp>
-
+#include <data/types.hpp>
 #include <data/exception.hpp>
 
 namespace data::meta {
@@ -22,7 +21,7 @@ namespace data {
     
     // Slice is an indexed section of an array which
     // can create smaller slices. 
-    template <typename X, size_t ...> struct slice;
+    template <typename X, size_type ...> struct slice;
 
     using byte_slice = slice<const byte>;
     
@@ -31,7 +30,7 @@ namespace data {
     template <typename X> struct slice<X> : std::span<X> {
         using std::span<X>::span;
         
-        constexpr X &operator [] (size_t i) const {
+        constexpr X &operator [] (size_type i) const {
             if (this->size () == 0) throw out_of_range {"slice size 0"};
             if (i < 0 || i >= this->size ()) return this->operator [] ((i + this->size ()) % this->size ());
             return this->data ()[i];
@@ -63,28 +62,28 @@ namespace data {
             return range (0, b);
         }
 
-        template <size_t b, size_t e>
+        template <size_type b, size_type e>
         slice<X, e - b> range () const {
             return slice<X, e - b> {this->data () + b, e - b};
         }
 
-        slice<X> drop (size_t b) const {
+        slice<X> drop (size_type b) const {
             return range (b, this->size ());
         }
 
-        slice<X> take (size_t b) const {
+        slice<X> take (size_type b) const {
             return range (0, b);
         }
 
     };
     
-    template <typename X, size_t n> struct slice<X, n> : public std::span<X, n> {
-        //constexpr const static size_t size = n;
+    template <typename X, size_type n> struct slice<X, n> : public std::span<X, n> {
+        //constexpr const static size_type size = n;
 
         using std::span<X, n>::span;
         slice (X *x): std::span<X, n> {x, n} {}
 
-        constexpr X &operator [] (size_t i) const {
+        constexpr X &operator [] (size_type i) const {
             if (this->size () == 0) throw out_of_range {"slice size 0"};
             if (i < 0 || i >= this->size ()) return this->operator [] ((i + this->size ()) % this->size ());
             return this->data ()[i];
@@ -103,7 +102,7 @@ namespace data {
             return slice<X> {this->data (), this->data () + n};
         }
 
-        template <size_t b, size_t e> slice<X, e - b> range () const {
+        template <size_type b, size_type e> slice<X, e - b> range () const {
             return slice<X, e - b> {this->data () + b, e - b};
         }
 

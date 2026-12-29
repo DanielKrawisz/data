@@ -18,7 +18,7 @@ namespace data::tool {
     bool empty (const priority_queue<tree, element> x);
 
     template <functional::buildable_tree tree, Prioritized element>
-    size_t size (const priority_queue<tree, element> x);
+    size_type size (const priority_queue<tree, element> x);
 
     template <functional::buildable_tree tree, Prioritized element>
     priority_queue<tree, element> insert (const priority_queue<tree, element> x, inserted<element>);
@@ -107,7 +107,7 @@ namespace data::tool {
     };
 
     template <functional::buildable_tree tree, Prioritized element>
-    size_t size (const priority_queue<tree, element> x) {
+    size_type size (const priority_queue<tree, element> x) {
         return x.size ();
     }
     

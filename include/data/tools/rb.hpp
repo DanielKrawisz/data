@@ -90,7 +90,7 @@ namespace data::RB {
     template <typename V, typename T> std::ostream &operator << (std::ostream &, const tree<V, T> &t);
 
     template <typename V, typename T> bool empty (const tree<V, T> &t);
-    template <typename V, typename T> size_t size (const tree<V, T> &t);
+    template <typename V, typename T> size_type size (const tree<V, T> &t);
     template <typename V, typename T> tree<V, T> insert (const tree<V, T> &, inserted<V>);
 
     template <typename V, typename T, typename E> tree<V, T> remove (const tree<V, T> &, const E &);
@@ -220,7 +220,7 @@ namespace data::RB {
         return t.empty ();
     }
 
-    template <typename V, typename T> size_t inline size (const tree<V, T> &t) {
+    template <typename V, typename T> size_type inline size (const tree<V, T> &t) {
         return t.size ();
     }
 

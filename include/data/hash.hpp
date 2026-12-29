@@ -163,13 +163,13 @@
 namespace data::hash {
 
     // the type returned by a hash function.
-    template <size_t s> struct digest;
+    template <size_type s> struct digest;
 
-    template <size_t size> std::ostream &operator << (std::ostream &o, const digest<size> &s);
-    template <size_t size> data::writer<byte> &operator << (data::writer<byte> &w, const digest<size> &s);
-    template <size_t size> data::reader<byte> &operator >> (data::reader<byte> &r, digest<size> &s);
+    template <size_type size> std::ostream &operator << (std::ostream &o, const digest<size> &s);
+    template <size_type size> data::writer<byte> &operator << (data::writer<byte> &w, const digest<size> &s);
+    template <size_type size> data::reader<byte> &operator >> (data::reader<byte> &r, digest<size> &s);
     
-    template <size_t s> struct digest : public math::ubound_big<s, byte> {
+    template <size_type s> struct digest : public math::ubound_big<s, byte> {
         using math::ubound_big<s, byte>::ubound_big;
         digest (const math::ubound_big<s, byte> &u) : math::ubound_big<s, byte> {u} {}
         bool valid () const;
@@ -204,7 +204,7 @@ namespace data::hash {
     // designed to work with cryptopp
     template <typename W> concept Engine = requires () {
         W {};
-    } && requires (W &w, const byte *b, size_t size) {
+    } && requires (W &w, const byte *b, size_type size) {
         { w.Update (b, size) };
     } && requires (W &w, byte b[W::DigestSize]) {
         { w.Final (b) };
@@ -233,7 +233,7 @@ namespace data::hash {
         using digest = hash::digest<engine::DigestSize>;
         writer (digest &d) noexcept: Digest {d}, Hash {} {}
 
-        void write (const byte *b, size_t bytes) noexcept final override {
+        void write (const byte *b, size_type bytes) noexcept final override {
             Hash.Update (b, bytes);
         }
 
@@ -252,12 +252,12 @@ namespace data::hash {
         engine Hash;
     };
 
-    template<size_t s>
+    template<size_type s>
     bool inline digest<s>::valid () const {
         return *this != digest {0};
     }
 
-    template <size_t size>
+    template <size_type size>
     std::ostream inline &operator << (std::ostream &o, const digest<size> &s) {
         return o << encoding::hexidecimal::write<hex_case::lower> (s);
     }
@@ -284,12 +284,12 @@ namespace data::hash {
         return write<writer<E>> (std::forward<X> (x)...);
     }
 
-    template <size_t size>
+    template <size_type size>
     data::writer<byte> inline &operator << (data::writer<byte> &w, const digest<size> &s) {
         return w << slice<const byte> (s);
     }
 
-    template <size_t size>
+    template <size_type size>
     data::reader<byte> inline &operator >> (data::reader<byte> &r, digest<size> &s) {
         r.read (s.data (), size);
         return r;

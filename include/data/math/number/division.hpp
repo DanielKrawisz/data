@@ -25,8 +25,8 @@ namespace data::math::number {
 
         // initialization phase
         {
-            size_t width_d = bit_width (Dividend);
-            size_t width_s = bit_width (exp);
+            size_type width_d = bit_width (Dividend);
+            size_type width_s = bit_width (exp);
 
             exp <<= (width_d - width_s);
             pow <<= (width_d - width_s);

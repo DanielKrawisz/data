@@ -31,9 +31,9 @@
  *
  * The overloads
  *
- *     template <size_t depth, typename X> auto flatten(stack<X>);
- *     template <size_t depth, typename X> auto flatten(list<X>);
- *     template <size_t depth, typename X> auto flatten(const cross<X> &);
+ *     template <size_type depth, typename X> auto flatten(stack<X>);
+ *     template <size_type depth, typename X> auto flatten(list<X>);
+ *     template <size_type depth, typename X> auto flatten(const cross<X> &);
  *
  * flatten exactly `depth` layers of the same container type.
  *
@@ -52,10 +52,10 @@
  *
  * Arrays work differently because they store compile-time fixed shapes:
  *
- *     template <typename X, size_t... size>
+ *     template <typename X, size_type... size>
  *     auto flatten(const array<X, size...> &);
  *
- *     template <size_t depth, typename X, size_t... size>
+ *     template <size_type depth, typename X, size_type... size>
  *     auto flatten(const array<X, size...> &);
  *
  * Rules for arrays:
@@ -94,48 +94,48 @@ namespace data {
     template <typename X> auto flatten (const stack<X>);
     template <typename X> auto flatten (const list<X>);
     template <typename X> auto flatten (const cross<X> &b);
-    template <typename X, size_t... size> array<X, array<X, size...>::Size> flatten (const array<X, size...> &);
+    template <typename X, size_type... size> array<X, array<X, size...>::Size> flatten (const array<X, size...> &);
 
-    template <size_t depth, typename X> auto flatten (const stack<X>);
-    template <size_t depth, typename X> auto flatten (const list<X>);
-    template <size_t depth, typename X> auto flatten (const cross<X> &);
-    template <size_t depth, typename X, size_t... size> auto flatten (const array<X, size...> &);
+    template <size_type depth, typename X> auto flatten (const stack<X>);
+    template <size_type depth, typename X> auto flatten (const list<X>);
+    template <size_type depth, typename X> auto flatten (const cross<X> &);
+    template <size_type depth, typename X, size_type... size> auto flatten (const array<X, size...> &);
 
     namespace {
         // Primary template: any type that is not the same container
         template <typename Container, typename Inner>
         struct get_depth_same {
-            static constexpr size_t value = 0;
+            static constexpr size_type value = 0;
         };
 
         // specialize for list
         template <typename X, typename Y>
         struct get_depth_same<list<X>, list<Y>> {
-            static constexpr size_t value = 1 + get_depth_same<list<X>, Y>::value;
+            static constexpr size_type value = 1 + get_depth_same<list<X>, Y>::value;
         };
 
         template <typename X, typename Y>
         struct get_depth_same<stack<X>, stack<Y>> {
-            static constexpr size_t value = 1 + get_depth_same<stack<X>, Y>::value;
+            static constexpr size_type value = 1 + get_depth_same<stack<X>, Y>::value;
         };
 
         template <typename X, typename Y>
         struct get_depth_same<cross<X>, cross<Y>> {
-            static constexpr size_t value = 1 + get_depth_same<cross<X>, Y>::value;
+            static constexpr size_type value = 1 + get_depth_same<cross<X>, Y>::value;
         };
 
         // Specialization for when Container<X> contains the same Container type
         template <template <typename> class Container, typename X, typename Y>
         struct get_depth_same<Container<X>, Container<Y>> {
-            static constexpr size_t value = 1 + get_depth_same<Container<X>, Y>::value;
+            static constexpr size_type value = 1 + get_depth_same<Container<X>, Y>::value;
         };
 
         // Helper alias
         template <typename T>
-        inline constexpr size_t get_depth = get_depth_same<T, T>::value;
+        inline constexpr size_type get_depth = get_depth_same<T, T>::value;
 
         // Primary template: handles mismatched Container/Inner or too deep recursion
-        template <typename Container, typename Inner, size_t depth>
+        template <typename Container, typename Inner, size_type depth>
         struct flatten_result {
             static_assert (sizeof (Container) == 0,
                 "flatten_result_type: depth exceeds available nested homogeneous layers");
@@ -147,46 +147,46 @@ namespace data {
         };
 
         // Specialization for when Container<X> contains the same Container type
-        template <template <typename> class Container, typename X, typename Y, size_t depth>
+        template <template <typename> class Container, typename X, typename Y, size_type depth>
         requires (depth > 0)
         struct flatten_result<Container<X>, Container<Y>, depth> {
             using type = flatten_result<Container<X>, Y, depth - 1>::type;
         };
 
-        template <typename X, typename Y, size_t depth>
+        template <typename X, typename Y, size_type depth>
         requires (depth > 0)
         struct flatten_result<list<X>, list<Y>, depth> {
             using type = typename flatten_result<list<X>, Y, depth - 1>::type;
         };
 
         // Helper alias
-        template <typename T, size_t depth>
+        template <typename T, size_type depth>
         using flatten_result_type = typename flatten_result<T, T, depth>::type;
 
         // Compute product of first N elements of a parameter pack
-        template <size_t N, size_t... Sizes>
+        template <size_type N, size_type... Sizes>
         struct product_first_n;
 
-        template <size_t N, size_t First, size_t... Rest>
+        template <size_type N, size_type First, size_type... Rest>
         struct product_first_n<N, First, Rest...> {
-            static constexpr size_t value = First * product_first_n<N - 1, Rest...>::value;
+            static constexpr size_type value = First * product_first_n<N - 1, Rest...>::value;
         };
 
         // Base case: N == 0
-        template <size_t First, size_t... Rest>
+        template <size_type First, size_type... Rest>
         struct product_first_n<0, First, Rest...> {
-            static constexpr size_t value = 1;
+            static constexpr size_type value = 1;
         };
 
-        template <typename X, size_t depth, size_t product, size_t... size>
+        template <typename X, size_type depth, size_type product, size_type... size>
         struct flatten_array_type;
 
-        template <typename X, size_t product, size_t... size>
+        template <typename X, size_type product, size_type... size>
         struct flatten_array_type<X, 0, product, size...> {
             using type = array<X, product, size...>;
         };
 
-        template <typename X, size_t depth, size_t product, size_t first, size_t... rest>
+        template <typename X, size_type depth, size_type product, size_type first, size_type... rest>
         requires (depth != 0)
         struct flatten_array_type<X, depth, product, first, rest...> {
             using type = typename flatten_array_type<
@@ -210,7 +210,7 @@ namespace data {
         return data::flatten<get_depth<cross<X>> - 1> (x);
     }
 
-    template <size_t depth, typename X> auto flatten (const stack<X> x) {
+    template <size_type depth, typename X> auto flatten (const stack<X> x) {
         flatten_result_type<stack<X>, depth> result;
         for_each<depth> ([&result] (auto &&n) {
             result >>= n;
@@ -218,7 +218,7 @@ namespace data {
         return reverse (result);
     }
 
-    template <size_t depth, typename X> auto flatten (const list<X> x) {
+    template <size_type depth, typename X> auto flatten (const list<X> x) {
         flatten_result_type<list<X>, depth> result;
         for_each<depth> ([&result] (auto &&n) {
             result <<= n;
@@ -226,7 +226,7 @@ namespace data {
         return result;
     }
 
-    template <size_t depth, typename X>
+    template <size_type depth, typename X>
     auto flatten (const cross<X> &x) {
         using result_type = flatten_result_type<cross<X>, depth>;
 
@@ -239,7 +239,7 @@ namespace data {
         return result_type {std::move (result)};
     }
 
-    template <typename X, size_t... size> array<X, array<X, size...>::Size> flatten (const array<X, size...> &x) {
+    template <typename X, size_type... size> array<X, array<X, size...>::Size> flatten (const array<X, size...> &x) {
         array<X, array<X, size...>::Size> result;
 
         for_each ([](auto &&r, auto &&i) {
@@ -249,10 +249,10 @@ namespace data {
         return result;
     }
 
-    template <size_t depth, typename X, size_t... dimensions>
+    template <size_type depth, typename X, size_type... dimensions>
     auto flatten (const array<X, dimensions...> &x) {
-        constexpr size_t N = sizeof... (dimensions);
-        constexpr size_t D = depth < N ? depth : N - 1;
+        constexpr size_type N = sizeof... (dimensions);
+        constexpr size_type D = depth < N ? depth : N - 1;
 
         using result_type = typename flatten_array_type<
             X, D, dimensions...

@@ -75,7 +75,7 @@ namespace data::encoding {
     };
 
     // not sure why this is necessary, but I can't get the default >> to error. 
-    template <endian::order Order, class T, std::size_t n_bits, boost::endian::align Align>
+    template <endian::order Order, class T, size_type n_bits, boost::endian::align Align>
     struct read<boost::endian::endian_arithmetic<Order, T, n_bits, Align>> {
         maybe<boost::endian::endian_arithmetic<Order, T, n_bits, Align>> operator () (string_view z) const {
             auto x = read<T> {} (z);

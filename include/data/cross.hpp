@@ -29,7 +29,7 @@ namespace data {
         cross () = default;
 
         // make an empty cross with a certain reserved capacity.
-        static cross reserve (size_t capacity) {
+        static cross reserve (data::size_type capacity) {
             vector v {};
             v.reserve (capacity);
             return cross (std::move (v));
@@ -42,10 +42,10 @@ namespace data {
         cross &operator = (const cross &) = default;
         cross &operator = (cross &&) = default;
 
-        explicit cross (size_t size, const X &fill);
-        explicit cross (size_t size, function<X (size_t)>);
-        explicit cross (size_t begin, size_t end, function<X (size_t)>);
-        explicit cross (size_t begin, size_t end, size_t interval, function<X (size_t)>);
+        explicit cross (data::size_type size, const X &fill);
+        explicit cross (data::size_type size, function<X (data::size_type)>);
+        explicit cross (data::size_type begin, data::size_type end, function<X (data::size_type)>);
+        explicit cross (data::size_type begin, data::size_type end, data::size_type interval, function<X (data::size_type)>);
         
         cross (std::initializer_list<X> x);
 
@@ -66,9 +66,9 @@ namespace data {
         
         bool valid () const;
         
-        X &operator [] (size_t i);
+        X &operator [] (data::size_type i);
         
-        const X &operator [] (size_t i) const;
+        const X &operator [] (data::size_type i) const;
         
         explicit operator slice<X> ();
         explicit operator slice<const X> () const;
@@ -132,7 +132,7 @@ namespace data {
     }
     
     template <typename X>
-    cross<X> drop (const cross<X> &x, size_t size) {
+    cross<X> drop (const cross<X> &x, size_type size) {
         if (size >= x.size ()) return cross<X> {};
         std::vector<X> n (x.size () - size);
 
@@ -150,8 +150,8 @@ namespace data {
     std::ostream &operator << (std::ostream &o, const cross<X> &s);
 
     template <std::default_initializable X>
-    X &cross<X>::operator [] (size_t i) {
-        size_t size = this->size ();
+    X &cross<X>::operator [] (data::size_type i) {
+        data::size_type size = this->size ();
         if (size == 0) throw out_of_range {"cross size 0"};
         if (i < 0 || i >= size) return this->operator [] ((i + size) % size);
         return std::vector<X>::operator [] (i);
@@ -164,8 +164,8 @@ namespace data {
     }
 
     template <std::default_initializable X>
-    const X &cross<X>::operator [] (size_t i) const {
-        size_t size = this->size ();
+    const X &cross<X>::operator [] (data::size_type i) const {
+        data::size_type size = this->size ();
         if (size == 0) throw out_of_range {"cross size 0"};
         if (i < 0 || i >= size) return this->operator [] ((i + size) % size);
         return std::vector<X>::operator [] (i);
@@ -189,7 +189,7 @@ namespace data {
     }
     
     template <std::default_initializable X>
-    inline cross<X>::cross (size_t size, const X &fill) : vector (size, fill) {}
+    inline cross<X>::cross (data::size_type size, const X &fill) : vector (size, fill) {}
     
     template <std::default_initializable X>
     inline cross<X>::cross (std::initializer_list<X> x) : vector {x} {}
@@ -210,19 +210,19 @@ namespace data {
     }
 
     template <std::default_initializable X>
-    cross<X>::cross (size_t size, function<X (size_t)> f)
+    cross<X>::cross (data::size_type size, function<X (data::size_type)> f)
         : vector (size)
     {
-        for (size_t i = 0; i < size; ++i)
+        for (data::size_type i = 0; i < size; ++i)
             vector::operator[] (i) = f (i);
     }
 
     template <std::default_initializable X>
-    cross<X>::cross (size_t begin, size_t end, function<X (size_t)> f)
+    cross<X>::cross (data::size_type begin, data::size_type end, function<X (data::size_type)> f)
         : cross (begin, end, 1, std::move (f)) {}
 
     template <std::default_initializable X>
-    cross<X>::cross (size_t begin, size_t end, size_t interval, function<X (size_t)> f)
+    cross<X>::cross (data::size_type begin, data::size_type end, data::size_type interval, function<X (data::size_type)> f)
         : vector ()
     {
         if (interval == 0)
@@ -231,18 +231,18 @@ namespace data {
         if (begin >= end)
             return;
 
-        const size_t size = 1 + (end - 1 - begin) / interval;
+        const data::size_type size = 1 + (end - 1 - begin) / interval;
 
         vector::resize (size);
 
-        for (size_t i = 0, j = begin; i < size; ++i, j += interval)
+        for (data::size_type i = 0, j = begin; i < size; ++i, j += interval)
             vector::operator[] (i) = f (j);
     }
 
     template<std::default_initializable X>
     template<class list>
     requires (Sequence<list> && ImplicitlyConvertible<first_return_type<list>, X>) ||
-        (ConstIterable<list> && ImplicitlyConvertible<decltype (*std::begin(std::declval<const list &> ())), X>)
+        (ConstIterable<list> && ImplicitlyConvertible<decltype (*std::begin (std::declval<const list &> ())), X>)
     cross<X> cross<X>::from (const list &l) {
         vector v;
 
@@ -270,7 +270,7 @@ namespace data {
         ImplicitlyConvertible<std::invoke_result_t<F &, first_return_type<list>>, X>) ||
         (ConstIterable<list> &&
         std::invocable<F &, decltype (*std::begin(std::declval<const list &>()))> &&
-        ImplicitlyConvertible<std::invoke_result_t<F &, decltype (*std::begin(std::declval<const list &>()))>, X>)
+        ImplicitlyConvertible<std::invoke_result_t<F &, decltype (*std::begin (std::declval<const list &> ()))>, X>)
     cross<X> cross<X>::lift (F&& f, const list& l) {
 
         vector v;

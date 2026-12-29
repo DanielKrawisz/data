@@ -18,7 +18,7 @@ namespace NTL {
     using data::negativity;
     using data::endian;
     using data::slice;
-    using std::size_t;
+    using data::size_type;
     using data::byte_slice;
     using data::Same;
     using data::dec_uint;
@@ -98,10 +98,10 @@ namespace NTL {
     template <negativity neg, data::hex_case cc>
     void conv (hex::integer<neg, cc> &x, const ZZ &);
 
-    template <endian Order, class T, size_t n_bits, align Align>
+    template <endian Order, class T, size_type n_bits, align Align>
     void conv (ZZ &, const endian_arithmetic<Order, T, n_bits, Align> &);
 
-    template <endian Order, class T, size_t n_bits, align Align>
+    template <endian Order, class T, size_type n_bits, align Align>
     void conv (endian_arithmetic<Order, T, n_bits, Align> &, const ZZ &);
 
     template <endian r, negativity neg, Word word>
@@ -110,17 +110,17 @@ namespace NTL {
     template <endian r, negativity neg, Word word>
     void conv (const Z_bytes<r, neg, word> &, const ZZ &x);
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     void conv (ZZ &x, const bounded<is_signed, r, size, word> &);
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     void conv (bounded<is_signed, r, size, word> &, const ZZ &);
 
     ZZ pow_mod (const ZZ &base, const ZZ &exp, const ZZ &mod);
 
     // the complement two's bit width of a ZZ
     // NTL has NumBits which only works for positive numbers.
-    size_t inline bit_width (const ZZ &x) {
+    size_type inline bit_width (const ZZ &x) {
         if (sign (x) >= 0) return NumBits (x) + 1;
         return NumBits (abs (x) - 1) + 1;
     }
@@ -143,7 +143,7 @@ namespace NTL {
         x = import_bin<word> (slice<const word> (u), r, endian::native, neg);
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     void inline conv (ZZ &x, const bounded<is_signed, r, size, word> &u) {
         x = import_bin<word> (
             slice<const word> (u), r, endian::native,
@@ -190,13 +190,13 @@ namespace NTL {
             negativity::twos);
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     void inline conv (bounded<is_signed, r, size, word> &x, const ZZ &u) {
         export_bin<word> (slice<word> (x), u, r, endian::native,
             is_signed ? negativity::twos : negativity::nones);
     }
 
-    template <endian Order, class T, size_t n_bits, align Align>
+    template <endian Order, class T, size_type n_bits, align Align>
     void inline conv (ZZ &x, const endian_arithmetic<Order, T, n_bits, Align> &u) {
         x = import_bin<data::byte> (
             slice<const data::byte> (u),
@@ -205,7 +205,7 @@ namespace NTL {
             std::signed_integral<T> ? negativity::twos : negativity::nones);
     }
 
-    template <endian Order, class T, size_t n_bits, align Align>
+    template <endian Order, class T, size_type n_bits, align Align>
     void inline conv (endian_arithmetic<Order, T, n_bits, Align> &x, const ZZ &u) {
         export_bin<data::byte> (slice<data::byte> (x), u, Order,
             endian::native, // this value doesn't matter since we're using bytes
@@ -216,9 +216,9 @@ namespace NTL {
 
     template <endian r, negativity neg, Word word>
     void conv (Z_bytes<r, neg, word> &result, const ZZ &x) {
-        constexpr size_t word_bits = sizeof (word) * CHAR_BIT;
+        constexpr size_type word_bits = sizeof (word) * CHAR_BIT;
 
-        size_t result_size;
+        size_type result_size;
 
         if (x == 0) result_size = 0;
         else {
@@ -253,9 +253,9 @@ namespace NTL {
             ? input.back ()
             : input.front ();
 
-        constexpr size_t bytes = sizeof (U);
+        constexpr size_type bytes = sizeof (U);
 
-        const size_t byte_index = byte_order == endian::little
+        const size_type byte_index = byte_order == endian::little
             ? bytes - 1
             : 0;
 
@@ -294,9 +294,9 @@ namespace NTL {
 
         // switch everything to little endian.
         if (word_order == endian::little)
-            for (size_t i = 0; i < input.size (); ++i)
+            for (size_type i = 0; i < input.size (); ++i)
                 bytes[i] = input[i];
-        else for (size_t i = 0; i < input.size (); ++i)
+        else for (size_type i = 0; i < input.size (); ++i)
                 bytes[i] = input[input.size () - i - 1];
 
         // first convert to native endian.
@@ -356,12 +356,12 @@ namespace NTL {
         if (neg == negativity::nones && sign < 0)
             throw data::exception {} << "negative value";
 
-        constexpr size_t word_bits = sizeof (U) * CHAR_BIT;
+        constexpr size_type word_bits = sizeof (U) * CHAR_BIT;
 
-        const size_t capacity = output.size () * word_bits;
+        const size_type capacity = output.size () * word_bits;
 
         // Determine that the minimal size is enough given the buffer.
-        size_t required = sign == 0 ? 0:
+        size_type required = sign == 0 ? 0:
             neg == negativity::nones
                 ? NumBits (x)
                 : bit_width (x);
@@ -378,7 +378,7 @@ namespace NTL {
 
         {
             auto *output_bytes = reinterpret_cast<unsigned char *> (output.data ());
-            const size_t nbytes = output.size () * sizeof (U);
+            const size_type nbytes = output.size () * sizeof (U);
 
             std::fill (output_bytes, output_bytes + nbytes, 0);
 

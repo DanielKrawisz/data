@@ -174,7 +174,7 @@ namespace data::math {
 namespace data {
     // we don't use all the cardinal numbers because
     // infinite is as big as we can get for now. 
-    using cardinality = math::unsigned_limit<size_t>;
+    using cardinality = math::unsigned_limit<size_type>;
 }
 
 namespace data::math {

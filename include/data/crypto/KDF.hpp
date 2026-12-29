@@ -20,7 +20,7 @@ namespace data::crypto {
     concept KDF =
         XOF<kdf> &&
         requires {
-            { kdf::strength } -> std::convertible_to<const size_t&>;
+            { kdf::strength } -> std::convertible_to<const size_type&>;
         };
 }
 

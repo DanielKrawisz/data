@@ -11,7 +11,7 @@ namespace data {
     template <Copyable value> struct linked_tree;
     
     template <typename value> bool empty (linked_tree<value> x);
-    template <typename value> size_t size (linked_tree<value> x);
+    template <typename value> size_type size (linked_tree<value> x);
 
     template <typename V, std::equality_comparable_with<V> X>
     bool operator == (const linked_tree<V> &, const linked_tree<X> &);
@@ -29,7 +29,7 @@ namespace data {
         linked_tree right () const;
         
         bool contains (inserted<value> v) const;
-        size_t size () const;
+        size_type size () const;
         
         bool valid () const {
             return Size == 0 || (data::valid (root ()) && left ().valid () && right ().valid ());
@@ -48,7 +48,7 @@ namespace data {
         std::ostream &write (std::ostream &o) const;
 
         next Node;
-        size_t Size;
+        size_type Size;
     };
 
     template <typename value> 
@@ -62,7 +62,7 @@ namespace data {
     }
 
     template <typename value> 
-    size_t inline size (linked_tree<value> x) {
+    size_type inline size (linked_tree<value> x) {
         return x.size ();
     }
     
@@ -102,7 +102,7 @@ namespace data {
     }
     
     template <Copyable value>
-    inline size_t linked_tree<value>::size () const {
+    inline size_type linked_tree<value>::size () const {
         return Size;
     }
     

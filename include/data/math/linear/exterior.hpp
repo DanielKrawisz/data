@@ -13,48 +13,48 @@
 namespace data::math {
 
     // the exterior algebra comprises scalars, vectors, asymmetric 2-tensors, etc.
-    template <Ring X, size_t dim, size_t order> requires (order <= dim) struct exterior;
+    template <Ring X, size_type dim, size_type order> requires (order <= dim) struct exterior;
 
     // negate
-    template <Ring X, size_t dim, size_t u>
+    template <Ring X, size_type dim, size_type u>
     exterior<X, dim, u> operator - (const exterior<X, dim, u> &);
 
     // scalar multiplication
-    template <Ring X, size_t dim, size_t u>
+    template <Ring X, size_type dim, size_type u>
     exterior<X, dim, u> operator * (const exterior<X, dim, u> &, const X &);
 
-    template <Ring X, size_t dim, size_t u>
+    template <Ring X, size_type dim, size_type u>
     exterior<X, dim, u> operator * (const X &, const exterior<X, dim, u> &);
 
     // addition
-    template <Ring X, size_t dim, size_t u>
+    template <Ring X, size_type dim, size_type u>
     exterior<X, dim, u> operator + (const exterior<X, dim, u> &, const exterior<X, dim, u> &);
 
-    template <Ring X, size_t dim, size_t u>
+    template <Ring X, size_type dim, size_type u>
     exterior<X, dim, u> operator - (const exterior<X, dim, u> &, const exterior<X, dim, u> &);
 
     // exterior product
-    template <Ring X, size_t dim, size_t A, size_t B> requires (A + B <= dim)
+    template <Ring X, size_type dim, size_type A, size_type B> requires (A + B <= dim)
     exterior<X, dim, A + B> operator ^ (const exterior<X, dim, A> &, const exterior<X, dim, B> &);
 
     // Hodge star
-    template <Ring X, size_t dim, size_t order>
+    template <Ring X, size_type dim, size_type order>
     requires requires (const X &x, const X &y) {
         {x * inner (x, y)};
     } exterior<X, dim, dim - order> operator * (const exterior<X, dim, order> &);
 
-    template <Ring X, size_t dim, size_t order>
+    template <Ring X, size_type dim, size_type order>
     X contract (const exterior<X, dim, order> &, const exterior<X, dim, dim - order> &);
 
     // generate a matrix that projects onto the subspace defined by the exterior object.
     // the second exterior object is left unchanged.
-    template <Field X, size_t dim, size_t order>
+    template <Field X, size_type dim, size_type order>
     matrix<X, dim, dim> projector (const exterior<X, dim, order> &a, const exterior<X, dim, dim - order> &b);
 
-    template <Field X, size_t dim, size_t order>
+    template <Field X, size_type dim, size_type order>
     exterior<X, dim, order> antisymetrize (tensor<X, dim, order>);
 
-    template <Ring X, size_t dim, size_t order>
+    template <Ring X, size_type dim, size_type order>
     requires requires (std::ostream &o, const X &x) {
         { o << x };
     } std::ostream &operator << (std::ostream &o, const exterior<X, dim, order> &x);
@@ -62,7 +62,7 @@ namespace data::math {
 
 namespace data::math::def {
     // this turns exterior objects into additive groups.
-    template <Ring X, size_t dim, size_t order>
+    template <Ring X, size_type dim, size_type order>
     struct inverse<plus<exterior<X, dim, order>>, exterior<X, dim, order>> {
         exterior<X, dim, order> operator () (const exterior<X, dim, order> &a, const exterior<X, dim, order> &b) const {
             return b - a;
@@ -70,7 +70,7 @@ namespace data::math::def {
     };
 
     // this means that an inner product is automatically defined on exterior objects.
-    template <Ring X, size_t dim, size_t order>
+    template <Ring X, size_type dim, size_type order>
     struct conjugate<exterior<X, dim, order>> {
         exterior<X, dim, dim - order> operator () (const exterior<X, dim, order> &x) const {
             return *x;
@@ -81,28 +81,28 @@ namespace data::math::def {
 namespace data::math {
 
     // TODO an exterior<x, dim, order> object should extend symmetric_tensor<X, dim + order - 1, order>.
-    template <Ring X, size_t dim, size_t order> requires (order <= dim) struct symmetric_tensor;
+    template <Ring X, size_type dim, size_type order> requires (order <= dim) struct symmetric_tensor;
 
     // specialization for scalar type.
-    template <Ring X, size_t dim> struct exterior<X, dim, 0> : array<X> {
+    template <Ring X, size_type dim> struct exterior<X, dim, 0> : array<X> {
         using array<X>::array;
         exterior (const array<X> &x) : array<X> {x} {}
         exterior (array<X> &&x): array<X> {x} {}
     };
 
     // specialization for vector type.
-    template <Ring X, size_t dim> struct exterior<X, dim, 1> : array<X, dim> {
+    template <Ring X, size_type dim> struct exterior<X, dim, 1> : array<X, dim> {
         using array<X, dim>::array;
         exterior (const array<X, dim> &x) : array<X, dim> {x} {}
         exterior (array<X, dim> &&x): array<X, dim> {x} {}
     };
 
     namespace {
-        template<class X, size_t dim, size_t order, size_t... Is>
+        template<class X, size_type dim, size_type order, size_type... Is>
         auto make_exterior_tuple (std::index_sequence<Is...>) ->
             std::tuple<exterior<X, dim - Is - 1, order - 1>...>;
 
-        template <Ring X, size_t dim, size_t order> struct exterior_parent {
+        template <Ring X, size_type dim, size_type order> struct exterior_parent {
             using type = decltype (make_exterior_tuple<X, dim, order> (std::make_index_sequence<dim - order + 1> {}));
         };
 
@@ -117,7 +117,7 @@ namespace data::math {
         template <typename X> std::ostream &operator << (std::ostream &o, exterior_accessor<X> x);
     }
 
-    template <Ring X, size_t dim, size_t order> requires (order <= dim)
+    template <Ring X, size_type dim, size_type order> requires (order <= dim)
     struct exterior : exterior_parent<X, dim, order>::type {
         using parent = exterior_parent<X, dim, order>::type;
         using parent::tuple;
@@ -126,11 +126,11 @@ namespace data::math {
 
         // access an element as if it were a tensor.
 
-        // all arguments must be size_t.
+        // all arguments must be size_type.
         template <typename ...sizes> requires (order == sizeof... (sizes))
         constexpr X operator [] (sizes... indices) const;
 
-        // all arguments must be size_t.
+        // all arguments must be size_type.
         template <typename ...sizes> requires (order == sizeof... (sizes))
         constexpr exterior_accessor<X> operator [] (sizes... indices);
 
@@ -151,7 +151,7 @@ namespace data::math {
 
     };
 
-    template <Ring X, size_t dim, size_t order>
+    template <Ring X, size_type dim, size_type order>
     requires requires (std::ostream &o, const X &x) {
         { o << x };
     } std::ostream &operator << (std::ostream &o, const exterior<X, dim, order> &x) {
@@ -172,12 +172,12 @@ namespace data::math {
         }
     }
 
-    template <Ring X, size_t dim, size_t order>
+    template <Ring X, size_type dim, size_type order>
     exterior<X, dim, order> inline operator - (const exterior<X, dim, order> &a, const exterior<X, dim, order> &b) {
         return a + -b;
     }
 
-    template <Ring X, size_t dim, size_t order>
+    template <Ring X, size_type dim, size_type order>
     exterior<X, dim, order> operator - (const exterior<X, dim, order> &x) {
         if constexpr (order == 0) {
             return exterior<X, dim, order> {-x.Value};
@@ -238,7 +238,7 @@ namespace data::math {
         }
     }
 
-    template <Ring X, size_t dim, size_t order> requires (order <= dim)
+    template <Ring X, size_type dim, size_type order> requires (order <= dim)
     template <bool is_const, typename val, typename ex>
     struct exterior<X, dim, order>::it {
         using value_type = val;
@@ -269,15 +269,15 @@ namespace data::math {
         // the end value
         it (): Exterior {nullptr}, Indices {} {}
 
-        it (ex e): Exterior {e}, Indices {list<stack<size_t>> (sublists<size_t> {range<size_t> (0, dim - 1), order})} {}
+        it (ex e): Exterior {e}, Indices {list<stack<size_type>> (sublists<size_type> {range<size_type> (0, dim - 1), order})} {}
 
     private:
         ex Exterior;
-        list<stack<size_t>> Indices;
+        list<stack<size_type>> Indices;
     };
 
     // scalar multiplication
-    template <Ring X, size_t dim, size_t u>
+    template <Ring X, size_type dim, size_type u>
     exterior<X, dim, u> operator * (const exterior<X, dim, u> &a, const X &b) {
         exterior<X, dim, u> result;
         auto ai = a.begin ();
@@ -289,7 +289,7 @@ namespace data::math {
     }
 
     // addition
-    template <Ring X, size_t dim, size_t u>
+    template <Ring X, size_type dim, size_type u>
     exterior<X, dim, u> operator + (const exterior<X, dim, u> &a, const exterior<X, dim, u> &b) {
         exterior<X, dim, u> result;
         auto ai = a.begin ();
@@ -305,46 +305,46 @@ namespace data::math {
 
     namespace {
 
-        // we ensure that there are at least 2 arguments of size_t here but
+        // we ensure that there are at least 2 arguments of size_type here but
         // that is necessarily true anyway since we have a special case for
         // exterior orders 0 and 1. Self can be either a const reference or
         // a reference to an exterior object.
         // result will be either the field element of the exterior object or
         // an exterior_accessor.
-        template <size_t order, class Self, class... Sizes>
-        constexpr auto access_exterior (Self &&self, size_t a, size_t b, Sizes... sizes);
+        template <size_type order, class Self, class... Sizes>
+        constexpr auto access_exterior (Self &&self, size_type a, size_type b, Sizes... sizes);
     }
 
-    // all arguments must be size_t.
-    template <Ring X, size_t dim, size_t order> requires (order <= dim)
+    // all arguments must be size_type.
+    template <Ring X, size_type dim, size_type order> requires (order <= dim)
     template <typename ...sizes> requires (order == sizeof... (sizes))
     constexpr X inline exterior<X, dim, order>::operator [] (sizes... indices) const {
         return access_exterior<order> (*this, indices...);
     }
 
-    // all arguments must be size_t.
-    template <Ring X, size_t dim, size_t order> requires (order <= dim)
+    // all arguments must be size_type.
+    template <Ring X, size_type dim, size_type order> requires (order <= dim)
     template <typename ...sizes> requires (order == sizeof... (sizes))
     constexpr exterior_accessor<X> inline exterior<X, dim, order>::operator [] (sizes... indices) {
         return access_exterior<order> (*this, indices...);
     }
 
-    template <Ring X, size_t dim, size_t order> requires (order <= dim)
+    template <Ring X, size_type dim, size_type order> requires (order <= dim)
     exterior<X, dim, order>::iterator inline exterior<X, dim, order>::begin () {
         return iterator {this};
     }
 
-    template <Ring X, size_t dim, size_t order> requires (order <= dim)
+    template <Ring X, size_type dim, size_type order> requires (order <= dim)
     exterior<X, dim, order>::iterator inline exterior<X, dim, order>::end () {
         return iterator {};
     }
 
-    template <Ring X, size_t dim, size_t order> requires (order <= dim)
+    template <Ring X, size_type dim, size_type order> requires (order <= dim)
     exterior<X, dim, order>::const_iterator inline exterior<X, dim, order>::begin () const {
         return const_iterator {this};
     }
 
-    template <Ring X, size_t dim, size_t order> requires (order <= dim)
+    template <Ring X, size_type dim, size_type order> requires (order <= dim)
     exterior<X, dim, order>::const_iterator inline exterior<X, dim, order>::end () const {
         return const_iterator {};
     }
@@ -352,21 +352,21 @@ namespace data::math {
     namespace {
 
         // x can be either a const exterior & or an exterior &.
-        template <size_t order, class Self>
-        decltype (auto) exterior_get (Self &&x, slice<size_t> indices, size_t subtract = 0);
+        template <size_type order, class Self>
+        decltype (auto) exterior_get (Self &&x, slice<size_type> indices, size_type subtract = 0);
 
-        template <size_t order, class Self, class F>
+        template <size_type order, class Self, class F>
         void for_each (Self &&x, F &&f);
 
         template <typename it, typename sen>
         constexpr sign bubble_sort_with_signature (it begin, sen end);
 
-        // we ensure that there are at least 2 arguments of size_t here but
+        // we ensure that there are at least 2 arguments of size_type here but
         // that is necessarily true anyway since we have a special case for
         // exterior orders 0 and 1.
-        template <size_t order, class Self, class... Sizes>
-        constexpr auto access_exterior (Self &&self, size_t a, size_t b, Sizes... sizes) {
-            cross<size_t> indices {a, b, static_cast<size_t> (sizes)...};
+        template <size_type order, class Self, class... Sizes>
+        constexpr auto access_exterior (Self &&self, size_type a, size_type b, Sizes... sizes) {
+            cross<size_type> indices {a, b, static_cast<size_type> (sizes)...};
             sign signature = bubble_sort_with_signature (indices.begin (), indices.end ());
             // check for any duplicate indices.
             // we know we have at least two indices, so this will work.
@@ -387,31 +387,31 @@ namespace data::math {
             }
         }
 
-        bool is_sorted (slice<size_t>);
+        bool is_sorted (slice<size_type>);
 
-        template <std::size_t... I> decltype (auto) inline get_element (auto &&x, std::index_sequence<I...>) {
+        template <size_type... I> decltype (auto) inline get_element (auto &&x, std::index_sequence<I...>) {
             return std::forward<decltype (x)> (x)[I...];
         }
 
-        list<size_t> complement (list<size_t> whole, list<size_t> part);
+        list<size_type> complement (list<size_type> whole, list<size_type> part);
 
     }
 
-    template <Ring X, size_t dim, size_t order> requires (order <= dim)
+    template <Ring X, size_type dim, size_type order> requires (order <= dim)
     template <bool is_const, typename val, typename ex>
     exterior<X, dim, order>::it<is_const, val, ex>::value_type inline
     &exterior<X, dim, order>::it<is_const, val, ex>::operator * () const {
-        cross<size_t> indices = cross<size_t>::from (first (Indices));
+        cross<size_type> indices = cross<size_type>::from (first (Indices));
         return exterior_get<order> (*Exterior, indices);
     }
 
-    template <Ring X, size_t dim, size_t order>
+    template <Ring X, size_type dim, size_type order>
     X inline contract (const exterior<X, dim, order> &a, const exterior<X, dim, dim - order> &b) {
         return get_element (a ^ b, std::make_index_sequence<order> {});
     }
 
     // exterior product
-    template <Ring X, size_t dim, size_t A, size_t B> requires (A + B <= dim)
+    template <Ring X, size_type dim, size_type A, size_type B> requires (A + B <= dim)
     exterior<X, dim, A + B> operator ^ (const exterior<X, dim, A> &a, const exterior<X, dim, B> &b) {
         if constexpr (A == 0) {
             return b * a[];
@@ -437,17 +437,17 @@ namespace data::math {
         exterior<X, dim, A + B> result;
         auto ri = result.begin ();
 
-        sublists<size_t> subs {range<size_t> (0, dim - 1), A + B};
+        sublists<size_type> subs {range<size_type> (0, dim - 1), A + B};
         for (auto sub = subs.begin (); sub != subs.end (); sub++) {
-            permutations<size_t> perms {cross<size_t> (*sub)};
+            permutations<size_type> perms {cross<size_type> (*sub)};
             for (auto p = perms.begin (); p != perms.end (); p++) {
                 // if the first A elements of p are sorted and the last B elements of p are sorted
-                if (!is_sorted (slice<size_t> {p->data (), A}) ||
-                    !is_sorted (slice<size_t> {p->data () + A, B})) continue;
+                if (!is_sorted (slice<size_type> {p->data (), A}) ||
+                    !is_sorted (slice<size_type> {p->data () + A, B})) continue;
 
                 *ri += exterior_get<B> (
-                    exterior_get<A> (outer, slice<size_t> {p->data (), A}),
-                    slice<size_t> {p->data (), A + B}, A);
+                    exterior_get<A> (outer, slice<size_type> {p->data (), A}),
+                    slice<size_type> {p->data (), A + B}, A);
             }
             ri++;
         }
@@ -455,15 +455,15 @@ namespace data::math {
         return result;
     }
 
-    template <Ring X, size_t dim, size_t order>
+    template <Ring X, size_type dim, size_type order>
     requires requires (const X &x, const X &y) {
         {x * inner (x, y)};
     } exterior<X, dim, dim - order> operator * (const exterior<X, dim, order> &x) {
         exterior<X, dim, dim - order> result;
-        list<size_t> dims = range<size_t> (0, dim - 1);
-        for (const auto &sub : sublists<size_t> {dims, dim - order}) {
-            cross<size_t> result_indices {sub};
-            cross<size_t> input_indices {complement (dims, sub)};
+        list<size_type> dims = range<size_type> (0, dim - 1);
+        for (const auto &sub : sublists<size_type> {dims, dim - order}) {
+            cross<size_type> result_indices {sub};
+            cross<size_type> input_indices {complement (dims, sub)};
             exterior_get<dim - order> (result, result_indices) = exterior_get<order> (x, input_indices);
         }
 
@@ -472,8 +472,8 @@ namespace data::math {
 
     namespace {
 
-        template <size_t order, class Self>
-        decltype (auto) exterior_get (Self &&x, slice<size_t> indices, size_t subtract) {
+        template <size_type order, class Self>
+        decltype (auto) exterior_get (Self &&x, slice<size_type> indices, size_type subtract) {
             if constexpr (order == 0)
                 return x[];
             else if constexpr (order == 1)
@@ -514,7 +514,7 @@ namespace data::math {
             }
         }
 
-        bool is_sorted (slice<size_t> x) {
+        bool is_sorted (slice<size_type> x) {
             if (x.size () < 2) return true;
             auto i = x.begin ();
             auto last = *i;
@@ -525,7 +525,7 @@ namespace data::math {
             return true;
         }
 
-        template <size_t order, class Self, class F>
+        template <size_type order, class Self, class F>
         void for_each (Self &&x, F &&f) {
             if constexpr (order == 0) {
                 f (x[]);

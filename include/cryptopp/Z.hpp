@@ -18,7 +18,7 @@ namespace CryptoPP {
     using data::negativity;
     using data::endian;
     using data::slice;
-    using std::size_t;
+    using data::size_type;
     using data::byte_slice;
     using data::Same;
 
@@ -41,7 +41,7 @@ namespace CryptoPP {
 
         template <std::integral I> Z (I u);
 
-        template <data::endian Order, class T, std::size_t n_bits, align Align>
+        template <data::endian Order, class T, size_type n_bits, align Align>
         Z (endian_arithmetic<Order, T, n_bits, Align> &u);
 
         Z (const dec_int &u);
@@ -52,7 +52,7 @@ namespace CryptoPP {
         template <endian r, negativity c, Word word>
         explicit Z (const Z_bytes<r, c, word> &u);
 
-        template <bool is_signed, endian r, size_t size, Word word>
+        template <bool is_signed, endian r, size_type size, Word word>
         explicit Z (const bounded<is_signed, r, size, word> &u);
 
         template <std::integral I>
@@ -62,16 +62,16 @@ namespace CryptoPP {
 
         explicit operator dec_int () const;
 
-        template <data::endian Order, class T, std::size_t n_bits, align Align>
+        template <data::endian Order, class T, size_type n_bits, align Align>
         explicit Z (const endian_arithmetic<Order, T, n_bits, Align> &x);
 
-        template <data::endian Order, class T, std::size_t n_bits, align Align>
+        template <data::endian Order, class T, size_type n_bits, align Align>
         explicit operator endian_arithmetic<Order, T, n_bits, Align> () const;
 
         template <endian r, negativity c, Word word>
         explicit operator Z_bytes<r, c, word> () const;
 
-        template <bool is_signed, endian r, size_t size, Word word>
+        template <bool is_signed, endian r, size_type size, Word word>
         explicit operator bounded<is_signed, r, size, word> () const;
 
         template <negativity neg, data::hex_case zz> explicit operator hex::integer<neg, zz> () const;
@@ -140,7 +140,7 @@ namespace CryptoPP {
 
     template <std::integral I> inline Z::Z (I u): Z {convert<Z> (u)} {}
 
-    template <data::endian Order, class T, std::size_t n_bits, align Align>
+    template <data::endian Order, class T, size_type n_bits, align Align>
     inline Z::Z (endian_arithmetic<Order, T, n_bits, Align> &u): Z {convert<Z> (u)} {}
 
     inline Z::Z (const dec_int &u): Z {convert<Z> (u)} {}
@@ -155,7 +155,7 @@ namespace CryptoPP {
     template <endian r, negativity c, Word word>
     inline Z::Z (const Z_bytes<r, c, word> &u): Z {convert<Z> (u)} {}
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     inline Z::Z (const bounded<is_signed, r, size, word> &u): Z {convert<Z> (u)} {}
 
     template <std::integral I>
@@ -167,10 +167,10 @@ namespace CryptoPP {
         return convert<dec_int> (*this);
     }
 
-    template <data::endian Order, class T, std::size_t n_bits, align Align>
+    template <data::endian Order, class T, size_type n_bits, align Align>
     inline Z::Z (const endian_arithmetic<Order, T, n_bits, Align> &x): Z {convert<Z> (x)} {}
 
-    template <data::endian Order, class T, std::size_t n_bits, align Align>
+    template <data::endian Order, class T, size_type n_bits, align Align>
     inline Z::operator endian_arithmetic<Order, T, n_bits, Align> () const {
         return convert<endian_arithmetic<Order, T, n_bits, Align>> (*this);
     }
@@ -180,7 +180,7 @@ namespace CryptoPP {
         return convert<Z_bytes<r, c, word>> (*this);
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     inline Z::operator bounded<is_signed, r, size, word> () const {
         return convert<bounded<is_signed, r, size, word>> (*this);
     }
@@ -204,13 +204,13 @@ namespace CryptoPP {
         return z;
     }
 
-    Z inline operator << (const Z &x, size_t n) {
+    Z inline operator << (const Z &x, size_type n) {
         Z result {x};
         result.CryptoPP::Integer::operator <<= (n);
         return result;
     }
 
-    Z inline &operator <<= (Z &x, size_t n) {
+    Z inline &operator <<= (Z &x, size_type n) {
         x.CryptoPP::Integer::operator <<= (n);
         return x;
     }
@@ -316,13 +316,13 @@ namespace data::math::def {
         return x;
     }
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     CryptoPP::Z inline convert<CryptoPP::Z, endian_arithmetic<Order, T, n_bits, Align>>::operator () (const endian_arithmetic<Order, T, n_bits, Align> &u) const {
         return CryptoPP::Z {CryptoPP::import_bin (slice<const byte> (u.data (), sizeof (T)), Order, endian::native,
             std::unsigned_integral<T> ? negativity::nones : negativity::twos)};
     }
 
-    template <data::endian Order, class T, std::size_t n_bits, alignment Align>
+    template <data::endian Order, class T, size_type n_bits, alignment Align>
     endian_arithmetic<Order, T, n_bits, Align> inline convert<endian_arithmetic<Order, T, n_bits, Align>, CryptoPP::Z>::operator () (const CryptoPP::Z &u) const {
         endian_arithmetic<Order, T, n_bits, Align> x;
         CryptoPP::export_bin (slice<byte> {x.data (), sizeof (T)}, u, Order, endian::native,
@@ -339,9 +339,9 @@ namespace data::math::def {
         if (data::is_zero (u))
             return number::Z_bytes<r, neg, word> {};
 
-        size_t new_size;
-        size_t bit_width = data::bit_width (u);
-        constexpr const size_t word_bits = sizeof (word) * CHAR_BIT;
+        size_type new_size;
+        size_type bit_width = data::bit_width (u);
+        constexpr const size_type word_bits = sizeof (word) * CHAR_BIT;
 
         if constexpr (neg == negativity::nones) {
             new_size = (bit_width + word_bits - 2) / word_bits;
@@ -363,12 +363,12 @@ namespace data::math::def {
         return CryptoPP::Z {CryptoPP::import_bin (slice<const word> {u.data (), u.size ()}, r, endian::native, neg)};
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     CryptoPP::Z inline convert<CryptoPP::Z, number::bounded<is_signed, r, size, word>>::operator () (const number::bounded<is_signed, r, size, word> &u) const {
         return CryptoPP::Z {CryptoPP::import_bin (slice<const word> {u.data (), size}, r, endian::native, is_signed ? negativity::twos : negativity::nones)};
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     number::bounded<is_signed, r, size, word> convert<number::bounded<is_signed, r, size, word>, CryptoPP::Z>::operator () (const CryptoPP::Z &u) const {
         if constexpr (!is_signed)
             if (data::is_negative (u)) throw exception {} << "try to convert negative integer " << u << " to unsigned type";
@@ -506,12 +506,12 @@ namespace CryptoPP {
         return data::divmod (a, data::math::nonzero<Z> {b}).Remainder;
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     bool inline operator == (const Z &a, const bounded<is_signed, r, size, word> &b) {
         return a == Z (b);
     }
 
-    template <bool is_signed, endian r, size_t size, Word word>
+    template <bool is_signed, endian r, size_type size, Word word>
     std::strong_ordering inline operator <=> (const Z &a, const bounded<is_signed, r, size, word> &b) {
         return a <=> Z (b);
     }

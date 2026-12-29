@@ -18,7 +18,7 @@ namespace CryptoPP {
         return std::strong_ordering::equal;
     }
 
-    Z &operator >>= (Z &z, size_t n) {
+    Z &operator >>= (Z &z, size_type n) {
         if (z.IsNegative ()) {
             Z result = ~z;
             result >>= n;
@@ -30,7 +30,7 @@ namespace CryptoPP {
         return z;
     }
 
-    Z operator >> (const Z &x, size_t n) {
+    Z operator >> (const Z &x, size_type n) {
         if (x.IsNegative ())
             return ~((~x) >> n);
 
@@ -82,7 +82,7 @@ namespace CryptoPP {
 
 namespace data::math::def {
 
-    size_t size_in_base<CryptoPP::Z, 2>::operator () (const CryptoPP::Z &x) {
+    size_type size_in_base<CryptoPP::Z, 2>::operator () (const CryptoPP::Z &x) {
         if (x.IsNegative ())
             return (-x - 1).BitCount () + 1;
 

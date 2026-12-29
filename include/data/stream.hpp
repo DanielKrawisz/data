@@ -16,7 +16,7 @@ namespace data {
 
     template <std::integral word>
     struct writer {
-        virtual void write (const word *, size_t size) = 0;
+        virtual void write (const word *, size_type size) = 0;
         virtual ~writer () noexcept (false) {}
     };
 
@@ -39,8 +39,8 @@ namespace data {
 
     template <std::integral word>
     struct reader {
-        virtual void read (word *, size_t size) = 0;
-        virtual void skip (size_t size) = 0;
+        virtual void read (word *, size_type size) = 0;
+        virtual void skip (size_type size) = 0;
         virtual ~reader () noexcept (false) {}
     };
     
@@ -115,8 +115,8 @@ namespace data {
 
         iterator_writer (it b, it e) : Begin {b}, End {e} {}
 
-        void write (const word *b, size_t size) final override {
-            for (size_t i = 0; i < size; i++) {
+        void write (const word *b, size_type size) final override {
+            for (size_type i = 0; i < size; i++) {
                 if (Begin == End) throw end_of_stream {};
                 *Begin = b[i];
                 ++Begin;
@@ -140,7 +140,7 @@ namespace data {
             return Begin == End;
         }
 
-        void read (word *b, size_t size) final override {
+        void read (word *b, size_type size) final override {
             for (int i = 0; i < size; i++) {
                 if (empty ()) throw end_of_stream {};
                 b[i] = *Begin;
@@ -148,7 +148,7 @@ namespace data {
             }
         }
 
-        void skip (size_t size) final override {
+        void skip (size_type size) final override {
             if (Begin + size > End) throw end_of_stream {};
             Begin += size;
         }

@@ -21,7 +21,7 @@
 
 namespace data::math::number {
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr bounded<false, r, size, word>::bounded (string_view x) {
 
         if consteval {
@@ -43,7 +43,7 @@ namespace data::math::number {
         }
     }
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     constexpr bounded<true, r, size, word>::bounded (string_view x) {
         if consteval {
             if (encoding::signed_decimal::valid (x)) {
@@ -77,7 +77,7 @@ namespace data::math::number {
         }
     }
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     std::istream &operator >> (std::istream &i, bounded<true, r, size, word> &z) {
         encoding::integer::string x;
         i >> x;
@@ -85,7 +85,7 @@ namespace data::math::number {
         return i;
     }
 
-    template <endian r, size_t size, Word word>
+    template <endian r, size_type size, Word word>
     std::istream &operator >> (std::istream &i, bounded<false, r, size, word> &n) {
         encoding::natural::string x;
         i >> x;
@@ -95,32 +95,32 @@ namespace data::math::number {
 }
 
 namespace data::math::def {
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     constexpr division<ubound<r, x, word>, ubound<r, x, word>> inline divmod<ubound<r, x, word>, ubound<r, x, word>>::operator ()
         (const ubound<r, x, word> &v, const nonzero<ubound<r, x, word>> &z) {
         return number::divmod (v, z.Value);
     }
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     constexpr division<bound<r, x, word>, bound<r, x, word>> inline divmod<bound<r, x, word>, bound<r, x, word>>::operator ()
         (const bound<r, x, word> &v, const nonzero<bound<r, x, word>> &z) {
         return number::integer_divmod<number::TRUNCATE_TOWARD_ZERO> (v, z.Value);
     }
 
-    template <endian r, size_t x, Word word>
+    template <endian r, size_type x, Word word>
     constexpr division<ubound<r, x, word>, ubound<r, x, word>> inline divmod<bound<r, x, word>, ubound<r, x, word>>::operator ()
         (const bound<r, x, word> &v, const nonzero<ubound<r, x, word>> &z) {
         return number::divmod (ubound<r, x, word> (v), z.Value);
     }
 
-    template <bool a, endian r, size_t x, Word word>
+    template <bool a, endian r, size_type x, Word word>
     constexpr ubound<r, x, word> square_mod<nbound<a, r, x, word>, ubound<r, x, word>>::operator () (
         const nbound<a, r, x, word> &m,
         const nonzero<ubound<r, x, word>> &q) {
         return times_mod<nbound<a, r, x, word>, nbound<a, r, x, word>, ubound<r, x, word>> {} (m, m, q);
     }
 
-    template <bool a, bool b, endian r, size_t x, Word word>
+    template <bool a, bool b, endian r, size_type x, Word word>
     constexpr ubound<r, x, word> inline plus_mod<nbound<a, r, x, word>, nbound<b, r, x, word>, ubound<r, x, word>>::operator () (
         const nbound<a, r, x, word> &m,
         const nbound<b, r, x, word> &n,
@@ -129,7 +129,7 @@ namespace data::math::def {
             nbound<b, r, x + 1, word> (n)) % ubound<r, x + 1, word> (q.Value));
     }
 
-    template <bool a, bool b, endian r, size_t x, Word word>
+    template <bool a, bool b, endian r, size_type x, Word word>
     constexpr ubound<r, x, word> inline times_mod<nbound<a, r, x, word>, nbound<b, r, x, word>, ubound<r, x, word>>::operator () (
         const nbound<a, r, x, word> &m,
         const nbound<b, r, x, word> &n,

@@ -15,7 +15,7 @@
 
 namespace data::crypto {
 
-    template <Number nat, size_t bits>
+    template <Number nat, size_type bits>
     struct Rabin {
         using natural = nat;
 
@@ -82,8 +82,8 @@ namespace data::crypto {
             }
 
             friend random::source &operator >> (random::source &oo, secret &k) {
-                constexpr size_t p_size = bits / 2;
-                constexpr size_t q_size = even (bits) ? bits / 2 : bits / 2 + 1;
+                constexpr size_type p_size = bits / 2;
+                constexpr size_type q_size = even (bits) ? bits / 2 : bits / 2 + 1;
                 while (true) {
                     // generate two primes
                     k.P = generate_Blum_prime (oo, p_size);
@@ -108,12 +108,12 @@ namespace data::crypto {
             }
         };
 
-        static math::number::prime<natural> generate_Blum_prime (random::source &oo, size_t size);
+        static math::number::prime<natural> generate_Blum_prime (random::source &oo, size_type size);
 
         static secret generate_key (random::source &x);
     };
 
-    template <Number nat, size_t bits>
+    template <Number nat, size_type bits>
     struct RabinWilliams {
         using natural = nat;
 
@@ -122,8 +122,8 @@ namespace data::crypto {
 
         using signature = natural;
 
-        template <size_t size> static signature sign (const hash::digest<size> &, const secret &);
-        template <size_t size> static bool verify (const hash::digest<size> &, const pubkey &);
+        template <size_type size> static signature sign (const hash::digest<size> &, const secret &);
+        template <size_type size> static bool verify (const hash::digest<size> &, const pubkey &);
 
         struct pubkey {
             natural N;
@@ -145,22 +145,22 @@ namespace data::crypto {
         static secret generate_key (random::source &x);
     };
 
-    template <Number nat, size_t bits>
-    math::number::prime<nat> Rabin<nat, bits>::generate_Blum_prime (random::source &oo, size_t size) {
+    template <Number nat, size_type bits>
+    math::number::prime<nat> Rabin<nat, bits>::generate_Blum_prime (random::source &oo, size_type size) {
         while (true) {
             auto p = math::number::generate_random_prime<natural> (oo, size);
             if (p.Value % 4 == 3) return p;
         }
     }
 
-    template <Number nat, size_t bits>
+    template <Number nat, size_type bits>
     Rabin<nat, bits>::secret Rabin<nat, bits>::generate_key (random::source &x) {
         secret k;
         x >> k;
         return k;
     }
 
-    template <Number nat, size_t bits>
+    template <Number nat, size_type bits>
     bool Rabin<nat, bits>::secret::valid () const {
         if (!P.valid () || !Q.valid ()) return false;
 
@@ -188,20 +188,20 @@ namespace data::crypto {
         return difference > min_difference;
     }
 
-    template <Number nat, size_t bits>
+    template <Number nat, size_type bits>
     Rabin<nat, bits>::encrypted inline Rabin<nat, bits>::encrypt (const message &m, const pubkey &y) {
         return square_mod (m, y.N);
     }
 
-    template <Number nat, size_t bits>
+    template <Number nat, size_type bits>
     set<typename Rabin<nat, bits>::message> inline Rabin<nat, bits>::decrypt (const encrypted &c, const secret &y) {
         return y.decrypt (c);
     }
 
-    template <Number nat, size_t bits>
+    template <Number nat, size_type bits>
     RabinWilliams<nat, bits>::secret RabinWilliams<nat, bits>::generate_key (random::source &x) {
-        constexpr size_t p_size = (bits + 1) / 2;
-        constexpr size_t q_size = bits / 2;
+        constexpr size_type p_size = (bits + 1) / 2;
+        constexpr size_type q_size = bits / 2;
 
         natural p;
         natural q;
