@@ -284,11 +284,11 @@ namespace data {
     void test_complex_ring () {
 
         EXPECT_EQ (CR {}, CR {R {}});
-        EXPECT_EQ (CR {}, CR {0});
-        EXPECT_EQ (CR {0}, R {});
-        EXPECT_EQ (R {}, CR {0});
+        EXPECT_EQ (CR {}, CR (0));
+        EXPECT_EQ (CR (0), R {});
+        EXPECT_EQ (R {}, CR (0));
 
-        math::test_complex_whole<CR> (CR {0}, CR {1}, CR::I ());
+        math::test_complex_whole<CR> (CR (0), CR (1), CR::I ());
     }
 
     template <typename R, typename CR>
@@ -297,7 +297,7 @@ namespace data {
 
         test_complex_ring<R, CR> ();
 
-        math::test_round_fractional<CR> (CR {1});
+        math::test_round_fractional<CR> (CR (1));
         math::test_round_fractional<CR> (CR::I ());
     }
 
@@ -330,11 +330,11 @@ namespace data {
 
         EXPECT_EQ (HR {}, HR {R {}});
         EXPECT_EQ (HR {}, HR {CR {}});
-        EXPECT_EQ (HR {}, HR {0});
-        EXPECT_EQ (HR {0}, R {});
-        EXPECT_EQ (R {}, HR {0});
+        EXPECT_EQ (HR {}, HR (0));
+        EXPECT_EQ (HR (0), R {});
+        EXPECT_EQ (R {}, HR (0));
 
-        math::test_quaternion_whole<HR> (HR {0}, HR {1}, HR::I (), HR::J ());
+        math::test_quaternion_whole<HR> (HR (0), HR (1), HR::I (), HR::J ());
     }
 
     template <typename R, typename CR, typename HR>
@@ -359,7 +359,7 @@ namespace data {
 
         test_quaternionic_field<R, CR, HR> ();
 
-        math::test_round_fractional<HR> (HR {1});
+        math::test_round_fractional<HR> (HR (1));
         math::test_round_fractional<HR> (HR::I ());
         math::test_round_fractional<HR> (HR::J ());
     }
@@ -372,11 +372,11 @@ namespace data {
         EXPECT_EQ (OR {}, OR {HR {}});
         EXPECT_EQ (OR {}, OR {CR {}});
         EXPECT_EQ (OR {}, R {});
-        EXPECT_EQ (OR {}, OR {0});
-        EXPECT_EQ (OR {0}, R {0});
-        EXPECT_EQ (R {0}, OR {0});
+        EXPECT_EQ (OR {}, OR (0));
+        EXPECT_EQ (OR (0), R (0));
+        EXPECT_EQ (R (0), OR (0));
 
-        math::test_octonion_whole<OR> (OR {0}, OR {1}, OR::E1 (), OR::E2 (), OR::E4 ());
+        math::test_octonion_whole<OR> (OR (0), OR (1), OR::E1 (), OR::E2 (), OR::E4 ());
     }
 
     template <typename R, typename CR, typename HR, typename OR>
@@ -402,7 +402,7 @@ namespace data {
 
         test_octonionic_field<R, CR, HR, OR> ();
 
-        math::test_round_fractional<OR> (OR {1});
+        math::test_round_fractional<OR> (OR (1));
         math::test_round_fractional<OR> (OR::E1 ());
         math::test_round_fractional<OR> (OR::E2 ());
         math::test_round_fractional<OR> (OR::E3 ());

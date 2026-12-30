@@ -691,7 +691,7 @@ namespace data {
 
     TYPED_TEST (Naturals, DecrementZeroIsZero) {
         using N = typename TestFixture::N;
-        EXPECT_EQ (decrement (N {0}), N {0});
+        EXPECT_EQ (decrement (N (0)), N (0));
     }
 
     TYPED_TEST (Integers, DecrementZeroIsNegOne) {
@@ -886,29 +886,29 @@ namespace data {
     TYPED_TEST (IntegersTwos, BitWidth) {
         using Z = typename TestFixture::Z;
 
-        EXPECT_EQ (bit_width (Z {0}), 1);
-        EXPECT_EQ (bit_width (Z {1}), 2);
-        EXPECT_EQ (bit_width (Z {2}), 3);
-        EXPECT_EQ (bit_width (Z {3}), 3);
-        EXPECT_EQ (bit_width (Z {4}), 4);
-        EXPECT_EQ (bit_width (-Z {1}), 1);
-        EXPECT_EQ (bit_width (-Z {2}), 2);
-        EXPECT_EQ (bit_width (-Z {3}), 3);
-        EXPECT_EQ (bit_width (-Z {4}), 3);
+        EXPECT_EQ (bit_width (Z (0)), 1);
+        EXPECT_EQ (bit_width (Z (1)), 2);
+        EXPECT_EQ (bit_width (Z (2)), 3);
+        EXPECT_EQ (bit_width (Z (3)), 3);
+        EXPECT_EQ (bit_width (Z (4)), 4);
+        EXPECT_EQ (bit_width (-Z (1)), 1);
+        EXPECT_EQ (bit_width (-Z (2)), 2);
+        EXPECT_EQ (bit_width (-Z (3)), 3);
+        EXPECT_EQ (bit_width (-Z (4)), 3);
     }
 
     TYPED_TEST (IntegersBC, BitWidth) {
         using Z = typename TestFixture::Z;
 
-        EXPECT_EQ (bit_width (Z {0}), 1);
-        EXPECT_EQ (bit_width (Z {1}), 2);
-        EXPECT_EQ (bit_width (Z {2}), 3);
-        EXPECT_EQ (bit_width (Z {3}), 3);
-        EXPECT_EQ (bit_width (Z {4}), 4);
-        EXPECT_EQ (bit_width (-Z {1}), 2);
-        EXPECT_EQ (bit_width (-Z {2}), 3);
-        EXPECT_EQ (bit_width (-Z {3}), 3);
-        EXPECT_EQ (bit_width (-Z {4}), 4);
+        EXPECT_EQ (bit_width (Z (0)), 1);
+        EXPECT_EQ (bit_width (Z (1)), 2);
+        EXPECT_EQ (bit_width (Z (2)), 3);
+        EXPECT_EQ (bit_width (Z (3)), 3);
+        EXPECT_EQ (bit_width (Z (4)), 4);
+        EXPECT_EQ (bit_width (-Z (1)), 2);
+        EXPECT_EQ (bit_width (-Z (2)), 3);
+        EXPECT_EQ (bit_width (-Z (3)), 3);
+        EXPECT_EQ (bit_width (-Z (4)), 4);
     }
 
     // for all numbers, positive left shift is the

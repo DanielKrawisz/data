@@ -96,7 +96,7 @@ namespace data::math::def {
             return math::convert<Mod> (
                 data::mod (
                     data::plus (math::convert<innerMod> (data::mod (x, z)), math::convert<innerMod> (data::mod (y, z))),
-                    math::nonzero {math::convert<innerMod> (z.Value)}));
+                    math::nonzero (math::convert<innerMod> (z.Value))));
         }
     };
 
@@ -126,7 +126,7 @@ namespace data::math::def {
             return math::convert<Mod> (
                 data::mod (
                     data::minus (math::convert<innerMod> (data::mod (a, z)), math::convert<innerMod> (data::mod (b, z))),
-                           math::nonzero {math::convert<innerMod> (z.Value)}));
+                           math::nonzero (math::convert<innerMod> (z.Value))));
         }
     };
 
@@ -142,7 +142,7 @@ namespace data::math::def {
             return math::convert<Mod> (
                 data::mod (
                     data::square (math::convert<innerBase> (x)),
-                    math::nonzero {math::convert<innerMod> (z.Value)}));
+                    math::nonzero (math::convert<innerMod> (z.Value))));
         }
     };
 
@@ -160,7 +160,7 @@ namespace data::math::def {
                 math::binary_accumulate_times_mod (
                     math::convert<innerBase> (x),
                     math::convert<innerExp> (y),
-                    math::nonzero {math::convert<innerMod> (z.Value)}));
+                    math::nonzero (math::convert<innerMod> (z.Value))));
         }
     };
 

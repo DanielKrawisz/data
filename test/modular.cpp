@@ -155,8 +155,8 @@ namespace data {
 
         {
             using M = modular<uint32 {17}, N>;
-            const M a {5};
-            const Z expected {12};
+            const M a (5);
+            const Z expected (12);
             const auto z = -a;
 
             EXPECT_EQ (z.Value, expected)
@@ -186,9 +186,9 @@ namespace data {
 
         {
             using M = modular<uint32 {17}, N>;
-            const M a {13};
-            const M b {15};
-            const N expected {11};
+            const M a (13);
+            const M b (15);
+            const N expected (11);
             const auto z = a + b;
 
             EXPECT_EQ (z.Value, expected)
@@ -198,9 +198,9 @@ namespace data {
 
         {
             using M = modular<int32 {17}, N>;
-            const M a {8};
-            const M b {9};
-            const Z expected {0};
+            const M a (8);
+            const M b (9);
+            const Z expected (0);
             const auto z = a + b;
 
             EXPECT_EQ (z.Value, expected)
@@ -214,9 +214,9 @@ namespace data {
 
         {
             using M = modular<uint32 {17}, N>;
-            const M a {3};
-            const M b {8};
-            const Z expected {12};
+            const M a (3);
+            const M b (8);
+            const Z expected (12);
             const auto z = a - b;
 
             EXPECT_EQ (z.Value, expected)
@@ -226,9 +226,9 @@ namespace data {
 
         {
             using M = modular<int32 {19}, N>;
-            const M a {15};
-            const M b {4};
-            const Z expected {11};
+            const M a (15);
+            const M b (4);
+            const Z expected (11);
             const auto z = a - b;
 
             EXPECT_EQ (z.Value, expected)
@@ -242,9 +242,9 @@ namespace data {
 
         {
             using M = modular<uint32 {17}, N>;
-            const M a {13};
-            const M b {15};
-            const N expected {8};
+            const M a (13);
+            const M b (15);
+            const N expected (8);
             const auto z = a * b;
 
             EXPECT_EQ (z.Value, expected)
@@ -254,9 +254,9 @@ namespace data {
 
         {
             using M = modular<int32 {23}, N>;
-            const M a {19};
-            const M b {21};
-            const N expected {8};
+            const M a (19);
+            const M b (21);
+            const N expected (8);
             const auto z = a * b;
 
             EXPECT_EQ (z.Value, expected)
@@ -270,8 +270,8 @@ namespace data {
 
         {
             using M = modular<uint32 {17}, N>;
-            const M a {5};
-            const unsigned shift {2};
+            const M a (5);
+            const unsigned shift (2);
 
             const Z expected = mod (
                 math::convert<Z> (a.Value) << shift,
@@ -290,7 +290,7 @@ namespace data {
 
             using M = modular<modulus, N>;
 
-            const M a {123456789};
+            const M a (123456789);
             const unsigned shift {17};
 
             const Z expected = mod (
@@ -311,7 +311,7 @@ namespace data {
 
         {
             using M = modular<uint32 {17}, N>;
-            const M a {15};
+            const M a (15);
             const unsigned shift {2};
 
             const Z expected = math::convert<Z> (a.Value) >> shift;
@@ -404,11 +404,11 @@ namespace data {
         }
 
         {
-            constexpr auto modulus = (uint256 {1} << 200) - uint256 {235};
+            constexpr auto modulus = (uint256 (1) << 200) - uint256 (235);
 
             using M = modular<modulus, N>;
 
-            const M base ((uint256 {1} << 180) + uint256 {12345});
+            const M base ((uint256 (1) << 180) + uint256 (12345));
             const N exponent (12345);
 
             const Z expected = pow_mod (
@@ -461,9 +461,9 @@ namespace data {
 
             using M = prime_field<uint32 {17}, N>;
 
-            const M a {test.numerator};
-            const M b {test.denominator};
-            const M expected {test.expected};
+            const M a (test.numerator);
+            const M b (test.denominator);
+            const M expected (test.expected);
 
             EXPECT_EQ (a / b, expected)
                 << test.numerator << " / " << test.denominator;
@@ -496,27 +496,27 @@ namespace data {
         int512, int512_little, int512_big*/>;
 
     template <typename N> N f1 () {
-        return N {1} + N {1};
+        return N (1) + N (1);
     }
 
     template <typename N> N f2 () {
-        return N {2} + N {3};
+        return N (2) + N (3);
     }
 
     template <typename N> N f3 () {
-        return pow (N {2}, 5);
+        return pow (N (2), 5);
     }
 
     template <typename N> N f4 () {
-        return pow (N {3}, 3);
+        return pow (N (3), 3);
     }
 
     template <typename N> N f5 () {
-        return N {5} * N {17};
+        return N (5) * N (17);
     }
 
     template <typename N> N f6 () {
-        return pow (N {3}, 7);
+        return pow (N (3), 7);
     }
 
     template <typename N, math::Ring M>
@@ -524,7 +524,7 @@ namespace data {
     requires { pow<M, int>; }
     void test_suite () {
 
-        EXPECT_EQ (M (N {0}), M {0});
+        EXPECT_EQ (M (N (0)), M (0));
 
         auto f1m = f1<M> ();
         M f1nm (f1<N> ());
@@ -556,38 +556,38 @@ namespace data {
         test_modular () {
 
             // test that basic arithmetic functions are all constexpr
-            modular<N {13}> test_construct {13};
-            modular<square (N {5})> test_mod_square {3};
-            modular<math::conjugate (N {17})> test_mod_conjugate {4};
-            modular<abs (N {17})> test_mod_abs {5};
-            modular<quadrance (N {17})> test_mod_quadrance {7};
-            modular<math::inner (N {17}, N {101})> test_mod_inner {8};
-            modular<plus (times (N {2}, N {3}), minus (N {7}, N {2}))> test_mod_arith_A {9};
-            modular<N {2} * N {3} + (N {7} - N {2})> test_mod_arith_B {3};
-            modular<(N {13} / N {5}) % N {17}> test_mod_exp_C {3};
-            modular<~(-N {13})> test_mod_exp_D {3};
-            modular<bit_not (negate (N {13}))> test_mod_exp_E {3};
-            modular<mod (bit_xor (negate (N {17}), negate (N {19})), math::nonzero<N> {N {37}})> test_mod_exp_F {4};
-            modular<GCD (N {21}, N {14})> test_mod_GCD {3};
+            modular<N (13)> test_construct (13);
+            modular<square (N (5))> test_mod_square (3);
+            modular<math::conjugate (N (17))> test_mod_conjugate (4);
+            modular<abs (N (17))> test_mod_abs (5);
+            modular<quadrance (N (17))> test_mod_quadrance (7);
+            modular<math::inner (N (17), N (101))> test_mod_inner (8);
+            modular<plus (times (N (2), N (3)), minus (N (7), N (2)))> test_mod_arith_A (9);
+            modular<N (2) * N (3) + (N (7) - N (2))> test_mod_arith_B (3);
+            modular<(N (13) / N (5)) % N (17)> test_mod_exp_C (3);
+            modular<~(-N (13))> test_mod_exp_D (3);
+            modular<bit_not (negate (N (13)))> test_mod_exp_E (3);
+            modular<mod (bit_xor (negate (N (17)), negate (N (19))), math::nonzero<N> (N (37)))> test_mod_exp_F (4);
+            modular<GCD (N (21), N (14))> test_mod_GCD (3);
 
-            test_suite<N, modular<N {2}>> ();
-            test_suite<N, modular<N {3}>> ();
-            test_suite<N, modular<N {4}>> ();
-            test_suite<N, modular<N {5}>> ();
-            test_suite<N, modular<N {6}>> ();
-            test_suite<N, modular<N {7}>> ();
-            test_suite<N, modular<N {8}>> ();
-            test_suite<N, modular<N {9}>> ();
-            test_suite<N, modular<N {10}>> ();
-            test_suite<N, modular<N {11}>> ();
-            test_suite<N, modular<N {12}>> ();
-            test_suite<N, modular<N {13}>> ();
-            test_suite<N, modular<N {14}>> ();
-            test_suite<N, modular<N {15}>> ();
-            test_suite<N, modular<N {16}>> ();
-            test_suite<N, modular<N {17}>> ();
-            test_suite<N, modular<N {18}>> ();
-            test_suite<N, modular<N {19}>> ();
+            test_suite<N, modular<N (2)>> ();
+            test_suite<N, modular<N (3)>> ();
+            test_suite<N, modular<N (4)>> ();
+            test_suite<N, modular<N (5)>> ();
+            test_suite<N, modular<N (6)>> ();
+            test_suite<N, modular<N (7)>> ();
+            test_suite<N, modular<N (8)>> ();
+            test_suite<N, modular<N (9)>> ();
+            test_suite<N, modular<N (10)>> ();
+            test_suite<N, modular<N (11)>> ();
+            test_suite<N, modular<N (12)>> ();
+            test_suite<N, modular<N (13)>> ();
+            test_suite<N, modular<N (14)>> ();
+            test_suite<N, modular<N (15)>> ();
+            test_suite<N, modular<N (16)>> ();
+            test_suite<N, modular<N (17)>> ();
+            test_suite<N, modular<N (18)>> ();
+            test_suite<N, modular<N (19)>> ();
 
         }
     };

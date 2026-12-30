@@ -87,7 +87,7 @@ namespace data::math::number {
     }
 
     template <Number N> factorization<N>::operator N () const {
-        N n {1};
+        N n (1);
         for (const power<prime<N>, N> &p : *this)
             n *= data::pow (p.Base.Value, p.Exponent);
 

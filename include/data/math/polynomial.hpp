@@ -130,7 +130,7 @@ namespace data::math {
             A Coefficient;
             power Power;
             
-            explicit term () : Coefficient {0}, Power {{}, 1} {}
+            explicit term () : Coefficient (0), Power {{}, 1} {}
             explicit term (A, const N &n);
 
             // cannot have 0 ^ 0.
@@ -353,7 +353,7 @@ namespace data::math {
     }
 
     template <Ring A, GroupNumber N, char x>
-    inline polynomial<A, N, x>::term::term (A a, const N& n) : Coefficient {a}, Power {{}, n} {}
+    inline polynomial<A, N, x>::term::term (A a, const N& n) : Coefficient (a), Power {{}, n} {}
     
     template <Ring A, GroupNumber N, char x>
     inline polynomial<A, N, x>::polynomial () : Terms {} {}
@@ -409,10 +409,12 @@ namespace data::math {
     template <Ring A, GroupNumber N, char x>
     polynomial<A, N, x> polynomial<A, N, x>::insert (const term t) const {
         if (t == term {}) return *this;
-        if (Terms.empty ()) return {t};
+        if (Terms.empty ()) return (t);
         term first = Terms.first ();
-        if (t.Power.Exponent > first.Power.Exponent) return polynomial {Terms.insert (t), nullptr};
-        if (first.Power.Exponent == t.Power.Exponent) return rest ().insert (term {t.Coefficient + first.Coefficient, t.Power.Exponent});
+        if (t.Power.Exponent > first.Power.Exponent)
+            return polynomial {Terms.insert (t), nullptr};
+        if (first.Power.Exponent == t.Power.Exponent)
+            return rest ().insert (term {t.Coefficient + first.Coefficient, t.Power.Exponent});
         return rest ().insert (t).insert (first);
     }
 

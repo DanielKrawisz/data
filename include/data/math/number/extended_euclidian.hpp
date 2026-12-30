@@ -35,14 +35,14 @@ namespace data::math::number::euclidian {
             return gcd == a * s + b * t;
         }
         
-        constexpr extended (Z a, Z b, N gcd, Z s, Z t) : GCD {gcd}, BezoutS {s}, BezoutT {t} {
+        constexpr extended (Z a, Z b, N gcd, Z s, Z t) : GCD {gcd}, BezoutS (s), BezoutT (t) {
             if (!valid_proof (gcd, a, b, s, t)) throw invalid_proof {};
         }
         
     private:
         constexpr extended () : GCD {}, BezoutS {}, BezoutT {} {}
         
-        constexpr extended (const N gcd, const Z s, const Z t) : GCD {gcd}, BezoutS {s}, BezoutT {t} {}
+        constexpr extended (const N gcd, const Z s, const Z t) : GCD (gcd), BezoutS (s), BezoutT (t) {}
         
         struct sequence {
             division<N> Div;
@@ -50,7 +50,7 @@ namespace data::math::number::euclidian {
             Z BezoutT;
 
             constexpr sequence (const division<N> d, const Z &s, const Z &t):
-                Div {d}, BezoutS {s}, BezoutT {t} {}
+                Div (d), BezoutS (s), BezoutT (t) {}
             
             constexpr sequence operator / (const sequence &s) const {
                 division<N> div = data::divmod (Div.Remainder, math::nonzero {s.Div.Remainder});
@@ -73,7 +73,7 @@ namespace data::math::number::euclidian {
         
         // we know that a >= b
         constexpr static extended run (const N &a, const N &b) {
-            return loop (sequence {{0u, a}, Z {1}, Z {0u}}, sequence {{0u, b}, Z {0u}, Z {1u}});
+            return loop (sequence {{0u, a}, Z (1), Z (0u)}, sequence {{0u, b}, Z (0u), Z (1u)});
         }
         
     public:

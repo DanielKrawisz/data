@@ -152,8 +152,8 @@ namespace data {
         EXPECT_FALSE (s8b::max () < s8b::min ());
         EXPECT_FALSE (s8l::max () < s8l::min ());
         
-        EXPECT_EQ (u8b::min (), u8b {0});
-        EXPECT_EQ (u8l::min (), u8l {0});
+        EXPECT_EQ (u8b::min (), u8b (0));
+        EXPECT_EQ (u8l::min (), u8l (0));
         
         EXPECT_EQ (u8b::max (), u8b {"0xffffffffffffffff"});
         EXPECT_EQ (u8l::max (), u8l {"0xffffffffffffffff"});
@@ -168,37 +168,37 @@ namespace data {
     
     TEST (Bounded, Sign) {
         
-        EXPECT_FALSE (s8b {0} < 0);
-        EXPECT_FALSE (s8b {1} < 0);
-        EXPECT_TRUE (s8b {-1} < 0);
+        EXPECT_FALSE (s8b (0) < 0);
+        EXPECT_FALSE (s8b (1) < 0);
+        EXPECT_TRUE (s8b (-1) < 0);
         
-        EXPECT_FALSE (s8l {0} < 0);
-        EXPECT_FALSE (s8l {1} < 0);
-        EXPECT_TRUE (s8l {-1} < 0);
+        EXPECT_FALSE (s8l (0) < 0);
+        EXPECT_FALSE (s8l (1) < 0);
+        EXPECT_TRUE (s8l (-1) < 0);
         
-        EXPECT_FALSE (s9b {0} < 0);
-        EXPECT_FALSE (s9b {1} < 0);
-        EXPECT_TRUE (s9b {-1} < 0);
+        EXPECT_FALSE (s9b (0) < 0);
+        EXPECT_FALSE (s9b (1) < 0);
+        EXPECT_TRUE (s9b (-1) < 0);
         
-        EXPECT_FALSE (s9l {0} < 0);
-        EXPECT_FALSE (s9l {1} < 0);
-        EXPECT_TRUE (s9l {-1} < 0);
+        EXPECT_FALSE (s9l (0) < 0);
+        EXPECT_FALSE (s9l (1) < 0);
+        EXPECT_TRUE (s9l (-1) < 0);
         
-        EXPECT_FALSE (s10b {0} < 0);
-        EXPECT_FALSE (s10b {1} < 0);
-        EXPECT_TRUE (s10b {-1} < 0);
+        EXPECT_FALSE (s10b (0) < 0);
+        EXPECT_FALSE (s10b (1) < 0);
+        EXPECT_TRUE (s10b (-1) < 0);
         
-        EXPECT_FALSE (s10l {0} < 0);
-        EXPECT_FALSE (s10l {1} < 0);
-        EXPECT_TRUE (s10l {-1} < 0);
+        EXPECT_FALSE (s10l (0) < 0);
+        EXPECT_FALSE (s10l (1) < 0);
+        EXPECT_TRUE (s10l (-1) < 0);
         
-        EXPECT_FALSE (s11b {0} < 0);
-        EXPECT_FALSE (s11b {1} < 0);
-        EXPECT_TRUE (s11b {-1} < 0);
+        EXPECT_FALSE (s11b (0) < 0);
+        EXPECT_FALSE (s11b (1) < 0);
+        EXPECT_TRUE (s11b (-1) < 0);
         
-        EXPECT_FALSE (s11l {0} < 0);
-        EXPECT_FALSE (s11l {1} < 0);
-        EXPECT_TRUE (s11l {-1} < 0);
+        EXPECT_FALSE (s11l (0) < 0);
+        EXPECT_FALSE (s11l (1) < 0);
+        EXPECT_TRUE (s11l (-1) < 0);
         
         EXPECT_FALSE (zb (0) < 0);
         EXPECT_FALSE (zb (1) < 0);
@@ -419,66 +419,66 @@ namespace data {
 
     template <typename N>
     concept ConstexprArithmetic = requires {
-        { []() constexpr { (void) N {0}; }() };
-        { []() constexpr { (void) N {1}; }() };
+        { []() constexpr { (void) N (0); }() };
+        { []() constexpr { (void) N (1); }() };
 
-        { []() constexpr { (void) (N {1} == N {2}); }() };
-        { []() constexpr { (void) (N {1} != N {2}); }() };
-        { []() constexpr { (void) (N {1} < N {2}); }() };
-        { []() constexpr { (void) (N {1} > N {2}); }() };
-        { []() constexpr { (void) (N {1} <= N {2}); }() };
-        { []() constexpr { (void) (N {1} >= N {2}); }() };
+        { []() constexpr { (void) (N (1) == N (2)); }() };
+        { []() constexpr { (void) (N (1) != N (2)); }() };
+        { []() constexpr { (void) (N (1) < N (2)); }() };
+        { []() constexpr { (void) (N (1) > N (2)); }() };
+        { []() constexpr { (void) (N (1) <= N (2)); }() };
+        { []() constexpr { (void) (N (1) >= N (2)); }() };
 
-        { []() constexpr { (void) (mul_2_pow (N {7}, 3)); }() };
-        { []() constexpr { (void) (div_2 (N {25})); }() };
-        { []() constexpr { (void) (mod_2 (N {77})); }() };
+        { []() constexpr { (void) (mul_2_pow (N (7), 3)); }() };
+        { []() constexpr { (void) (div_2 (N (25))); }() };
+        { []() constexpr { (void) (mod_2 (N (77))); }() };
         // TODO uncomment this and get the function working.
-        //{ []() constexpr { (void) (size_in_base_2 (N {2021021})); }() };
+        //{ []() constexpr { (void) (size_in_base_2 (N (2021021))); }() };
 
-        { []() constexpr { (void) (bit_not (N {11})); }() };
-        { []() constexpr { (void) (~N {11}); }() };
-        { []() constexpr { (void) (bit_and (N {11}, N {1001})); }() };
-        { []() constexpr { (void) (N {11} & N {1001}); }() };
-        { []() constexpr { (void) (bit_or (N {11}, N {1001})); }() };
-        { []() constexpr { (void) (bit_xor (N {11}, N {1001})); }() };
-        //{ []() constexpr { (void) (bit_nor (N {11}, N {1001})); }() };
-        //{ []() constexpr { (void) (bit_nand (N {11}, N {1001})); }() };
-        { []() constexpr { (void) (bit_shift_left (N {131}, 1)); }() };
-        { []() constexpr { (void) (bit_shift_right (N {131}, 1)); }() };
+        { []() constexpr { (void) (bit_not (N (11))); }() };
+        { []() constexpr { (void) (~N (11)); }() };
+        { []() constexpr { (void) (bit_and (N (11), N (1001))); }() };
+        { []() constexpr { (void) (N (11) & N (1001)); }() };
+        { []() constexpr { (void) (bit_or (N (11), N (1001))); }() };
+        { []() constexpr { (void) (bit_xor (N (11), N (1001))); }() };
+        //{ []() constexpr { (void) (bit_nor (N (11), N (1001))); }() };
+        //{ []() constexpr { (void) (bit_nand (N (11), N (1001))); }() };
+        { []() constexpr { (void) (bit_shift_left (N (131), 1)); }() };
+        { []() constexpr { (void) (bit_shift_right (N (131), 1)); }() };
 
-        { []() constexpr { (void) (square (N {37})); }() };
-        { []() constexpr { (void) (quadrance (N {3})); }() };
-        { []() constexpr { (void) (math::inner (N {3}, N {5})); }() };
+        { []() constexpr { (void) (square (N (37))); }() };
+        { []() constexpr { (void) (quadrance (N (3))); }() };
+        { []() constexpr { (void) (math::inner (N (3), N (5))); }() };
 
-        { []() constexpr { (void) (abs (N {2})); }() };
-        { []() constexpr { (void) (negate (N {2})); }() };
-        { []() constexpr { (void) (-N {2}); }() };
+        { []() constexpr { (void) (abs (N (2))); }() };
+        { []() constexpr { (void) (negate (N (2))); }() };
+        { []() constexpr { (void) (-N (2)); }() };
 
-        { []() constexpr { (void) (N {1} + N {2}); }() };
-        { []() constexpr { (void) (N {2} - N {1}); }() };
-        { []() constexpr { (void) (N {5} * N {8}); }() };
+        { []() constexpr { (void) (N (1) + N (2)); }() };
+        { []() constexpr { (void) (N (2) - N (1)); }() };
+        { []() constexpr { (void) (N (5) * N (8)); }() };
 
-        { []() constexpr { (void) (plus (N {1}, N {2})); }() };
-        { []() constexpr { (void) (minus (N {2}, N {1})); }() };
-        { []() constexpr { (void) (times (N {5}, N {8})); }() };
-        { []() constexpr { (void) (pow (N {3}, N {7})); }() };
+        { []() constexpr { (void) (plus (N (1), N (2))); }() };
+        { []() constexpr { (void) (minus (N (2), N (1))); }() };
+        { []() constexpr { (void) (times (N (5), N (8))); }() };
+        { []() constexpr { (void) (pow (N (3), N (7))); }() };
 
-        { []() constexpr { (void) (N {13} / N {5}); }() };
-        { []() constexpr { (void) (N {13} % N {5}); }() };
+        { []() constexpr { (void) (N (13) / N (5)); }() };
+        { []() constexpr { (void) (N (13) % N (5)); }() };
 
-        { []() constexpr { (void) (divide (N {13}, math::nonzero {N {5}})); }() };
-        { []() constexpr { (void) (mod (N {13}, math::nonzero {N {5}})); }() };
-        { []() constexpr { (void) (divmod (N {13}, math::nonzero {N {5}})); }() };
+        { []() constexpr { (void) (divide (N (13), math::nonzero {N (5)})); }() };
+        { []() constexpr { (void) (mod (N (13), math::nonzero {N (5)})); }() };
+        { []() constexpr { (void) (divmod (N (13), math::nonzero {N (5)})); }() };
 
-        { []() constexpr { (void) (mul_2_mod (N {7}, math::nonzero {N {5}})); }() };
-        { []() constexpr { (void) (square_mod (N {37}, math::nonzero {N {5}})); }() };
-        { []() constexpr { (void) (negate_mod (N {233}, math::nonzero {N {65537}})); }() };
-        { []() constexpr { (void) (plus_mod (N {1}, N {2}, math::nonzero {N {65537}})); }() };
-        { []() constexpr { (void) (minus_mod (N {2}, N {1}, math::nonzero {N {65537}})); }() };
-        { []() constexpr { (void) (times_mod (N {5}, N {8}, math::nonzero {N {65537}})); }() };
-        { []() constexpr { (void) (pow_mod (N {3}, N {7}, math::nonzero {N {65537}})); }() };
-        //{ []() constexpr { (void) (invert_mod (N {577}, math::nonzero {N {65537}})); }() };
-        { []() constexpr { (void) (GCD (N {4056}, N {98432})); }() };
+        { []() constexpr { (void) (mul_2_mod (N (7), math::nonzero {N (5)})); }() };
+        { []() constexpr { (void) (square_mod (N (37), math::nonzero {N (5)})); }() };
+        { []() constexpr { (void) (negate_mod (N (233), math::nonzero {N (65537)})); }() };
+        { []() constexpr { (void) (plus_mod (N (1), N (2), math::nonzero {N (65537)})); }() };
+        { []() constexpr { (void) (minus_mod (N (2), N (1), math::nonzero {N (65537)})); }() };
+        { []() constexpr { (void) (times_mod (N (5), N (8), math::nonzero {N (65537)})); }() };
+        { []() constexpr { (void) (pow_mod (N (3), N (7), math::nonzero {N (65537)})); }() };
+        //{ []() constexpr { (void) (invert_mod (N (577), math::nonzero {N (65537)})); }() };
+        { []() constexpr { (void) (GCD (N (4056), N (98432))); }() };
 
     };
 

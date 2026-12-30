@@ -107,13 +107,13 @@ namespace data {
 
     template <typename Q> void test_divide_by_zero () {
 
-        EXPECT_THROW (Q {1} / Q {0}, math::division_by_zero);
+        EXPECT_THROW (Q (1) / Q (0), math::division_by_zero);
 
     }
 
     template <typename Q> void test_lowest_terms () {
 
-        EXPECT_EQ (Q {14} / Q {6}, Q {7} / Q {3});
+        EXPECT_EQ (Q (14) / Q (6), Q (7) / Q (3));
 
     }
 
@@ -142,8 +142,8 @@ namespace data {
     template <typename Q>
     concept RationalBasic =
     requires (Q q) {
-        { Q {0} };
-        { Q {1} };
+        { Q (0) };
+        { Q (1) };
         { -q } -> Same<Q>;
         { ~q } -> Same<Q>;
 
@@ -371,11 +371,11 @@ namespace data {
         EXPECT_EQ (a - 1, (math::over<numerator, denominator> (-1, 2)));
         EXPECT_EQ (1 - a, (math::over<numerator, denominator> (1, 2)));
 
-        EXPECT_EQ (a * 2, Q {1});
-        EXPECT_EQ (2 * a, Q {1});
+        EXPECT_EQ (a * 2, Q (1));
+        EXPECT_EQ (2 * a, Q (1));
 
         EXPECT_EQ (a / 2, (math::over<numerator, denominator> (1, 4)));
-        EXPECT_EQ (2 / a, Q {4});
+        EXPECT_EQ (2 / a, Q (4));
 
     }
 
@@ -397,8 +397,8 @@ namespace data {
 
         EXPECT_LT (-a, 0);
         EXPECT_GT (a, 0);
-        EXPECT_EQ (Q {0}, 0);
-        EXPECT_EQ (Q {1}, 1);
+        EXPECT_EQ (Q (0), 0);
+        EXPECT_EQ (Q (1), 1);
 
         EXPECT_LT (a, 1);
         EXPECT_LT (0, a);
@@ -432,7 +432,7 @@ namespace data {
         using numerator = typename TestFixture::num;
         using denominator = typename TestFixture::den;
 
-        EXPECT_EQ (frac (Q {0}), 0);
+        EXPECT_EQ (frac (Q (0)), 0);
 
         EXPECT_EQ ((frac (math::over<numerator, denominator> (1, 3))), (math::over<numerator, denominator> (1, 3)));
         EXPECT_EQ ((frac (math::over<numerator, denominator> (2, 3))), (math::over<numerator, denominator> (2, 3)));
@@ -444,10 +444,10 @@ namespace data {
         EXPECT_EQ ((frac (math::over<numerator, denominator> (-4, 3))), (math::over<numerator, denominator> (2, 3)));
         EXPECT_EQ ((frac (math::over<numerator, denominator> (-5, 3))), (math::over<numerator, denominator> (1, 3)));
 
-        EXPECT_EQ (frac (Q {1}), 0);
-        EXPECT_EQ (frac (Q {-1}), 0);
-        EXPECT_EQ (frac (Q {10}), 0);
-        EXPECT_EQ (frac (Q {-10}), 0);
+        EXPECT_EQ (frac (Q (1)), 0);
+        EXPECT_EQ (frac (Q (-1)), 0);
+        EXPECT_EQ (frac (Q (10)), 0);
+        EXPECT_EQ (frac (Q (-10)), 0);
 
     }
 
@@ -456,7 +456,7 @@ namespace data {
         using numerator = typename TestFixture::num;
         using denominator = typename TestFixture::den;
 
-        EXPECT_EQ (round (Q {0}), 0);
+        EXPECT_EQ (round (Q (0)), 0);
 
         EXPECT_EQ ((round (math::over<numerator, denominator> (1, 4))), 0);
         EXPECT_EQ ((round (math::over<numerator, denominator> (2, 5))), 0);
@@ -494,21 +494,21 @@ namespace data {
         using numerator = typename TestFixture::num;
         using denominator = typename TestFixture::den;
 
-        const math::nonzero<denominator> n {denominator {3}};
+        const math::nonzero<denominator> n (denominator (3));
 
-        EXPECT_EQ (mod (Q {0}, n), Q {0});
+        EXPECT_EQ (mod (Q (0), n), Q (0));
 
-        EXPECT_EQ (mod (Q {1}, n), Q {1});
-        EXPECT_EQ (mod (Q {2}, n), Q {2});
-        EXPECT_EQ (mod (Q {3}, n), Q {0});
-        EXPECT_EQ (mod (Q {4}, n), Q {1});
-        EXPECT_EQ (mod (Q {5}, n), Q {2});
+        EXPECT_EQ (mod (Q (1), n), Q (1));
+        EXPECT_EQ (mod (Q (2), n), Q (2));
+        EXPECT_EQ (mod (Q (3), n), Q (0));
+        EXPECT_EQ (mod (Q (4), n), Q (1));
+        EXPECT_EQ (mod (Q (5), n), Q (2));
 
-        EXPECT_EQ (mod (Q {-1}, n), Q {2});
-        EXPECT_EQ (mod (Q {-2}, n), Q {1});
-        EXPECT_EQ (mod (Q {-3}, n), Q {0});
-        EXPECT_EQ (mod (Q {-4}, n), Q {2});
-        EXPECT_EQ (mod (Q {-5}, n), Q {1});
+        EXPECT_EQ (mod (Q (-1), n), Q (2));
+        EXPECT_EQ (mod (Q (-2), n), Q (1));
+        EXPECT_EQ (mod (Q (-3), n), Q (0));
+        EXPECT_EQ (mod (Q (-4), n), Q (2));
+        EXPECT_EQ (mod (Q (-5), n), Q (1));
 
         EXPECT_EQ ((mod (math::over<numerator, denominator> (1, 2), n)),
             (math::over<numerator, denominator> (1, 2)));
@@ -556,9 +556,9 @@ namespace data {
         using integer = typename TestFixture::num;
 
         constexpr Q z {};
-        constexpr Q a {integer {1}};
-        constexpr Q b {integer {2}};
-        constexpr Q c {integer {1}, integer {2}};
+        constexpr Q a (integer (1));
+        constexpr Q b (integer (2));
+        constexpr Q c (integer (1), integer (2));
 
         // comparison and unary
         static_assert (~b == c);
@@ -568,8 +568,8 @@ namespace data {
         static_assert (-b < c);
 
         // arithmetic
-        static_assert (a + c == math::over (integer {3}, integer {2}));
-        static_assert (b - c == math::over (integer {3}, integer {2}));
+        static_assert (a + c == math::over (integer (3), integer (2)));
+        static_assert (b - c == math::over (integer (3), integer (2)));
         static_assert (c * b == a);
         static_assert (a / b == c);
 

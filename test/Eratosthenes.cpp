@@ -20,7 +20,7 @@ namespace data {
             [] (const prime p) -> N {
                 return p.Value;
             }, 
-            data::math::number::eratosthenes<N> {N {max_primes}}.Primes);
+            data::math::number::eratosthenes<N> {N (max_primes)}.Primes);
         
         EXPECT_TRUE (primes.size () == max_primes);
         

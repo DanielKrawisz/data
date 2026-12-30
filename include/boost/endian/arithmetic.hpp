@@ -47,6 +47,9 @@
 #   define BOOST_ENDIAN_EXPLICIT_OPT explicit
 # endif
 
+#include <data/types.hpp>
+#include <data/exception.hpp>
+
 //----------------------------------  synopsis  ----------------------------------------//
 
 namespace boost
@@ -180,6 +183,11 @@ public:
     BOOST_CONSTEXPR BOOST_ENDIAN_EXPLICIT_OPT endian_arithmetic (T val) BOOST_NOEXCEPT: buf_ (val) {}
 
 #endif
+
+    BOOST_CONSTEXPR endian_arithmetic (std::initializer_list<data::byte> x) {
+        if (x.size () != n_bits / CHAR_BIT) throw data::exception {} << "invalid initializer size " << x.size ();
+        std::copy (x.begin (), x.end (), buf_.value_);
+    }
 
     BOOST_CONSTEXPR endian_arithmetic& operator = (T val) BOOST_NOEXCEPT {
         buf_ = val;

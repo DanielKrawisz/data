@@ -37,19 +37,19 @@ namespace data::encoding::hex {
     
     fixed<8> write (uint64 x, letter_case q) {
         fixed<8> output;
-        write_hex (output, byte_slice {uint64_big {x}.data (), sizeof (uint64)}, q);
+        write_hex (output, byte_slice {uint64_big (x).data (), sizeof (uint64)}, q);
         return output;
     }
     
     fixed<4> write (uint32 x, letter_case q) {
         fixed<4> output;
-        write_hex (output, byte_slice {uint32_big {x}.data (), sizeof (uint32)}, q);
+        write_hex (output, byte_slice {uint32_big (x).data (), sizeof (uint32)}, q);
         return output;
     }
     
     fixed<2> write (uint16 x, letter_case q) {
         fixed<2> output;
-        write_hex (output, byte_slice {uint16_big {x}.data (), sizeof (uint16)}, q);
+        write_hex (output, byte_slice {uint16_big (x).data (), sizeof (uint16)}, q);
         return output;
     }
     

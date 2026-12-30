@@ -42,7 +42,7 @@ namespace data::math {
     template <GroupNumber A, Exponent B>
     constexpr A inline binary_accumulate_times (const A &x, const B &y) {
         if (y < 0) return -binary_accumulate_times (x, -y);
-        return binary_accumulate<A, A, B> {&plus<A, A>, &mul_2<A>} (A {0}, x, y);
+        return binary_accumulate<A, A, B> {&plus<A, A>, &mul_2<A>} (A (0), x, y);
     }
 
     template <typename A, Exponent B, GroupNumber Mod>
@@ -54,7 +54,7 @@ namespace data::math {
             return mod (plus (a, b), z);
         }, [z] (const A &a) {
             return mod<A, Mod> (mul_2 (a), z);
-        }} (Mod {0}, x, y);
+        }} (Mod (0), x, y);
     }
 
     template <typename Base, Exponent Exp, group_number_unsigned Mod>
@@ -65,7 +65,7 @@ namespace data::math {
             return mod (plus (a, b), z);
         }, [z] (const Mod &a) {
             return mod (mul_2 (a), z);
-        }} (Mod {0}, mod (x, z), mod (y, z));
+        }} (Mod (0), mod (x, z), mod (y, z));
     }
 
 }

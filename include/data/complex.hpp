@@ -20,7 +20,7 @@ namespace data::math {
 
     // the non-real part.
     template <typename A> constexpr A inline im (const A &x) {
-        return x - A {re (x)};
+        return x - A (re (x));
     }
 
     // refers to the even and odd parts of a composition algebra.
@@ -109,7 +109,7 @@ namespace data::math::def {
 
     template <typename X> struct conjugate {
         constexpr X operator () (const X &x) {
-            return X {math::re (x)} - math::im (x);
+            return X (math::re (x)) - math::im (x);
         }
     };
 

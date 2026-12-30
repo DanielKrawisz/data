@@ -60,7 +60,7 @@ namespace data::math::number {
             return Likelihood != impossible;
         }
 
-        prime () : nonzero<N> {0u}, Likelihood {impossible} {}
+        prime () : nonzero<N> (0u), Likelihood {impossible} {}
 
         operator bool () const {
             return valid ();
@@ -81,7 +81,7 @@ namespace data::math::number {
         }
 
     private:
-        prime (N p, likelihood l) : nonzero<N> {p}, Likelihood {l} {}
+        prime (N p, likelihood l) : nonzero<N> (p), Likelihood {l} {}
 
         friend struct eratosthenes<N>;
         friend struct AKS<N>;

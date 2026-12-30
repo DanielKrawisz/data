@@ -34,9 +34,9 @@ namespace data::math {
     template <Ordered R> struct nonnegative {
         R Value;
         
-        constexpr explicit nonnegative (const R &n) : Value {n} {}
-        constexpr explicit nonnegative (R &&n) : Value {n} {}
-        constexpr nonnegative () : Value {-1} {}
+        constexpr explicit nonnegative (const R &n) : Value (n) {}
+        constexpr explicit nonnegative (R &&n) : Value (n) {}
+        constexpr nonnegative () : Value (-1) {}
         
         constexpr bool valid () {
             return data::valid (Value) && Value >= R (0);
@@ -63,9 +63,9 @@ namespace data::math {
     template <typename R> struct nonzero {
         R Value;
         
-        constexpr explicit nonzero (const R &n) : Value {n} {}
-        constexpr explicit nonzero (R &&n) : Value {n} {}
-        constexpr nonzero () : Value {0} {}
+        constexpr explicit nonzero (const R &n) : Value (n) {}
+        constexpr explicit nonzero (R &&n) : Value (n) {}
+        constexpr nonzero () : Value (0) {}
         
         constexpr bool valid () const {
             return data::valid (Value) && Value != R (0);

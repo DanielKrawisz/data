@@ -62,32 +62,32 @@ namespace data {
     static_assert (has_numeric_limits<hex_int>);
     static_assert (has_numeric_limits<hex_int_BC>);*/
 
-    static_assert (has_numeric_limits<modular<uint64 {2}>>);
-    static_assert (has_numeric_limits<modular<int64 {3}>>);
-    static_assert (has_numeric_limits<modular<uint64_big {5}>>);
-    static_assert (has_numeric_limits<modular<int64_big {7}>>);
-    static_assert (has_numeric_limits<modular<uint64_little {11}>>);
-    static_assert (has_numeric_limits<modular<int64_little {13}>>);
+    static_assert (has_numeric_limits<modular<uint64 (2)>>);
+    static_assert (has_numeric_limits<modular<int64 (3)>>);
+    static_assert (has_numeric_limits<modular<uint64_big (5)>>);
+    static_assert (has_numeric_limits<modular<int64_big (7)>>);
+    static_assert (has_numeric_limits<modular<uint64_little (11)>>);
+    static_assert (has_numeric_limits<modular<int64_little (13)>>);
 
-    static_assert (has_numeric_limits<modular<uint128 {17}>>);
-    static_assert (has_numeric_limits<modular<int128 {19}>>);
-    static_assert (has_numeric_limits<modular<uint128_big {23}>>);
-    static_assert (has_numeric_limits<modular<int128_big {29}>>);
-    static_assert (has_numeric_limits<modular<uint128_little {31}>>);
-    static_assert (has_numeric_limits<modular<int128_little {37}>>);
+    static_assert (has_numeric_limits<modular<uint128 (17)>>);
+    static_assert (has_numeric_limits<modular<int128 (19)>>);
+    static_assert (has_numeric_limits<modular<uint128_big (23)>>);
+    static_assert (has_numeric_limits<modular<int128_big (29)>>);
+    static_assert (has_numeric_limits<modular<uint128_little (31)>>);
+    static_assert (has_numeric_limits<modular<int128_little (37)>>);
 
-    static_assert (has_numeric_limits<modular<uint160 {41}>>);
-    static_assert (has_numeric_limits<modular<int160 {43}>>);
-    static_assert (has_numeric_limits<modular<uint160_big {47}>>);
-    static_assert (has_numeric_limits<modular<int160_big {53}>>);
-    static_assert (has_numeric_limits<modular<uint160_little {59}>>);
-    static_assert (has_numeric_limits<modular<int160_little {61}>>);
+    static_assert (has_numeric_limits<modular<uint160 (41)>>);
+    static_assert (has_numeric_limits<modular<int160 (43)>>);
+    static_assert (has_numeric_limits<modular<uint160_big (47)>>);
+    static_assert (has_numeric_limits<modular<int160_big (53)>>);
+    static_assert (has_numeric_limits<modular<uint160_little (59)>>);
+    static_assert (has_numeric_limits<modular<int160_little (61)>>);
 
-    static_assert (has_numeric_limits<modular<uint256 {67}>>);
-    static_assert (has_numeric_limits<modular<int256 {71}>>);
-    static_assert (has_numeric_limits<modular<uint256_big {73}>>);
-    static_assert (has_numeric_limits<modular<int256_big {79}>>);
-    static_assert (has_numeric_limits<modular<uint256_little {83}>>);
-    static_assert (has_numeric_limits<modular<int256_little {89}>>);
+    static_assert (has_numeric_limits<modular<uint256 (67)>>);
+    static_assert (has_numeric_limits<modular<int256 (71)>>);
+    static_assert (has_numeric_limits<modular<uint256_big (73)>>);
+    static_assert (has_numeric_limits<modular<int256_big (79)>>);
+    static_assert (has_numeric_limits<modular<uint256_little (83)>>);
+    static_assert (has_numeric_limits<modular<int256_little (89)>>);
 
 }

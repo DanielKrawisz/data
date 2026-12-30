@@ -210,8 +210,8 @@ namespace data::math {
 
     template <endian Order, class T, size_type n_bits, alignment Align>
     struct numeric_limits<endian_arithmetic<Order, T, n_bits, Align>> {
-        constexpr static const endian_arithmetic<Order, T, n_bits, Align> Max {std::numeric_limits<T>::max ()};
-        constexpr static const endian_arithmetic<Order, T, n_bits, Align> Min {std::numeric_limits<T>::min ()};
+        constexpr static const endian_arithmetic<Order, T, n_bits, Align> Max = std::numeric_limits<T>::max ();
+        constexpr static const endian_arithmetic<Order, T, n_bits, Align> Min = std::numeric_limits<T>::min ();
 
         constexpr static const endian_arithmetic<Order, T, n_bits, Align> &max () {
             return Max;

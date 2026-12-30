@@ -20,8 +20,8 @@ namespace data::math::number {
         if (Divisor == 1) return {Dividend, 0u};
         if (Divisor == 2) return {div_2 (Dividend), mod_2 (Dividend)};
 
-        N pow {1u};
-        N exp {Divisor};
+        N pow (1u);
+        N exp (Divisor);
 
         // initialization phase
         {

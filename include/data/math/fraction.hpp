@@ -258,7 +258,7 @@ namespace data::math {
         constexpr fraction &operator /= (const fraction &f);
 
         // only use this if your fraction is already in lowest terms.
-        constexpr fraction (Z n, nonzero<N> d) : Numerator {n}, Denominator {d} {}
+        constexpr fraction (Z n, nonzero<N> d) : Numerator (n), Denominator (d) {}
         friend struct def::over<Z, N>;
     };
 
@@ -268,7 +268,7 @@ namespace data::math {
     }
 
     template <typename Z, typename N> requires IntegralDomain<Z> && ImplicitlyConvertible<N, Z>
-    constexpr inline fraction<Z, N>::fraction () : Numerator {0}, Denominator {1u} {}
+    constexpr inline fraction<Z, N>::fraction () : Numerator (0), Denominator (1u) {}
 
     template <typename Z, typename N> requires IntegralDomain<Z> && ImplicitlyConvertible<N, Z>
     template <typename ZZ> requires ImplicitlyConvertible<ZZ, Z>
@@ -276,7 +276,7 @@ namespace data::math {
 
     template <typename Z, typename N> requires IntegralDomain<Z> && ImplicitlyConvertible<N, Z>
     template <typename ZZ> requires ImplicitlyConvertible<ZZ, Z>
-    constexpr inline fraction<Z, N>::fraction (ZZ n) : Numerator {Z (n)}, Denominator {1u} {}
+    constexpr inline fraction<Z, N>::fraction (ZZ n) : Numerator (Z (n)), Denominator (1u) {}
 
     template <Ordered Z, Ordered N>
     constexpr auto inline operator <=> (const fraction<Z, N> &x, const fraction<Z, N> &y) {
@@ -320,7 +320,7 @@ namespace data::math::def {
     struct over<Z, N> {
         constexpr fraction<Z, N> operator () (const Z &numerator, const Z &denominator) {
             if (denominator == 0) throw division_by_zero {};
-            if (numerator == 0) return fraction<Z, N> {Z {0}, nonzero<N> {N {1u}}};
+            if (numerator == 0) return fraction<Z, N> {Z (0), nonzero<N> (N (1u))};
             N dabs = data::abs (denominator);
             N gcd_ab = data::GCD (data::abs (numerator), dabs);
             fraction<Z, N> x {Z (numerator * (denominator < 0 ? -1 : 1)) / Z (gcd_ab), nonzero<N> (dabs / gcd_ab)};
@@ -333,7 +333,7 @@ namespace data::math::def {
     struct over<Z, Z> {
         constexpr fraction<Z, Z> operator () (const Z &numerator, const Z &denominator) {
             if (denominator == 0) throw division_by_zero {};
-            if (numerator == 0) return fraction<Z, Z> {Z {0}, nonzero<Z> {Z {1}}};
+            if (numerator == 0) return fraction<Z, Z> {Z (0), nonzero<Z> (Z (1))};
             Z dabs = data::abs (denominator);
             Z gcd_ab = data::GCD (data::abs (numerator), dabs);
             fraction<Z, Z> x {Z (numerator * (denominator < 0 ? -1 : 1)) / Z (gcd_ab), nonzero<Z> (dabs / gcd_ab)};

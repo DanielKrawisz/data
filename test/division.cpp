@@ -80,8 +80,8 @@ namespace data {
     struct test_division_natural {
         test_division_natural () {
 
-            EXPECT_THROW (divmod (N {0}, math::nonzero<N> {N {0}}), math::division_by_zero);
-            EXPECT_THROW (divmod (N {1}, math::nonzero<N> {N {0}}), math::division_by_zero);
+            EXPECT_THROW (divmod (N (0), math::nonzero<N> (N (0))), math::division_by_zero);
+            EXPECT_THROW (divmod (N (1), math::nonzero<N> (N (0))), math::division_by_zero);
 
             test_division_natural_case<N> (N (0), N (1), N (0), N (0));
             test_division_natural_case<N> (N (1), N (1), N (1), N (0));
@@ -113,8 +113,8 @@ namespace data {
     struct test_division_integer {
         test_division_integer () {
 
-            EXPECT_THROW (divmod (Z {0}, math::nonzero {Z {0}}), math::division_by_zero);
-            EXPECT_THROW (divmod (Z {1}, math::nonzero {Z {0}}), math::division_by_zero);
+            EXPECT_THROW (divmod (Z (0), math::nonzero (Z (0))), math::division_by_zero);
+            EXPECT_THROW (divmod (Z (1), math::nonzero (Z (0))), math::division_by_zero);
 
             test_division_integer_case<Z, N> (Z (0), Z (1), Z (0), N (0));
             test_division_integer_case<Z, N> (Z (1), Z (1), Z (1), N (0));
@@ -135,8 +135,8 @@ namespace data {
     struct test_division_signed {
         test_division_signed () {
 
-            EXPECT_THROW (divmod (Z {0}, math::nonzero {Z {0}}), math::division_by_zero);
-            EXPECT_THROW (divmod (Z {1}, math::nonzero {Z {0}}), math::division_by_zero);
+            EXPECT_THROW (divmod (Z (0), math::nonzero (Z (0))), math::division_by_zero);
+            EXPECT_THROW (divmod (Z (1), math::nonzero (Z (0))), math::division_by_zero);
 
             test_division_integer_case<Z, Z> (Z (-2), Z (3), Z (0), Z (-2));
             test_division_integer_case<Z, Z> (Z (2), Z (-3), Z (0), Z (2));

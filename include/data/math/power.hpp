@@ -18,7 +18,7 @@ namespace data::math {
     template <typename Base, Exponent Exp>
     constexpr Base inline binary_accumulate_pow (const Base &x, const Exp &y) {
         if (y < 0) throw negative_power {};
-        return binary_accumulate<Base, Base, Exp> {&times<Base, Base>, &square<Base>} (Base {1}, x, y);
+        return binary_accumulate<Base, Base, Exp> {&times<Base, Base>, &square<Base>} (Base (1), x, y);
     }
 
     template <typename Base, GroupNumber Exp, GroupNumber Mod>
@@ -30,7 +30,7 @@ namespace data::math {
             return mod (times (a, b), z);
         }, [z] (const Base &a) {
             return static_cast<Base> (mod<Base, Mod> (square (a), z));
-        }} (Mod {1}, x, y);
+        }} (Mod (1), x, y);
     }
 
     template <typename Base, GroupNumber Exp, group_number_unsigned Mod>
@@ -40,7 +40,7 @@ namespace data::math {
             return mod (times (a, b), z);
         }, [z] (const Base &a) {
             return static_cast<Base> (mod<Base, Mod> (square (a), z));
-        }} (Mod {1}, x, y);
+        }} (Mod (1), x, y);
     }
 
 }

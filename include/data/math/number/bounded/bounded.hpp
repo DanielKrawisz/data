@@ -15,10 +15,24 @@ namespace data {
 
     namespace math::number {
 
-        template <endian r, size_type size, Word word>
-        struct bounded<false, r, size, word> : public oriented<r, word, size> {
+        template <endian r, size_type size, Word word> struct bounded_base : public oriented<r, word, size> {
+            constexpr bounded_base () : oriented<r, word, size> () {}
 
-            constexpr bounded () : oriented<r, word, size> () {}
+            constexpr bounded_base (slice<const word> v): oriented<r, word, size> (v) {}
+        };
+
+        template <endian r, size_type size> struct bounded_base<r, size, byte> : public oriented<r, byte, size> {
+            constexpr bounded_base () : oriented<r, byte, size> () {}
+
+            constexpr bounded_base (slice<const byte> v): oriented<r, byte, size> (v) {}
+
+            // array-style constructor
+            constexpr bounded_base (std::initializer_list<byte> x): oriented<r, byte, size> {x} {}
+        };
+
+        template <endian r, size_type size, Word word>
+        struct bounded<false, r, size, word> : public bounded_base<r, size, word> {
+            using bounded_base<r, size, word>::bounded_base;
 
             // Implicitly convert from a smaller or equal size number of any sign.
             // This means that we may convert negative numbers to positive.
@@ -69,15 +83,12 @@ namespace data {
             // convert to double
             constexpr explicit operator double () const;
 
-            // import from sequence of bytes
-            constexpr explicit bounded (slice<const word, size> x);
-
             // The string can be a hex string or a representation of a number.
-            // explicit bounded (const data::string &s): bounded {read (s)} {}
-            constexpr explicit bounded (const char *x): bounded {string_view {x, std::strlen (x)}} {}
+            // explicit bounded (const data::string &s): bounded (read (s)} {}
+            constexpr explicit bounded (const char *x): bounded (string_view {x, std::strlen (x)}) {}
             constexpr explicit bounded (const string_view);
             constexpr static bounded read (string_view x) {
-                return bounded {x};
+                return bounded (x);
             }
 
             // TODO we shouldn't need this.
@@ -96,9 +107,8 @@ namespace data {
         };
 
         template <endian r, size_type size, Word word>
-        struct bounded<true, r, size, word> : public oriented<r, word, size> {
-
-            constexpr bounded () : oriented<r, word, size> {} {}
+        struct bounded<true, r, size, word> : public bounded_base<r, size, word> {
+            using bounded_base<r, size, word>::bounded_base;
 
             // implicitly convert from a smaller or equal size signed number.
 
@@ -131,10 +141,8 @@ namespace data {
             template <endian o, negativity neg, Word w>
             explicit bounded (const Z_bytes<o, neg, w> &z);
 
-            constexpr explicit bounded (slice<const word, size> &x) : oriented<r, word, size> {x} {}
-
-            constexpr explicit bounded (const char *x): bounded {string_view {x, std::strlen (x)}} {}
-            explicit bounded (const std::string &s): bounded {read (s)} {}
+            constexpr explicit bounded (const char *x): bounded (string_view {x, std::strlen (x)}) {}
+            explicit bounded (const std::string &s): bounded (read (s)) {}
             constexpr explicit bounded (string_view s);
 
             constexpr static bounded read (string_view x);

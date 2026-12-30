@@ -36,7 +36,7 @@ namespace data::RB {
     template <Ordered V> struct colored {
         color Color;
         V Value;
-        colored (color c, const V &v) : Color {c}, Value {v} {}
+        colored (color c, const V &v) : Color (c), Value (v) {}
 
         // automatic conversions
         template <typename X> requires ImplicitlyConvertible<V, X>

@@ -31,9 +31,9 @@ namespace {
     TEST_F (Stream, WriteUint16Big) {
 
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
-        writer << uint16_big {0x1000};
+        writer << uint16_big (0x1000);
         EXPECT_THAT (test, ::testing::ElementsAre (0x10, 00, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
-        writer << uint16_big {0x233f};
+        writer << uint16_big (0x233f);
         EXPECT_THAT (test, ::testing::ElementsAre (0x10, 00, 0x23, 0x3F, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
 
     }
@@ -41,9 +41,9 @@ namespace {
     TEST_F (Stream, WriteUint16Little) {
 
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
-        writer << uint16_little {0x1000};
+        writer << uint16_little (0x1000);
         EXPECT_THAT (test, ::testing::ElementsAre (00,0x10,3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
-        writer << uint16_little {0x233f};
+        writer << uint16_little (0x233f);
         EXPECT_THAT (test, ::testing::ElementsAre (00,0x10,0x3F, 0x23, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
 
     }
@@ -51,9 +51,9 @@ namespace {
     TEST_F (Stream, WriteInt16Big) {
 
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
-        writer << int16_big {4096};
+        writer << int16_big (4096);
         EXPECT_THAT (test, ::testing::ElementsAre (0x10,00,3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
-        writer << int16_big {-9023};
+        writer << int16_big (-9023);
         EXPECT_THAT (test, ::testing::ElementsAre (0x10,00,0xDC, 0xC1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
 
     }
@@ -61,9 +61,9 @@ namespace {
     TEST_F (Stream, WriteInt16Little) {
 
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
-        writer << int16_little {4096};
+        writer << int16_little (4096);
         EXPECT_THAT (test, ::testing::ElementsAre (00, 0x10,3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
-        writer << int16_little {-9023};
+        writer << int16_little (-9023);
         EXPECT_THAT (test, ::testing::ElementsAre (00, 0x10,0xC1, 0xDC, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
 
     }
@@ -71,9 +71,9 @@ namespace {
     TEST_F (Stream, SliceWriteUint32Big) {
 
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
-        writer << uint32_big {2859322050};
+        writer << uint32_big (2859322050);
         EXPECT_THAT (test, ::testing::ElementsAre (0xAA, 0x6D,0xCA, 0xC2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
-        writer << uint32_big {2805395218};
+        writer << uint32_big (2805395218);
         EXPECT_THAT (test, ::testing::ElementsAre (0xAA,0x6D,0xCA, 0xC2, 0xA7, 0x36, 0xEF, 0x12, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
 
     }
@@ -81,9 +81,9 @@ namespace {
     TEST_F (Stream, WriteUint32Little) {
 
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
-        writer << uint32_little {2859322050};
+        writer << uint32_little (2859322050);
         EXPECT_THAT (test, ::testing::ElementsAre (0xC2,0xCA,0x6D,0xAA , 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
-        writer << uint32_little {2805395218};
+        writer << uint32_little (2805395218);
         EXPECT_THAT (test, ::testing::ElementsAre (0xC2,0xCA,0x6D,0xAA , 0x12, 0xEF, 0x36, 0xA7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
 
     }
@@ -91,9 +91,9 @@ namespace {
     TEST_F (Stream, WriteInt32Big) {
 
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
-        writer << int32_big {(int32_t)2859322050};
+        writer << int32_big ((int32_t)2859322050);
         EXPECT_THAT (test, ::testing::ElementsAre (0xAA,0x6D,0xCA, 0xC2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
-        writer << int32_big {(int32_t)-280539521};
+        writer << int32_big ((int32_t)-280539521);
         EXPECT_THAT (test, ::testing::ElementsAre (0xAA,0x6D,0xCA, 0xC2, 0xEF, 0x47, 0x4E, 0x7F, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
 
     }
@@ -101,9 +101,9 @@ namespace {
     TEST_F (Stream, WriteInt32Little) {
 
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
-        writer << int32_little {(int32_t)2859322050};
+        writer << int32_little ((int32_t)2859322050);
         EXPECT_THAT (test, ::testing::ElementsAre (0xC2,0xCA,0x6D,0xAA , 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
-        writer << int32_little {(int32_t)-280539521};
+        writer << int32_little ((int32_t)-280539521);
         EXPECT_THAT (test, ::testing::ElementsAre (0xC2,0xCA,0x6D,0xAA , 0x7F, 0x4E, 0x47, 0xEF, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
 
     }
@@ -111,9 +111,9 @@ namespace {
     TEST_F (Stream, WriteUint64Big) {
 
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
-        writer << uint64_big {2387559956438732708};
+        writer << uint64_big (2387559956438732708);
         EXPECT_THAT (test, ::testing::ElementsAre (0x21,0x22,0x51, 0x21, 0x6B, 0x7A, 0x4F, 0xA4, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
-        writer << uint64_big {17900722797183299418ull};
+        writer << uint64_big (17900722797183299418ull);
         EXPECT_THAT (test, ::testing::ElementsAre (0x21,0x22,0x51, 0x21, 0x6B, 0x7A, 0x4F, 0xA4, 0xF8, 0x6C, 0x24, 0x8A, 0xBC, 0xD8, 0xEF, 0x5A, 17, 18, 19, 20));
         auto o = uint64_big (17906342797856292348ull);
         EXPECT_THROW (writer << o, end_of_stream);
@@ -123,33 +123,33 @@ namespace {
     TEST_F (Stream, WriteUint64Little) {
 
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
-        writer << uint64_little {2387559956438732708};
+        writer << uint64_little (2387559956438732708);
         EXPECT_THAT (test, ::testing::ElementsAre (0xA4,0x4F,0x7A, 0x6B, 0x21, 0x51, 0x22, 0x21, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
-        writer << uint64_little {17900722797183299418ull};
+        writer << uint64_little (17900722797183299418ull);
         EXPECT_THAT (test, ::testing::ElementsAre (0xA4,0x4F,0x7A, 0x6B, 0x21, 0x51, 0x22, 0x21, 0x5A, 0xEF, 0xD8, 0xBC, 0x8A, 0x24, 0x6C, 0xF8, 17, 18, 19, 20));
-        auto o = uint64_little {17906342797856292348ull};
+        auto o = uint64_little (17906342797856292348ull);
         EXPECT_THROW (writer << o, end_of_stream);
     }
     
     TEST_F (Stream, WriteInt64Big) {
 
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
-        writer << int64_big {2387559956438732708};
+        writer << int64_big (2387559956438732708);
         EXPECT_THAT (test, ::testing::ElementsAre (0x21,0x22,0x51, 0x21, 0x6B, 0x7A, 0x4F, 0xA4, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
-        writer << int64_big {-1790072279718329941};
+        writer << int64_big (-1790072279718329941);
         EXPECT_THAT (test, ::testing::ElementsAre (0x21,0x22,0x51, 0x21, 0x6B, 0x7A, 0x4F, 0xA4, 0xE7, 0x28, 0x62, 0xBE, 0xED, 0x1D, 0x81, 0xAB, 17, 18, 19, 20));
-        auto o = int64_big {static_cast<long>(17906342797856292348ull)};
+        auto o = int64_big (static_cast<long> (17906342797856292348ull));
         EXPECT_THROW (writer << o, end_of_stream);
     }
     
     TEST_F (Stream, WriteInt64Little) {
 
         iterator_writer writer (sliceTestWrite.begin (), sliceTestWrite.end ());
-        writer << int64_little {2387559956438732708};
+        writer << int64_little (2387559956438732708);
         EXPECT_THAT (test, ::testing::ElementsAre (0xA4,0x4F,0x7A, 0x6B, 0x21, 0x51, 0x22, 0x21, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20));
-        writer << int64_little {-1790072279718329941};
+        writer << int64_little (-1790072279718329941);
         EXPECT_THAT (test, ::testing::ElementsAre (0xA4,0x4F,0x7A, 0x6B, 0x21, 0x51, 0x22, 0x21, 0xAB, 0x81, 0x1D, 0xED, 0xBE, 0x62, 0x28, 0xE7, 17, 18, 19, 20));
-        auto o = int64_little {static_cast<long> (17906342797856292348ull)};
+        auto o = int64_little (static_cast<long> (17906342797856292348ull));
         EXPECT_THROW (writer << o, end_of_stream);
 
     }

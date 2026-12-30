@@ -131,6 +131,8 @@ endif ()
 
 target_link_libraries (unit_tests PRIVATE data gtest_main gmock)
 
+target_link_libraries (unit_tests PRIVATE stdc++exp)
+
 gtest_discover_tests (unit_tests DISCOVERY_MODE PRE_TEST)
 
 if (OPTIONAL_TESTS)

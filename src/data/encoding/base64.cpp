@@ -130,15 +130,15 @@ namespace data::encoding::base64 {
     }
     
     string write (uint64 x) {
-        return write (byte_slice {uint64_big {x}.data (), sizeof (uint64)});
+        return write (byte_slice {uint64_big (x).data (), sizeof (uint64)});
     }
     
     string write (uint32 x) {
-        return write (byte_slice {uint32_big {x}.data (), sizeof (uint32)});
+        return write (byte_slice {uint32_big (x).data (), sizeof (uint32)});
     }
     
     string write (uint16 x) {
-        return write (byte_slice {uint16_big {x}.data (), sizeof (uint16)});
+        return write (byte_slice {uint16_big (x).data (), sizeof (uint16)});
     }
     
     string write (byte x) {

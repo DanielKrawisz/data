@@ -1041,10 +1041,10 @@ namespace data {
     // test how long it takes to prove that these numbers are prime.
     TEST (NumberTheory, Test9BitPrimes) {
         for (const auto &[prime, root] : cryptosystems_9_bit) {
-            auto fact = math::number::factorize<uint32> (math::nonzero {prime}, e32);
+            auto fact = math::number::factorize<uint32> (math::nonzero (prime), e32);
             EXPECT_EQ ((fact.size ()), 1);
             EXPECT_EQ (fact[0].Exponent, 1);
-            EXPECT_TRUE (math::number::is_primitive_root<uint32> (math::nonzero {prime}, root, e32));
+            EXPECT_TRUE (math::number::is_primitive_root<uint32> (math::nonzero (prime), root, e32));
 
             // TODO generate random primitive roots and verify that
             // an exponent only corresponds to a primitive root when
@@ -1054,10 +1054,10 @@ namespace data {
 
     TEST (NumberTheory, Test17BitPrimes) {
         for (const auto &[prime, root] : cryptosystems_17_bit) {
-            auto fact = math::number::factorize<uint64> (math::nonzero {prime}, e64);
+            auto fact = math::number::factorize<uint64> (math::nonzero (prime), e64);
             EXPECT_EQ ((fact.size ()), 1);
             EXPECT_EQ (fact[0].Exponent, 1);
-            EXPECT_TRUE (math::number::is_primitive_root<uint64> (math::nonzero {prime}, root, e64));
+            EXPECT_TRUE (math::number::is_primitive_root<uint64> (math::nonzero (prime), root, e64));
         }
     }
 
@@ -1067,7 +1067,7 @@ namespace data {
             uint32 bob_secret = 200;
             for (const auto &[prime, root] : cryptosystems_9_bit)
                 EXPECT_EQ ((data::pow_mod (data::pow_mod (root, alice_secret, math::nonzero {prime}), bob_secret, math::nonzero {prime})),
-                    (data::pow_mod (data::pow_mod (root, bob_secret, math::nonzero {prime}), alice_secret, math::nonzero {prime})));
+                    (data::pow_mod (data::pow_mod (root, bob_secret, math::nonzero {prime}), alice_secret, math::nonzero (prime))));
         }
         {
             uint64 alice_secret = 13030;

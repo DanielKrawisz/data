@@ -24,8 +24,8 @@ namespace data {
             return data::valid (Quotient) && data::valid (Remainder);
         }
 
-        constexpr division (const N &q, const R &r) : Quotient {q}, Remainder {r} {}
-        constexpr division () : Quotient {}, Remainder {} {}
+        constexpr division (const N &q, const R &r) : Quotient (q), Remainder (r) {}
+        constexpr division () : Quotient (), Remainder () {}
 
         constexpr bool operator == (const division &d) const {
             return Quotient == d.Quotient && Remainder == d.Remainder;
