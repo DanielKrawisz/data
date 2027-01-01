@@ -133,6 +133,13 @@ namespace data {
     using uint512_little = uint_little<64>;
     using uint544_little = uint_little<68>;
 
+    using uint1536_little = uint_little<192>;
+    using uint2048_little = uint_little<256>;
+    using uint3072_little = uint_little<384>;
+    using uint4096_little = uint_little<512>;
+    using uint6144_little = uint_little<768>;
+    using uint8192_little = uint_little<1024>;
+
     using   int80_little = int_little<10>;
     using  int128_little = int_little<16>;
     using  int160_little = int_little<20>;
@@ -144,6 +151,13 @@ namespace data {
     using  int448_little = int_little<56>;
     using  int512_little = int_little<64>;
     using  int544_little = int_little<68>;
+
+    using int1536_little = int_little<192>;
+    using int2048_little = int_little<256>;
+    using int3072_little = int_little<384>;
+    using int4096_little = int_little<512>;
+    using int6144_little = int_little<768>;
+    using int8192_little = int_little<1024>;
 
     using  uint80_big = uint_big<10>;
     using uint128_big = uint_big<16>;
@@ -157,6 +171,13 @@ namespace data {
     using uint512_big = uint_big<64>;
     using uint544_big = uint_big<68>;
 
+    using uint1536_big = uint_big<192>;
+    using uint2048_big = uint_big<256>;
+    using uint3072_big = uint_big<384>;
+    using uint4096_big = uint_big<512>;
+    using uint6144_big = uint_big<768>;
+    using uint8192_big = uint_big<1024>;
+
     using   int80_big = int_big<10>;
     using  int128_big = int_big<16>;
     using  int160_big = int_big<20>;
@@ -168,6 +189,13 @@ namespace data {
     using  int448_big = int_big<56>;
     using  int512_big = int_big<64>;
     using  int544_big = int_big<68>;
+
+    using int1536_big = int_big<192>;
+    using int2048_big = int_big<256>;
+    using int3072_big = int_big<384>;
+    using int4096_big = int_big<512>;
+    using int6144_big = int_big<768>;
+    using int8192_big = int_big<1024>;
 
     static_assert (IntegralSystem<int64, uint64>);
 
