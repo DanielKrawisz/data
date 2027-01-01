@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_SHUFFLE
-#define DATA_SHUFFLE
+#pragma once
 
 #include <data/functional/list.hpp>
 #include <data/random.hpp>
@@ -35,20 +34,20 @@ namespace data {
         return shuffle (x, random::get ());
     }
 
-    using ordering = cross<size_t>;
+    using ordering = cross<size_type>;
 
     // generate a random order.
     template <typename engine>
-    ordering random_ordering (size_t size, engine &e) {
+    ordering random_ordering (size_type size, engine &e) {
         if (size == 0) return ordering {};
         if (size == 1) return ordering {0};
 
         ordering o (size, -1);
 
-        size_t x = 0;
-        size_t i = -1;
+        size_type x = 0;
+        size_type i = -1;
 
-        for (size_t x = 0; x < size; x++) {
+        for (size_type x = 0; x < size; x++) {
 
             int limit = size  - x;
             int steps = limit == 1 ? 0 : std::uniform_int_distribution<int> (0, limit) (e);
@@ -64,7 +63,7 @@ namespace data {
             o[i] = x;
         }
 
-        for (size_t x = 0; x < size; x++)
+        for (size_type x = 0; x < size; x++)
             return o;
     }
 
@@ -75,11 +74,11 @@ namespace data {
         L z {};
 
         ordering o = ord;
-        size_t i = 0;
-        size_t x = 0;
+        size_type i = 0;
+        size_type x = 0;
 
         while (!data::empty (q)) {
-            size_t steps = 0;
+            size_type steps = 0;
             while (o[x] != i) {
                 if (o[x] != -1) steps++;
                 x = (x + 1) % o.size ();
@@ -97,5 +96,3 @@ namespace data {
     }
 
 }
-
-#endif

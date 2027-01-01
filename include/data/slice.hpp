@@ -2,11 +2,10 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_SLICE
-#define DATA_SLICE
+#pragma once
 
 #include <span>
-#include <data/tools/index_iterator.hpp>
+#include <data/types.hpp>
 #include <data/exception.hpp>
 
 namespace data::meta {
@@ -22,7 +21,7 @@ namespace data {
     
     // Slice is an indexed section of an array which
     // can create smaller slices. 
-    template <typename X, size_t ...> struct slice;
+    template <typename X, size_type ...> struct slice;
 
     using byte_slice = slice<const byte>;
     
@@ -31,7 +30,7 @@ namespace data {
     template <typename X> struct slice<X> : std::span<X> {
         using std::span<X>::span;
         
-        constexpr X &operator [] (size_t i) const {
+        constexpr X &operator [] (size_type i) const {
             if (this->size () == 0) throw out_of_range {"slice size 0"};
             if (i < 0 || i >= this->size ()) return this->operator [] ((i + this->size ()) % this->size ());
             return this->data ()[i];
@@ -63,45 +62,28 @@ namespace data {
             return range (0, b);
         }
 
-        template <size_t b, size_t e>
+        template <size_type b, size_type e>
         slice<X, e - b> range () const {
             return slice<X, e - b> {this->data () + b, e - b};
         }
 
-        slice<X> drop (size_t b) const {
+        slice<X> drop (size_type b) const {
             return range (b, this->size ());
         }
 
-        slice<X> take (size_t b) const {
+        slice<X> take (size_type b) const {
             return range (0, b);
         }
 
-        using iterator = decltype (std::declval<std::span<X>> ().begin ());
-        using const_iterator = decltype (std::declval<const std::span<X>> ().begin ());
-        using reverse_iterator = decltype (std::declval<std::span<X>> ().rbegin ());
-        using const_reverse_iterator = decltype (std::declval<const std::span<X>> ().rbegin ());
-
-        constexpr iterator begin ();
-        constexpr iterator end ();
-
-        constexpr const_iterator begin () const;
-        constexpr const_iterator end () const;
-
-        constexpr reverse_iterator rbegin ();
-        constexpr reverse_iterator rend ();
-
-        constexpr const_reverse_iterator rbegin () const;
-        constexpr const_reverse_iterator rend () const;
-
     };
     
-    template <typename X, size_t n> struct slice<X, n> : public std::span<X, n> {
-        //constexpr const static size_t size = n;
+    template <typename X, size_type n> struct slice<X, n> : public std::span<X, n> {
+        //constexpr const static size_type size = n;
 
         using std::span<X, n>::span;
         slice (X *x): std::span<X, n> {x, n} {}
 
-        constexpr X &operator [] (size_t i) const {
+        constexpr X &operator [] (size_type i) const {
             if (this->size () == 0) throw out_of_range {"slice size 0"};
             if (i < 0 || i >= this->size ()) return this->operator [] ((i + this->size ()) % this->size ());
             return this->data ()[i];
@@ -120,44 +102,10 @@ namespace data {
             return slice<X> {this->data (), this->data () + n};
         }
 
-        template <size_t b, size_t e> slice<X, e - b> range () const {
+        template <size_type b, size_type e> slice<X, e - b> range () const {
             return slice<X, e - b> {this->data () + b, e - b};
         }
 
     };
 
-    template <typename X> constexpr slice<X>::iterator inline slice<X>::begin () {
-        return std::span<X>::begin ();
-    }
-
-    template <typename X> constexpr slice<X>::iterator inline slice<X>::end () {
-        return std::span<X>::end ();
-    }
-
-    template <typename X> constexpr slice<X>::const_iterator inline slice<X>::begin () const {
-        return std::span<X>::begin ();
-    }
-
-    template <typename X> constexpr slice<X>::const_iterator inline slice<X>::end () const {
-        return std::span<X>::end ();
-    }
-
-    template <typename X> constexpr slice<X>::reverse_iterator inline slice<X>::rbegin () {
-        return std::span<X>::rbegin ();
-    }
-
-    template <typename X> constexpr slice<X>::reverse_iterator inline slice<X>::rend () {
-        return std::span<X>::rend ();
-    }
-
-    template <typename X> constexpr slice<X>::const_reverse_iterator inline slice<X>::rbegin () const {
-        return std::span<X>::rbegin ();
-    }
-
-    template <typename X> constexpr slice<X>::const_reverse_iterator inline slice<X>::rend () const {
-        return std::span<X>::rend ();
-    }
-
 }
-
-#endif

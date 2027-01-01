@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_QUEUE
-#define DATA_QUEUE
+#pragma once
 
 // a stack is the most basic functional data structure. 
 
@@ -49,10 +48,10 @@ namespace data {
 namespace data::functional {
     
     template <Queue list> 
-    list take_queue (const list &x, size_t n, const list &z = {});
+    list take_queue (const list &x, size_type n, const list &z = {});
 
     template <Queue list>
-    list remove_queue (const list &, size_t );
+    list remove_queue (const list &, size_type );
     
     template <Queue list>
     list join_queue (const list &a, const list &b) {
@@ -82,10 +81,10 @@ namespace data::functional {
     }
 
     template <Queue list>
-    list remove_queue (const list &ll, size_t e) {
+    list remove_queue (const list &ll, size_type e) {
         list result;
         list x = ll;
-        size_t i = 0;
+        size_type i = 0;
         while (!empty (x)) {
             if (i != e) result <<= first (x);
             x = rest (x);
@@ -112,17 +111,17 @@ namespace data {
     
     template <Queue L>
     L rotate_left (const L x) {
-        size_t s = data::size (x);
+        size_type s = data::size (x);
         if (s == 0 || s == 1) return x; 
         
         return append (rest (x), first (x));
     }
     
     template <Queue L>
-    L rotate_left (const L x, size_t n) {
+    L rotate_left (const L x, size_type n) {
         if (n == 0) return x;
         
-        size_t s = size (x);
+        size_type s = size (x);
         if (s == 0 || s == 1) return x; 
         
         if (n > s) return rotate_left (x, n % s);
@@ -135,10 +134,10 @@ namespace data {
     }
     
     template <Queue L>
-    L rotate_right (const L x, size_t n) {
+    L rotate_right (const L x, size_type n) {
         if (n == 0) return x;
         
-        size_t s = size (x);
+        size_type s = size (x);
         if (s == 0 || s == 1) return x; 
         
         if (n > s) return rotate_right (x, n % s);
@@ -146,5 +145,3 @@ namespace data {
     }
     
 }
-
-#endif

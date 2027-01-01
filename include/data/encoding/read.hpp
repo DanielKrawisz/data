@@ -2,14 +2,13 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_ENCODING_READ
-#define DATA_ENCODING_READ
+#pragma once
 
+#include <data/encoding/base64.hpp>
 #include <data/concepts.hpp>
 #include <data/encoding/endian.hpp>
 #include <data/maybe.hpp>
 #include <data/either.hpp>
-#include <data/encoding/base64.hpp>
 
 namespace data::encoding {
 
@@ -76,7 +75,7 @@ namespace data::encoding {
     };
 
     // not sure why this is necessary, but I can't get the default >> to error. 
-    template <endian::order Order, class T, std::size_t n_bits, boost::endian::align Align>
+    template <endian::order Order, class T, size_type n_bits, boost::endian::align Align>
     struct read<boost::endian::endian_arithmetic<Order, T, n_bits, Align>> {
         maybe<boost::endian::endian_arithmetic<Order, T, n_bits, Align>> operator () (string_view z) const {
             auto x = read<T> {} (z);
@@ -122,5 +121,3 @@ namespace data::encoding {
         return result;
     }
 }
-
-#endif

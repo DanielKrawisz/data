@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_STACK
-#define DATA_STACK
+#pragma once
 
     /*
      *    ---------------------------------------------------------------------------
@@ -76,7 +75,7 @@
      *
      *    Inspection:
      *        empty (z)              -> bool
-     *        size (z)               -> std::size_t
+     *        size (z)               -> data::size_type
      *        first (z)              -> X const&        (return head value;
      *                                                   throws data::empty_sequence
      *                                                   if stack is empty.)
@@ -213,5 +212,3 @@ namespace data {
 
     template <typename X> using stack = linked_stack<X>;
 }
-
-#endif

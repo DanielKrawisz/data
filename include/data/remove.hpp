@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_REMOVE
-#define DATA_REMOVE
+#pragma once
 
 #include <data/reverse.hpp>
 #include <data/container.hpp>
@@ -17,10 +16,10 @@ namespace data {
 
 namespace data::functional {
     template <Stack list>
-    list remove_stack (const list &ll, size_t e) {
+    list remove_stack (const list &ll, size_type e) {
         list result;
         list x = ll;
-        size_t i = 0;
+        size_type i = 0;
         while (!empty (x)) {
             if (i != e) result >>= first (x);
             x = rest (x);
@@ -50,7 +49,4 @@ namespace data {
     }
 
 }
-
-#endif
-
 

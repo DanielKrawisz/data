@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_TOOLS_LINKED_STACK
-#define DATA_TOOLS_LINKED_STACK
+#pragma once
 
 #include <ostream>
 #include <data/functional/stack.hpp>
@@ -13,7 +12,7 @@ namespace data {
     template <Copyable elem> class linked_stack;
     
     template <typename elem> bool empty (const linked_stack<elem> &x);
-    template <typename elem> size_t size (const linked_stack<elem> &x);
+    template <typename elem> size_type size (const linked_stack<elem> &x);
 
     // stack two stacks together.
     template <typename elem> linked_stack<elem> operator + (linked_stack<elem>, linked_stack<elem>);
@@ -60,7 +59,7 @@ namespace data {
         
         bool contains (elem x) const;
         
-        size_t size () const;
+        size_type size () const;
         
         linked_stack operator >> (inserted<elem> x) const;
         linked_stack &operator >>= (inserted<elem> x);
@@ -74,8 +73,8 @@ namespace data {
         
         linked_stack from (uint32 n) const;
         
-        elem &operator [] (size_t n);
-        const elem &operator [] (size_t n) const;
+        elem &operator [] (size_type n);
+        const elem &operator [] (size_type n) const;
 
         template <Sequence X> requires std::equality_comparable_with<elem, decltype (std::declval<X> ().first ())>
         bool operator == (const X &x) const;
@@ -143,7 +142,7 @@ namespace data {
         return x;
     }
 
-    template <typename elem> size_t inline size (const linked_stack<elem> &x) {
+    template <typename elem> size_type inline size (const linked_stack<elem> &x) {
         return x.size ();
     }
     
@@ -207,7 +206,7 @@ namespace data {
     }
     
     template <Copyable elem>
-    inline size_t linked_stack<elem>::size () const {
+    inline size_type linked_stack<elem>::size () const {
         if (empty ()) return 0;
             
         return Next->size ();
@@ -247,12 +246,12 @@ namespace data {
     }
     
     template <Copyable elem>
-    const elem inline &linked_stack<elem>::operator [] (size_t n) const {
+    const elem inline &linked_stack<elem>::operator [] (size_type n) const {
         return drop (*this, n).first ();
     }
     
     template <Copyable elem>
-    elem inline &linked_stack<elem>::operator [] (size_t n) {
+    elem inline &linked_stack<elem>::operator [] (size_type n) {
         return drop (*this, n).first ();
     }
 
@@ -330,5 +329,3 @@ namespace data {
     }
 
 }
-
-#endif

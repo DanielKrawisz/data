@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_TOOLS_PRIORITY_QUEUE
-#define DATA_TOOLS_PRIORITY_QUEUE
+#pragma once
 
 #include <data/functional/tree.hpp>
 #include <data/stack.hpp>
@@ -19,7 +18,7 @@ namespace data::tool {
     bool empty (const priority_queue<tree, element> x);
 
     template <functional::buildable_tree tree, Prioritized element>
-    size_t size (const priority_queue<tree, element> x);
+    size_type size (const priority_queue<tree, element> x);
 
     template <functional::buildable_tree tree, Prioritized element>
     priority_queue<tree, element> insert (const priority_queue<tree, element> x, inserted<element>);
@@ -108,7 +107,7 @@ namespace data::tool {
     };
 
     template <functional::buildable_tree tree, Prioritized element>
-    size_t size (const priority_queue<tree, element> x) {
+    size_type size (const priority_queue<tree, element> x) {
         return x.size ();
     }
     
@@ -192,5 +191,3 @@ namespace data::tool {
     }
     
 }
-
-#endif

@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_TOOLS_FUNCTIONAL_QUEUE
-#define DATA_TOOLS_FUNCTIONAL_QUEUE
+#pragma once
 
 #include <data/concepts.hpp>
 #include <data/functional/list.hpp>
@@ -22,7 +21,7 @@ namespace data {
     bool empty (const functional_queue<stack, element> &x);
 
     template <typename stack, typename element> 
-    size_t size (const functional_queue<stack, element> &x);
+    size_type size (const functional_queue<stack, element> &x);
     
     template <typename stack, typename element> 
     functional_queue<stack, element> values (const functional_queue<stack, element> &x);
@@ -50,7 +49,7 @@ namespace data {
         
         bool empty () const;
         
-        size_t size () const;
+        size_type size () const;
         bool valid () const;
         
         const element &first () const;
@@ -216,7 +215,7 @@ namespace data {
     }
 
     template <typename stack, typename element> 
-    size_t inline size (const functional_queue<stack, element> &x) {
+    size_type inline size (const functional_queue<stack, element> &x) {
         return x.size ();
     }
     
@@ -243,7 +242,7 @@ namespace data {
     }
     
     template <Stack stack, typename element> requires Sequence<stack, element>
-    size_t inline functional_queue<stack, element>::size () const {
+    size_type inline functional_queue<stack, element>::size () const {
         return data::size (Left) + data::size (Right);
     }
     
@@ -368,5 +367,3 @@ namespace data {
     }
 
 }
-
-#endif

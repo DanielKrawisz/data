@@ -2,14 +2,12 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_MATH_INFINITE
-#define DATA_MATH_INFINITE
+#pragma once
 
 #include <data/maybe.hpp>
 #include <data/either.hpp>
 #include <data/ordered.hpp>
 #include <data/sign.hpp>
-#include <iostream>
 
 namespace data::math {
     // attach infinite values to a type.
@@ -90,7 +88,7 @@ namespace data::math {
 
     private:
         // constructor for producing the infinite value.
-        constexpr unsigned_limit (maybe<X> &&x, int) : Value {x} {}
+        constexpr unsigned_limit (maybe<X> &&x, int) : Value (x) {}
         friend struct infinite<unsigned_limit<X>>;
     };
     
@@ -117,7 +115,7 @@ namespace data::math {
         either<X, bool> Value;
     private:
         // constructor for producing the infinite value.
-        constexpr signed_limit (either<X, bool> &&v, int) : Value {v} {}
+        constexpr signed_limit (either<X, bool> &&v, int) : Value (v) {}
         friend struct infinite<signed_limit<X>>;
     };
 
@@ -176,7 +174,7 @@ namespace data::math {
 namespace data {
     // we don't use all the cardinal numbers because
     // infinite is as big as we can get for now. 
-    using cardinality = math::unsigned_limit<size_t>;
+    using cardinality = math::unsigned_limit<size_type>;
 }
 
 namespace data::math {
@@ -203,15 +201,15 @@ namespace data::math {
 
     template <Ordered X, typename Y> requires ImplicitlyConvertible<Y, X>
     constexpr auto inline operator <=> (const unsigned_limit<X> &a, const unsigned_limit<Y> &b) {
-        return b.finite () ? a <=> static_cast<X> (*b.Value) : a.infinite () ? X {0} <=> X {0} :
+        return b.finite () ? a <=> static_cast<X> (*b.Value) : a.infinite () ? X (0) <=> X (0) :
             decltype (std::declval<X> () <=> std::declval<X> ())::less;
     }
 
     template <Ordered X, typename Y> requires ImplicitlyConvertible<Y, X>
     constexpr auto inline operator <=> (const signed_limit<X> &a, const signed_limit<Y> &b) {
         return b.finite () ? a <=> static_cast<X> (b.Value.template get<Y> ()) :
-            a.infinite () ? ((a.Value.template get<bool> () ? X {1} : X {0}) <=> (b.Value.template get<bool> () ? X {1} : X {0})) :
-                    b.Value.template get<bool> () ? X {0} <=> X {1} : X {1} <=> X {0};
+            a.infinite () ? ((a.Value.template get<bool> () ? X (1) : X (0)) <=> (b.Value.template get<bool> () ? X (1) : X (0))) :
+                    b.Value.template get<bool> () ? X (0) <=> X (1) : X (1) <=> X (0);
     }
 
     template <Ordered X, typename Y> requires ImplicitlyConvertible<Y, X>
@@ -236,9 +234,9 @@ namespace data::math {
         return o << "infinity";
     }
     
-    template <typename X> constexpr unsigned_limit<X>::unsigned_limit (): Value {X {}} {}
-    template <typename X> constexpr unsigned_limit<X>::unsigned_limit (const X &x) : Value {x} {}
-    template <typename X> constexpr unsigned_limit<X>::unsigned_limit (X &&x) : Value {x} {}
+    template <typename X> constexpr unsigned_limit<X>::unsigned_limit (): Value (X {}) {}
+    template <typename X> constexpr unsigned_limit<X>::unsigned_limit (const X &x) : Value (x) {}
+    template <typename X> constexpr unsigned_limit<X>::unsigned_limit (X &&x) : Value (x) {}
     
     template <typename X> constexpr bool inline unsigned_limit<X>::infinite () const {
         return !bool (Value);
@@ -263,8 +261,8 @@ namespace data::math {
     }
     
     template <Ordered X> constexpr signed_limit<X>::signed_limit () : Value {X {}} {}
-    template <Ordered X> constexpr signed_limit<X>::signed_limit (const X &x) : Value {x} {}
-    template <Ordered X> constexpr signed_limit<X>::signed_limit (X &&x) : Value {x} {}
+    template <Ordered X> constexpr signed_limit<X>::signed_limit (const X &x) : Value (x) {}
+    template <Ordered X> constexpr signed_limit<X>::signed_limit (X &&x) : Value (x) {}
 
     template <Ordered X> constexpr const signed_limit<X> &signed_limit<X>::infinity () {
         return math::infinite<signed_limit<X>>::Positive;
@@ -310,7 +308,4 @@ namespace data::math::def {
     }
 
 }
-
-
-#endif 
 

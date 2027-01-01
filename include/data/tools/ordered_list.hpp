@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_TOOLS_ORDERED_LIST
-#define DATA_TOOLS_ORDERED_LIST
+#pragma once
 
 #include <concepts>
 #include <data/reverse.hpp>
@@ -20,11 +19,11 @@ namespace data::tool {
     template <Stack stack, Sortable elem> ordered_stack<stack, elem> operator ^ (const ordered_stack<stack, elem>, const ordered_stack<stack, elem>);
 
     template <Stack stack, Sortable elem>                       bool empty   (const ordered_stack<stack, elem>);
-    template <Stack stack, Sortable elem>                     size_t size    (const ordered_stack<stack, elem>);
+    template <Stack stack, Sortable elem>                     size_type size    (const ordered_stack<stack, elem>);
     template <Stack stack, Sortable elem>                      stack reverse (const ordered_stack<stack, elem> &x);
     template <Stack stack, Sortable elem> ordered_stack<stack, elem> insert  (const ordered_stack<stack, elem>, inserted<elem>);
     template <Stack stack, Sortable elem> ordered_stack<stack, elem> values  (const ordered_stack<stack, elem> &);
-    template <Stack stack, Sortable elem> ordered_stack<stack, elem> take    (const ordered_stack<stack, elem>, size_t size);
+    template <Stack stack, Sortable elem> ordered_stack<stack, elem> take    (const ordered_stack<stack, elem>, size_type size);
     template <Stack stack, Sortable elem> ordered_stack<stack, elem> merge   (const ordered_stack<stack, elem>, const ordered_stack<stack, elem>);
     template <Stack stack, Sortable elem> ordered_stack<stack, elem> sort    (const ordered_stack<stack, elem> &x);
     template <Stack stack, Sortable elem>                       bool sorted  (const ordered_stack<stack, elem> &x);
@@ -51,7 +50,7 @@ namespace data::tool {
             return Stack.empty ();
         }
 
-        size_t size () const {
+        size_type size () const {
             return Stack.size ();
         }
 
@@ -62,7 +61,7 @@ namespace data::tool {
             return Stack.first ();
         }
 
-        const elem &operator [] (size_t z) const {
+        const elem &operator [] (size_type z) const {
             return Stack[z];
         }
 
@@ -84,11 +83,11 @@ namespace data::tool {
             return {data::rest (Stack)};
         }
 
-        ordered_stack take (size_t size) const {
+        ordered_stack take (size_type size) const {
             return ordered_stack {data::take (Stack, size)};
         }
 
-        ordered_stack remove (size_t index) const {
+        ordered_stack remove (size_type index) const {
             if (index >= Stack.size ()) return *this;
             return ordered_stack {data::take (Stack, index) + data::drop (Stack, index).rest ()};
         }
@@ -118,7 +117,7 @@ namespace data::tool {
         return x.Stack.empty ();
     }
 
-    template <Stack stack, Sortable elem> size_t inline size (const ordered_stack<stack, elem> x) {
+    template <Stack stack, Sortable elem> size_type inline size (const ordered_stack<stack, elem> x) {
         return x.Stack.size ();
     }
 
@@ -160,7 +159,7 @@ namespace data::tool {
         return o;
     }
 
-    template <Stack stack, Sortable elem> ordered_stack<stack, elem> take (const ordered_stack<stack, elem> x, size_t size) {
+    template <Stack stack, Sortable elem> ordered_stack<stack, elem> take (const ordered_stack<stack, elem> x, size_type size) {
         return x.take (size);
     }
     
@@ -196,6 +195,3 @@ namespace data::tool {
         return true;
     }
 }
-
-#endif
-

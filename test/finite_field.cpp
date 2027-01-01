@@ -2,21 +2,22 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#include "data/numbers.hpp"
-#include "data/math/algebra/finite_field.hpp"
-#include "gtest/gtest.h"
+#include <data/numbers.hpp>
+#include <data/math/algebra/finite_field.hpp>
+
+#include <gtest/gtest.h>
 
 namespace data {
     
     template <typename N,
-        math::field f2 = math::prime_field<N {2}>,
-        math::field f3 = math::prime_field<N {3}>,
-        math::field f5 = math::prime_field<N {5}>,
-        math::field f7 = math::prime_field<N {7}>,
-        math::field f11 = math::prime_field<N {11}>,
-        math::field f13 = math::prime_field<N {13}>,
-        math::field f17 = math::prime_field<N {17}>,
-        math::field f19 = math::prime_field<N {19}>>
+        math::Field f2 = math::prime_field<N (2)>,
+        math::Field f3 = math::prime_field<N (3)>,
+        math::Field f5 = math::prime_field<N (5)>,
+        math::Field f7 = math::prime_field<N (7)>,
+        math::Field f11 = math::prime_field<N (11)>,
+        math::Field f13 = math::prime_field<N (13)>,
+        math::Field f17 = math::prime_field<N (17)>,
+        math::Field f19 = math::prime_field<N (19)>>
     void test_prime_field () {
 
         // make the zero element for each prime field.
@@ -75,14 +76,14 @@ namespace data {
         EXPECT_THROW (f19_0.inverse (), math::division_by_zero);
         
         // make the 1 element for each prime field. 
-        f2 f2_1 {1};
-        f3 f3_1 {1};
-        f5 f5_1 {1};
-        f7 f7_1 {1};
-        f11 f11_1 {1};
-        f13 f13_1 {1};
-        f17 f17_1 {1};
-        f19 f19_1 {1};
+        f2 f2_1 (1);
+        f3 f3_1 (1);
+        f5 f5_1 (1);
+        f7 f7_1 (1);
+        f11 f11_1 (1);
+        f13 f13_1 (1);
+        f17 f17_1 (1);
+        f19 f19_1 (1);
         
         EXPECT_TRUE (f2_1.valid ());
         EXPECT_TRUE (f3_1.valid ());
@@ -138,13 +139,13 @@ namespace data {
         EXPECT_EQ (f17_1 * f17_1, f17_1);
         EXPECT_EQ (f19_1 * f19_1, f19_1);
         
-        math::prime_field<N {3}> f3_2 {2};
-        math::prime_field<N {5}> f5_2 {2};
-        math::prime_field<N {7}> f7_2 {2};
-        math::prime_field<N {11}> f11_2 {2};
-        math::prime_field<N {13}> f13_2 {2};
-        math::prime_field<N {17}> f17_2 {2};
-        math::prime_field<N {19}> f19_2 {2};
+        math::prime_field<N (3)> f3_2 (2);
+        math::prime_field<N (5)> f5_2 (2);
+        math::prime_field<N (7)> f7_2 (2);
+        math::prime_field<N (11)> f11_2 (2);
+        math::prime_field<N (13)> f13_2 (2);
+        math::prime_field<N (17)> f17_2 (2);
+        math::prime_field<N (19)> f19_2 (2);
         
         EXPECT_EQ (f2_1 + f2_1, f2_0);
         EXPECT_EQ (f3_1 + f3_1, f3_2);
@@ -172,27 +173,27 @@ namespace data {
         EXPECT_EQ (f17_2.inverse (), f17 (9));
         EXPECT_EQ (f19_2.inverse (), f19 (10));
         
-        EXPECT_EQ (math::prime_field<N {5}> (3).inverse (), f5_2);
-        EXPECT_EQ (math::prime_field<N {7}> (3).inverse (), math::prime_field<N {7}> (5));
-        EXPECT_EQ (math::prime_field<N {11}> (3).inverse (), f11 {4});
-        EXPECT_EQ (math::prime_field<N {13}> (3).inverse (), math::prime_field<N {13}> (9));
-        EXPECT_EQ (math::prime_field<N {17}> (3).inverse (), math::prime_field<N {17}> (6));
-        EXPECT_EQ (math::prime_field<N {19}> (3).inverse (), math::prime_field<N {19}> (13));
+        EXPECT_EQ (math::prime_field<N (5)> (3).inverse (), f5_2);
+        EXPECT_EQ (math::prime_field<N (7)> (3).inverse (), math::prime_field<N (7)> (5));
+        EXPECT_EQ (math::prime_field<N (11)> (3).inverse (), f11 (4));
+        EXPECT_EQ (math::prime_field<N (13)> (3).inverse (), math::prime_field<N (13)> (9));
+        EXPECT_EQ (math::prime_field<N (17)> (3).inverse (), math::prime_field<N (17)> (6));
+        EXPECT_EQ (math::prime_field<N (19)> (3).inverse (), math::prime_field<N (19)> (13));
         
         EXPECT_EQ (f3_2 * f3_2, f3_1);
-        EXPECT_EQ (f5_2 * math::prime_field<N {5}> (3), f5_1);
-        EXPECT_EQ (f7_2 * math::prime_field<N {7}> (4), f7_1);
-        EXPECT_EQ (f11_2 * math::prime_field<N {11}> (6), f11_1);
-        EXPECT_EQ (f13_2 * math::prime_field<N {13}> (7), f13_1);
-        EXPECT_EQ (f17_2 * math::prime_field<N {17}> (9), f17_1);
-        EXPECT_EQ (f19_2 * math::prime_field<N {19}> (10), f19_1);
+        EXPECT_EQ (f5_2 * math::prime_field<N (5)> (3), f5_1);
+        EXPECT_EQ (f7_2 * math::prime_field<N (7)> (4), f7_1);
+        EXPECT_EQ (f11_2 * math::prime_field<N (11)> (6), f11_1);
+        EXPECT_EQ (f13_2 * math::prime_field<N (13)> (7), f13_1);
+        EXPECT_EQ (f17_2 * math::prime_field<N (17)> (9), f17_1);
+        EXPECT_EQ (f19_2 * math::prime_field<N (19)> (10), f19_1);
         
-        EXPECT_EQ (math::prime_field<N {5}> (3) * f5_2, f5_1);
-        EXPECT_EQ (math::prime_field<N {7}> (3) * math::prime_field<N {7}> (5), f7_1);
-        EXPECT_EQ (math::prime_field<N {11}> (3) * math::prime_field<N {11}> (4), f11_1);
-        EXPECT_EQ (math::prime_field<N {13}> (3) * math::prime_field<N {13}> (9), f13_1);
-        EXPECT_EQ (math::prime_field<N {17}> (3) * math::prime_field<N {17}> (6), f17_1);
-        EXPECT_EQ (math::prime_field<N {19}> (3) * math::prime_field<N {19}> (13), f19_1);
+        EXPECT_EQ (math::prime_field<N (5)> (3) * f5_2, f5_1);
+        EXPECT_EQ (math::prime_field<N (7)> (3) * math::prime_field<N (7)> (5), f7_1);
+        EXPECT_EQ (math::prime_field<N (11)> (3) * math::prime_field<N (11)> (4), f11_1);
+        EXPECT_EQ (math::prime_field<N (13)> (3) * math::prime_field<N (13)> (9), f13_1);
+        EXPECT_EQ (math::prime_field<N (17)> (3) * math::prime_field<N (17)> (6), f17_1);
+        EXPECT_EQ (math::prime_field<N (19)> (3) * math::prime_field<N (19)> (13), f19_1);
         
     }
 

@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_FOR_EACH
-#define DATA_FOR_EACH
+#pragma once
 
 /*
  *  -------------------------------------------------------------------------
@@ -64,7 +63,7 @@
  *      for_each_by (f, S1, S2, ...)
  *
  *  The index type depends on the structure:
- *      - size_t for sequences
+ *      - size_type for sequences
  *      - map key type for maps
  *      - fixed index for tuples or arrays
  *      - does not work on trees (but stay tuned)
@@ -97,7 +96,6 @@
  *  -------------------------------------------------------------------------
  */
 
-#include <data/exception.hpp>
 #include <data/iterable.hpp>
 #include <data/indexed.hpp>
 #include <data/cycle.hpp>
@@ -106,38 +104,39 @@
 #include <data/set.hpp>
 #include <data/array.hpp>
 #include <data/get.hpp>
+#include <data/exception.hpp>
 
 namespace data {
 
     template <typename F, typename A, typename ...As>
-    requires ConstIterable<A> && Indexed<A, size_t> &&
-        (ConstIterable<As> && ...) && (Indexed<As, size_t> && ...)
+    requires ConstIterable<A> && Indexed<A, size_type> &&
+        (ConstIterable<As> && ...) && (Indexed<As, size_type> && ...)
     void for_each (F &&f, A &&a, As &&...as);
 
-    template <size_t depth, typename F, typename A, typename ...As>
-    requires ConstIterable<A> && Indexed<A, size_t> &&
-        (ConstIterable<As> && ...) && (Indexed<As, size_t> && ...)
+    template <size_type depth, typename F, typename A, typename ...As>
+    requires ConstIterable<A> && Indexed<A, size_type> &&
+        (ConstIterable<As> && ...) && (Indexed<As, size_type> && ...)
     void for_each (F &&f, A &&a, As &&...as);
 
     template <typename F, typename X> void for_each (F &&f, const tree<X> &);
     template <typename F, typename X> void for_each (F &&f, const cycle<X> &);
     template <typename F, typename K, typename V> void for_each (F &&f, const map<K, V> &);
     template <typename F, typename X> void for_each (F &&f, const set<X> &);
-    template <typename F, typename X, size_t ...sizes> void for_each (F &&f, const array<X, sizes...> &);
+    template <typename F, typename X, size_type ...sizes> void for_each (F &&f, const array<X, sizes...> &);
 
     template <typename F, typename X> void for_each (F &&f, tree<X> &);
     template <typename F, typename X> void for_each (F &&f, cycle<X> &);
     template <typename F, typename K, typename V> void for_each (F &&f, map<K, V> &);
-    template <typename F, typename X, size_t ...sizes> void for_each (F &&f, array<X, sizes...> &);
+    template <typename F, typename X, size_type ...sizes> void for_each (F &&f, array<X, sizes...> &);
 
     template <typename F, typename A, typename ...As>
-    requires ConstIterable<A> && Indexed<A, size_t> &&
-        (ConstIterable<As> && ...) && (Indexed<As, size_t> && ...)
+    requires ConstIterable<A> && Indexed<A, size_type> &&
+        (ConstIterable<As> && ...) && (Indexed<As, size_type> && ...)
     void for_each_by (F &&f, As&&... as);
 
-    template <size_t depth, typename F, typename A, typename ...As>
-    requires ConstIterable<A> && Indexed<A, size_t> &&
-        (ConstIterable<As> && ...) && (Indexed<As, size_t> && ...)
+    template <size_type depth, typename F, typename A, typename ...As>
+    requires ConstIterable<A> && Indexed<A, size_type> &&
+        (ConstIterable<As> && ...) && (Indexed<As, size_type> && ...)
     void for_each_by (F &&f, As&&... as);
 
     template <typename F, typename X> void for_each_by (F &&f, const cycle<X> &);
@@ -145,20 +144,20 @@ namespace data {
 
     template <typename F, typename X> void for_each_by (F &&f, cycle<X> &);
     template <typename F, typename K, typename V> void for_each_by (F &&f, map<K, V> &);
-    template <typename F, typename X, size_t sizes> void for_each_by (F &&f, const array<X, sizes> &);
-    template <typename F, typename X, size_t ...sizes> void for_each_by (F &&f, const array<X, sizes...> &);
+    template <typename F, typename X, size_type sizes> void for_each_by (F &&f, const array<X, sizes> &);
+    template <typename F, typename X, size_type ...sizes> void for_each_by (F &&f, const array<X, sizes...> &);
 
     template <typename F, typename A, typename ...As>
-    requires ConstIterable<A> && Indexed<A, size_t> &&
-        (ConstIterable<As> && ...) && (Indexed<As, size_t> && ...)
+    requires ConstIterable<A> && Indexed<A, size_type> &&
+        (ConstIterable<As> && ...) && (Indexed<As, size_type> && ...)
     void for_each (F &&f, A &&a, As &&...as) {
-        size_t sizes = data::size (a);
+        size_type sizes = data::size (a);
         if (!((sizes == data::size (as)) && ...)) throw exception {} << "unequal sizes";
 
         // --- lockstep iteration ---
         auto begins = std::tuple (a.begin (), as.begin ()...);
 
-        for (std::size_t i = 0; i < sizes; ++i) {
+        for (size_type i = 0; i < sizes; ++i) {
             std::apply ([&] (auto &...it) {
                 f ((*it)...);    // call f on all dereferenced iterators
                 (++it, ...);    // increment all
@@ -166,9 +165,9 @@ namespace data {
         }
     }
 
-    template <size_t depth, typename F, typename A, typename ...As>
-    requires ConstIterable<A> && Indexed<A, size_t> &&
-        (ConstIterable<As> && ...) && (Indexed<As, size_t> && ...)
+    template <size_type depth, typename F, typename A, typename ...As>
+    requires ConstIterable<A> && Indexed<A, size_type> &&
+        (ConstIterable<As> && ...) && (Indexed<As, size_type> && ...)
     void for_each (F &&f, A &&a, As &&...as) {
         if constexpr (depth == 0)
             return data::for_each (
@@ -224,25 +223,25 @@ namespace data {
         for_each (f, Right);
     }
 
-    template <typename F, typename X, size_t ...sizes> void inline for_each (F &&f, const array<X, sizes...> &z) {
+    template <typename F, typename X, size_type ...sizes> void inline for_each (F &&f, const array<X, sizes...> &z) {
         for (const X &x : z) f (x);
     }
 
-    template <typename F, typename X, size_t ...sizes> void inline for_each (F &&f, array<X, sizes...> &z) {
+    template <typename F, typename X, size_type ...sizes> void inline for_each (F &&f, array<X, sizes...> &z) {
         for (X &x : z) f (x);
     }
 
     template <typename F, typename A, typename ...As>
-    requires ConstIterable<A> && Indexed<A, size_t> &&
-        (ConstIterable<As> && ...) && (Indexed<As, size_t> && ...)
+    requires ConstIterable<A> && Indexed<A, size_type> &&
+        (ConstIterable<As> && ...) && (Indexed<As, size_type> && ...)
     void for_each_by (F &&f, A &&a, As &&...as) {
-        size_t sizes = data::size (a);
+        size_type sizes = data::size (a);
         if (!((sizes == data::size (as)) && ...)) throw exception {} << "unequal sizes";
 
         // --- lockstep iteration ---
         auto begins = std::tuple (a.begin (), as.begin ()...);
 
-        for (size_t i = 0; i < sizes; ++i) {
+        for (size_type i = 0; i < sizes; ++i) {
             std::apply ([&] (auto &...it) {
                 // call f on all dereferenced iterators with index
                 f (i, (*it)...);
@@ -280,10 +279,8 @@ namespace data {
         for_each_by (f, Right);
     }
 
-    template <typename F, typename X, size_t ...sizes> void inline for_each_by (F &&f, const array<X, sizes...> &x) {
+    template <typename F, typename X, size_type ...sizes> void inline for_each_by (F &&f, const array<X, sizes...> &x) {
         return array_for_each_by (std::forward<F> (f), x);
     }
     
 }
-
-#endif

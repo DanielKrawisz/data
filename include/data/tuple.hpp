@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_TUPLE
-#define DATA_TUPLE
+#pragma once
 
 /*
  *    Utility functions for std::tuple
@@ -33,6 +32,7 @@
  */
 
 #include <data/types.hpp>
+
 #include <data/exception.hpp>
 
 namespace data {
@@ -49,7 +49,7 @@ namespace data {
 
     // apply a function to a part of a tuple and return the result.
     template <Tuple T, typename F>
-    constexpr decltype (auto) apply_at (T &&t, F &&f, size_t i);
+    constexpr decltype (auto) apply_at (T &&t, F &&f, size_type i);
 
     // create a tuple out of the result of f applied to each element of t.
     template <typename F, typename ...X>
@@ -60,10 +60,10 @@ namespace data {
 
     template <Tuple T> std::ostream &tuple_print (std::ostream &o, T &&t) {
         using U = std::remove_cvref_t<T>;
-        constexpr std::size_t N = std::tuple_size_v<U>;
+        constexpr size_type N = std::tuple_size_v<U>;
         o << "{";
         if constexpr (N != 0) {
-            [&]<std::size_t... I> (std::index_sequence<I...>) {
+            [&]<size_type... I> (std::index_sequence<I...>) {
                 ((operator << (operator << (o, std::get<I> (std::forward<T> (t))), ", ")), ...);
             } (std::make_index_sequence<N - 1> {});
             o << std::get<N - 1> (std::forward<T> (t));
@@ -73,8 +73,8 @@ namespace data {
 
     namespace {
 
-        template <size_t I, typename Tuple, typename F>
-        decltype (auto) tuple_apply_at_rec (Tuple &&t, F &&f, size_t idx) {
+        template <size_type I, typename Tuple, typename F>
+        decltype (auto) tuple_apply_at_rec (Tuple &&t, F &&f, size_type idx) {
             if constexpr (I + 1 == std::tuple_size_v<std::remove_cvref_t<Tuple>>) {
                 // last index
                 if (idx == I) return std::forward<F> (f) (std::get<I> (t));
@@ -86,17 +86,17 @@ namespace data {
             }
         }
 
-        template <std::size_t... Is, typename F, typename T, typename... Ts>
+        template <size_type... Is, typename F, typename T, typename... Ts>
         constexpr void for_each_impl (std::index_sequence<Is...>, F &&f, T &&t, Ts &&...ts) {
             auto call_at_index = [&](auto I) {
                 f (std::get<I> (std::forward<T> (t)),
                   std::get<I> (std::forward<Ts> (ts))...);
             };
 
-            (call_at_index (std::integral_constant<std::size_t, Is> {}), ...);
+            (call_at_index (std::integral_constant<size_type, Is> {}), ...);
         }
 
-        template <typename F, typename... X, std::size_t... Is>
+        template <typename F, typename... X, size_type... Is>
         constexpr auto lift_impl (F &&f, const tuple<X...> &t, std::index_sequence<Is...>)
             -> tuple<decltype (f (std::declval<X> ()))...> {
             return tuple<decltype (f (std::declval<X> ()))...> {
@@ -107,12 +107,10 @@ namespace data {
 
     // apply F to each respective element of the given tuples
     template <typename F, Tuple T, Tuple... Ts>
-    constexpr void for_each (F &&f, T &&t, Ts &&...ts)
-    {
-        constexpr std::size_t N =
-        std::tuple_size_v<std::remove_cvref_t<T>>;
+    constexpr void for_each (F &&f, T &&t, Ts &&...ts) {
+        constexpr size_type N = std::tuple_size_v<std::remove_cvref_t<T>>;
 
-        static_assert(((std::tuple_size_v<std::remove_cvref_t<Ts>> == N) && ...),
+        static_assert (((std::tuple_size_v<std::remove_cvref_t<Ts>> == N) && ...),
             "All tuples must have the same size");
 
         for_each_impl (std::make_index_sequence<N> {}, std::forward<F> (f),
@@ -122,18 +120,12 @@ namespace data {
 
     // apply a function to a part of a tuple and return the result.
     template <Tuple T, typename F>
-    constexpr decltype (auto) apply_at (T &&t, F &&f, size_t i) {
+    constexpr decltype (auto) inline apply_at (T &&t, F &&f, size_type i) {
         return tuple_apply_at_rec<0> (t, std::forward<F> (f), i);
     }
 
     template <typename F, typename... X>
-    constexpr auto lift(F&& f, const tuple<X...>& t)
-    -> tuple<decltype(f(std::declval<X>()))...>
-    {
-        return lift_impl(std::forward<F>(f),
-                         t,
-                         std::index_sequence_for<X...>{});
+    constexpr auto inline lift (F&& f, const tuple<X...> &t) -> tuple<decltype (f (std::declval<X>()))...> {
+        return lift_impl (std::forward<F> (f), t, std::index_sequence_for<X...> {});
     }
 }
-
-#endif

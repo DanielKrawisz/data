@@ -3,22 +3,20 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_ENCODING_HEX
-#define DATA_ENCODING_HEX
+#pragma once
 
 #include <ranges>
 
 #include <ctre.hpp>
 
-#include <boost/algorithm/hex.hpp>
-
 #include <data/encoding/invalid.hpp>
 #include <data/maybe.hpp>
 #include <data/array.hpp>
 #include <data/encoding/endian.hpp>
+#include <data/stream.hpp>
 
 namespace data {
-    template <std::integral word> struct bytestring;
+    template <Word word> struct bytestring;
 
     using bytes = bytestring<byte>;
 }
@@ -62,30 +60,54 @@ namespace data::encoding::hex {
         string () : std::string {} {}
         explicit string (const char *x) : std::string {x} {}
         explicit string (const std::string &x) : std::string {x} {}
-        string (size_t n) : std::string (2 * n, '0') {}
+        string (size_type n) : std::string (2 * n, '0') {}
         
         bool valid () const {
             return hex::valid (*this);
         }
 
-        template <std::integral word> operator bytestring<word> () const;
+        // previously here we had template <Word word> bytestring<word> here
+        // but that doesn't make sense bceause the hex representation would
+        // depend on the native endian of the words.
+        operator bytes () const;
     };
     
     template <std::ranges::range range> 
     std::ostream &write (std::ostream &o, range r, letter_case q = letter_case::lower) {
         return o << write (r, q);
     }
-    
-    template <std::ranges::range range> 
-    string write (range r, letter_case q = letter_case::lower) {
-        string output ((r.end () - r.begin ()) * sizeof (decltype (*r.begin ())));
-        if (q == letter_case::upper) boost::algorithm::hex (r.begin (), r.end (), output.begin ());
-        else boost::algorithm::hex_lower (r.begin (), r.end (), output.begin ());
-        return output;
+
+    constexpr char to_char (unsigned x, letter_case q) {
+        return x < 10
+            ? char ('0' + x)
+            : char ((q == letter_case::lower ? 'a' : 'A') + x - 10);
+    }
+
+    template <std::input_iterator iti, std::sentinel_for<iti> sen, typename ito>
+    constexpr void encode (iti it, sen end, ito out, letter_case q = letter_case::lower) {
+        using word_type = unconst<unref<decltype (*it)>>;
+        constexpr size_type word_size = sizeof (word_type);
+
+        while (it != end) {
+            word_type value = *it++;
+
+            for (int i = word_size * 8 - 4; i >= 0; i -= 4) {
+                *out++ = to_char (static_cast<unsigned> ((value >> i) & word_type {0xf}), q);
+            }
+        }
     }
     
+    template <std::ranges::range range> 
+    string inline write (range r, letter_case q = letter_case::lower) {
+        string output ((r.end () - r.begin ()) * sizeof (decltype (*r.begin ())));
+        encode (r.begin (), r.end (), output.begin (), q);
+        return output;
+    }
+
+    writer<byte> &operator << (data::writer<byte> &, const string &);
+    
     // a fixed-size hex string.
-    template <size_t n> struct fixed : string {
+    template <size_type n> struct fixed : string {
         using string::string;
         fixed (const std::string &x) : string {x} {}
         fixed () : string (n) {}
@@ -103,14 +125,13 @@ namespace data::encoding::hex {
     fixed<2> write (uint16, letter_case = letter_case::upper);
     fixed<1> write (byte, letter_case = letter_case::upper);
     
-    template <endian::order o, size_t x>
+    template <endian::order o, size_type x>
     fixed<x> write (endian::integral<false, o, x>, letter_case = letter_case::upper);
     
-    template <endian::order o, size_t x>
+    template <endian::order o, size_type x>
     fixed<x> write (endian::integral<false, o, x> n, letter_case q) {
         fixed<x> output;
-        if (q == letter_case::upper) boost::algorithm::hex (n.begin (), n.end (), output.begin ());
-        else boost::algorithm::hex_lower (n.begin (), n.end (), output.begin ());
+        encode (n.begin (), n.end (), output.begin (), q);
         return output;
     }
 
@@ -125,12 +146,10 @@ namespace data::encoding::hex {
         throw invalid {} << "; bad character " << c << " (" << (int64 (c)) << ")";
     }
 
-    // first is the end iterator, then its corresponding input iterator and finally the output iterator.
-    template <typename sen, std::input_iterator iti, typename ito>
-    requires std::sentinel_for<sen, iti>
-    constexpr void decode (sen end, iti it, ito out) {
+    template <std::input_iterator iti, std::sentinel_for<iti> sen, typename ito>
+    constexpr void decode (iti it, sen end, ito out) {
         using word_type = unconst<unref<decltype (*out)>>;
-        constexpr const size_t word_size = sizeof (word_type);
+        constexpr const size_type word_size = sizeof (word_type);
         while (it != end) {
             *out = 0;
 
@@ -147,10 +166,10 @@ namespace data::encoding::hex {
         }
     }
 
-    template <size_t n> fixed<n>::operator byte_array<n> () const {
+    template <size_type n> fixed<n>::operator byte_array<n> () const {
         if (!this->valid ()) throw invalid {} << ": " << *this;
         byte_array<n> T;
-        encoding::hex::decode (this->end (), this->begin (), T.data ());
+        encoding::hex::decode (this->begin (), this->end (), T.data ());
         return T;
     }
     
@@ -161,11 +180,9 @@ namespace data {
     using hex_case = encoding::hex::letter_case;
     using hex_string = encoding::hex::string;
 
-    template <std::integral word, size_t size>
+    template <std::integral word, size_type size>
     std::ostream inline &operator << (std::ostream &o, const bytes_array<word, size> &s) {
         return o << "\"" << encoding::hex::write (slice<const word> (s)) << "\"";
     }
     
 }
-
-#endif

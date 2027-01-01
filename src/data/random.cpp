@@ -3,8 +3,6 @@
 #include <data/tools/lazy_writer.hpp>
 #include <data/string.hpp>
 
-#include <chrono>
-
 namespace data::random {
 
     uint32 select_index_by_weight (cross<double> weights, source &r) {
@@ -24,7 +22,7 @@ namespace data::random {
         return weights.size () - 1;
     }
 
-    void user_entropy::read (byte *bb, size_t expected_size) {
+    void user_entropy::read (byte *bb, size_type expected_size) {
 
         // if the amount of bytes we need is less than what we have, provide it.
         if (Input.size () - Position >= expected_size) {
@@ -36,8 +34,8 @@ namespace data::random {
         // povide the bytes we already have.
         std::copy (Input.data () + Position, Input.data () + Input.size (), bb);
 
-        size_t required_size = expected_size - (Input.size () - Position);
-        size_t size_so_far = 0;
+        size_type required_size = expected_size - (Input.size () - Position);
+        size_type size_so_far = 0;
 
         // ask the user for bytes.
         Cout << UserMessageAsk << std::endl;

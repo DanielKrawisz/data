@@ -2,21 +2,19 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_HALVES
-#define DATA_HALVES
+#pragma once
 
 #include <type_traits>
 #include <concepts>
-#include <data/encoding/endian.hpp>
 
 namespace data::encoding {
-    template <std::size_t S> struct int_by_size;
+    template <size_type S> struct int_by_size;
     template <> struct int_by_size<1> { using type = std::int8_t; };
     template <> struct int_by_size<2> { using type = std::int16_t; };
     template <> struct int_by_size<4> { using type = std::int32_t; };
     template <> struct int_by_size<8> { using type = std::int64_t; };
 
-    template <std::size_t S> struct uint_by_size;
+    template <size_type S> struct uint_by_size;
     template <> struct uint_by_size<1> { using type = std::uint8_t; };
     template <> struct uint_by_size<2> { using type = std::uint16_t; };
     template <> struct uint_by_size<4> { using type = std::uint32_t; };
@@ -152,5 +150,3 @@ namespace data {
     };
     
 }
-
-#endif

@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_ENCODING_DIGITS
-#define DATA_ENCODING_DIGITS
+#pragma once
 
 #include <data/stack.hpp>
 #include <data/math/number/division.hpp>
@@ -12,7 +11,7 @@ namespace data::encoding {
     
     template <MultiplicativeNumber N>
     std::string write_base (const N &n, std::string digits) {
-        N base {digits.size ()};
+        N base (digits.size ());
         if (base < 2) return "";
         
         stack<char> dig {};
@@ -38,8 +37,8 @@ namespace data::encoding {
     template <MultiplicativeNumber N, typename f>
     constexpr N read_base (string_view s, uint32 base, f inverse_digits) {
 
-        N n {0};
-        N pow {1};
+        N n (0);
+        N pow (1);
 
         for (auto x = s.rbegin (); x != s.rend (); ++x) {
             n += pow * inverse_digits (*x);
@@ -49,6 +48,3 @@ namespace data::encoding {
         return n;
     }
 }
-
-#endif
-

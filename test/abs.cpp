@@ -2,47 +2,48 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#include "data/math.hpp"
-#include "gtest/gtest.h"
-#include <data/version.hpp>
+#include <data/math.hpp>
+
+#include <gtest/gtest.h>
+
 namespace data {
     
     TEST (Abs, Decrement) {
 
-        int_big<9> ib9 {0};
-        int_big<10> ib10 {0};
-        int_big<11> ib11 {0};
-        int_big<20> ib20 {0};
-        int_little<9> il9 {0};
-        int_little<10> il10 {0};
-        int_little<11> il11 {0};
-        int_little<20> il20 {0};
+        int_big<9> ib9 (0);
+        int_big<10> ib10 (0);
+        int_big<11> ib11 (0);
+        int_big<20> ib20 (0);
+        int_little<9> il9 (0);
+        int_little<10> il10 (0);
+        int_little<11> il11 (0);
+        int_little<20> il20 (0);
         
-        EXPECT_EQ ( --ib9,  int_big<9> {"0xffffffffffffffffff"});
-        EXPECT_EQ (--ib10, int_big<10> {"0xffffffffffffffffffff"});
-        EXPECT_EQ (--ib11, int_big<11> {"0xffffffffffffffffffffff"});
-        EXPECT_EQ (--ib20, int_big<20> {"0xffffffffffffffffffffffffffffffffffffffff"});
-        EXPECT_EQ ( --il9,  int_little<9> {"0xffffffffffffffffff"});
-        EXPECT_EQ (--il10, int_little<10> {"0xffffffffffffffffffff"});
-        EXPECT_EQ (--il11, int_little<11> {"0xffffffffffffffffffffff"});
-        EXPECT_EQ (--il20, int_little<20> {"0xffffffffffffffffffffffffffffffffffffffff"});
+        EXPECT_EQ ( --ib9,  int_big<9> ("0xffffffffffffffffff"));
+        EXPECT_EQ (--ib10, int_big<10> ("0xffffffffffffffffffff"));
+        EXPECT_EQ (--ib11, int_big<11> ("0xffffffffffffffffffffff"));
+        EXPECT_EQ (--ib20, int_big<20> ("0xffffffffffffffffffffffffffffffffffffffff"));
+        EXPECT_EQ ( --il9,  int_little<9> ("0xffffffffffffffffff"));
+        EXPECT_EQ (--il10, int_little<10> ("0xffffffffffffffffffff"));
+        EXPECT_EQ (--il11, int_little<11> ("0xffffffffffffffffffffff"));
+        EXPECT_EQ (--il20, int_little<20> ("0xffffffffffffffffffffffffffffffffffffffff"));
         
-        EXPECT_LT (int_big<9> {"0x800000000000000000"},
-                   int_big<9> {"0x7fffffffffffffffff"});
-        EXPECT_LT (int_big<10> {"0x80000000000000000000"},
-                   int_big<10> {"0x7fffffffffffffffffff"});
-        EXPECT_LT (int_big<11> {"0x8000000000000000000000"},
-                   int_big<11> {"0x7fffffffffffffffffffff"});
-        EXPECT_LT (int_big<20> {"0x8000000000000000000000000000000000000000"},
-                   int_big<20> {"0x7fffffffffffffffffffffffffffffffffffffff"});
-        EXPECT_LT (int_little<9> {"0x800000000000000000"},
-                   int_little<9> {"0x7fffffffffffffffff"});
-        EXPECT_LT (int_little<10> {"0x80000000000000000000"},
-                   int_little<10> {"0x7fffffffffffffffffff"});
-        EXPECT_LT (int_little<11> {"0x8000000000000000000000"},
-                   int_little<11> {"0x7fffffffffffffffffffff"});
-        EXPECT_LT (int_little<20> {"0x8000000000000000000000000000000000000000"},
-                   int_little<20> {"0x7fffffffffffffffffffffffffffffffffffffff"});
+        EXPECT_LT (int_big<9> ("0x800000000000000000"),
+                   int_big<9> ("0x7fffffffffffffffff"));
+        EXPECT_LT (int_big<10> ("0x80000000000000000000"),
+                   int_big<10> ("0x7fffffffffffffffffff"));
+        EXPECT_LT (int_big<11> ("0x8000000000000000000000"),
+                   int_big<11> ("0x7fffffffffffffffffffff"));
+        EXPECT_LT (int_big<20> ("0x8000000000000000000000000000000000000000"),
+                   int_big<20> ("0x7fffffffffffffffffffffffffffffffffffffff"));
+        EXPECT_LT (int_little<9> ("0x800000000000000000"),
+                   int_little<9> ("0x7fffffffffffffffff"));
+        EXPECT_LT (int_little<10> ("0x80000000000000000000"),
+                   int_little<10> ("0x7fffffffffffffffffff"));
+        EXPECT_LT (int_little<11> ("0x8000000000000000000000"),
+                   int_little<11> ("0x7fffffffffffffffffffff"));
+        EXPECT_LT (int_little<20> ("0x8000000000000000000000000000000000000000"),
+                   int_little<20> ("0x7fffffffffffffffffffffffffffffffffffffff"));
         
     }
     
@@ -50,9 +51,9 @@ namespace data {
     
     template <typename X> struct test_case_negative<X> {
         test_case_negative (int64 g, int64 e) {
-            auto given = X {g};
+            auto given = X (g);
             auto minus = -given;
-            auto expected = X {e};
+            auto expected = X (e);
         }
     };
     
@@ -82,8 +83,8 @@ namespace data {
     
     template <typename Z, typename N> struct test_case_abs<Z, N> {
         test_case_abs (int64 g, uint64 e) {
-            auto given = Z {g};
-            auto expected = N {e};
+            auto given = Z (g);
+            auto expected = N (e);
             auto absolute = abs (given);
             EXPECT_EQ (absolute, expected) << "expected abs (" << given << ") -> " << absolute << " to equal " << expected;
         }
@@ -125,5 +126,7 @@ namespace data {
         test_case (-70768521109235, 70768521109235u);
         
     }
+
+    // quadrance, inner
 }
 

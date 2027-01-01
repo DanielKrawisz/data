@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_MATH_NONNEGATIVE
-#define DATA_MATH_NONNEGATIVE
+#pragma once
 
 #include <data/valid.hpp>
 #include <data/ordered.hpp>
@@ -35,9 +34,9 @@ namespace data::math {
     template <Ordered R> struct nonnegative {
         R Value;
         
-        constexpr explicit nonnegative (const R &n) : Value {n} {}
-        constexpr explicit nonnegative (R &&n) : Value {n} {}
-        constexpr nonnegative () : Value {-1} {}
+        constexpr explicit nonnegative (const R &n) : Value (n) {}
+        constexpr explicit nonnegative (R &&n) : Value (n) {}
+        constexpr nonnegative () : Value (-1) {}
         
         constexpr bool valid () {
             return data::valid (Value) && Value >= R (0);
@@ -64,9 +63,9 @@ namespace data::math {
     template <typename R> struct nonzero {
         R Value;
         
-        constexpr explicit nonzero (const R &n) : Value {n} {}
-        constexpr explicit nonzero (R &&n) : Value {n} {}
-        constexpr nonzero () : Value {0} {}
+        constexpr explicit nonzero (const R &n) : Value (n) {}
+        constexpr explicit nonzero (R &&n) : Value (n) {}
+        constexpr nonzero () : Value (0) {}
         
         constexpr bool valid () const {
             return data::valid (Value) && Value != R (0);
@@ -164,5 +163,3 @@ namespace data::math {
     }
 
 }
-
-#endif

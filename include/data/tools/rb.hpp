@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_TOOLS_RB
-#define DATA_TOOLS_RB
+#pragma once
 
 #include <data/tools/ordered_list.hpp>
 #include <data/stack.hpp>
@@ -37,7 +36,7 @@ namespace data::RB {
     template <Ordered V> struct colored {
         color Color;
         V Value;
-        colored (color c, const V &v) : Color {c}, Value {v} {}
+        colored (color c, const V &v) : Color (c), Value (v) {}
 
         // automatic conversions
         template <typename X> requires ImplicitlyConvertible<V, X>
@@ -91,7 +90,7 @@ namespace data::RB {
     template <typename V, typename T> std::ostream &operator << (std::ostream &, const tree<V, T> &t);
 
     template <typename V, typename T> bool empty (const tree<V, T> &t);
-    template <typename V, typename T> size_t size (const tree<V, T> &t);
+    template <typename V, typename T> size_type size (const tree<V, T> &t);
     template <typename V, typename T> tree<V, T> insert (const tree<V, T> &, inserted<V>);
 
     template <typename V, typename T, typename E> tree<V, T> remove (const tree<V, T> &, const E &);
@@ -221,7 +220,7 @@ namespace data::RB {
         return t.empty ();
     }
 
-    template <typename V, typename T> size_t inline size (const tree<V, T> &t) {
+    template <typename V, typename T> size_type inline size (const tree<V, T> &t) {
         return t.size ();
     }
 
@@ -494,5 +493,3 @@ namespace data::RB {
     }
 
 }
-
-#endif

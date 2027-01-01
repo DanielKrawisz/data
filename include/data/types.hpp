@@ -2,19 +2,22 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_TYPES
-#define DATA_TYPES
+#pragma once
+
+// types.hpp contains conditions and basic type aliases from
+// the standard library that are used throughout the project.
 
 #include <vector>
 #include <array>
 #include <string>
 #include <memory>
-#include <stdint.h>
+#include <cstdint>
 #include <algorithm>
 #include <random>
 #include <functional>
 #include <expected>
 
+// ensure that we have signed and unsigned types for 8, 16, 32, and 64 bits.
 #ifndef UINT8_MAX
 static_assert (false, "Must support bytes");
 #endif
@@ -44,6 +47,8 @@ static_assert (false, "Must support int64");
 namespace data {
 
     using byte = std::uint8_t;
+
+    using uint8 = std::uint8_t;
     using uint16 = std::uint16_t;
     using uint32 = std::uint32_t;
     using uint64 = std::uint64_t;
@@ -69,6 +74,6 @@ namespace data {
     template <typename X> using unref = std::remove_reference_t<X>;
     template <typename X> using unconst = std::remove_const_t<X>;
 
-}
+    using size_type = std::size_t;
 
-#endif
+}

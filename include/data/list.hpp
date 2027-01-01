@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_LIST
-#define DATA_LIST
+#pragma once
 
 /*
  *    ---------------------------------------------------------------------------
@@ -78,7 +77,7 @@
  *
  *    Inspection:
  *        empty (z)              -> bool
- *        size (z)               -> std::size_t
+ *        size (z)               -> data::size_type
  *        first (z)              -> X const&        (return head value;
  *                                                   throws data::empty_sequence
  *                                                   if list is empty.)
@@ -227,5 +226,3 @@ namespace data {
     }
 
 }
-
-#endif

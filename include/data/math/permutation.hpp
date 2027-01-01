@@ -2,8 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_MATH_PERMUTATION
-#define DATA_MATH_PERMUTATION
+#pragma once
 
 #include <list>
 #include <data/cycle.hpp>
@@ -263,7 +262,7 @@ namespace data::math {
     template <Ordered elem>
     math::sign permutation<elem>::sign (const cycle &c) {
         if (!c.valid ()) return math::zero;
-        size_t nx = normalize (c).size ();
+        size_type nx = normalize (c).size ();
         return nx == 0 ? math::positive : nx % 2 == 0 ? math::negative : math::positive; 
     }
     
@@ -294,6 +293,4 @@ namespace data::math::def {
     }
 
 }
-
-#endif
 

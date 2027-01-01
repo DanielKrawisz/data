@@ -2,13 +2,12 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#ifndef DATA_STREAM
-#define DATA_STREAM
+#pragma once
 
 #include <exception>
+#include <iostream>
 #include <data/concepts.hpp>
 #include <data/slice.hpp>
-#include <data/stack.hpp>
 
 namespace data {
     struct end_of_stream : exception {
@@ -17,7 +16,7 @@ namespace data {
 
     template <std::integral word>
     struct writer {
-        virtual void write (const word *, size_t size) = 0;
+        virtual void write (const word *, size_type size) = 0;
         virtual ~writer () noexcept (false) {}
     };
 
@@ -33,15 +32,15 @@ namespace data {
     template <std::integral word>
     writer<word> &operator << (writer<word> &w, const std::string &x);
 
-    template <typename X>
-    concept Serializable = requires (writer<byte> &w, const X &x) {
-        { w << x } -> Same<writer<byte> &>;
+    template <typename X, typename word = byte>
+    concept Serializable = Word<word> && requires (writer<word> &w, const X &x) {
+        { w << x } -> Same<writer<word> &>;
     };
 
     template <std::integral word>
     struct reader {
-        virtual void read (word *, size_t size) = 0;
-        virtual void skip (size_t size) = 0;
+        virtual void read (word *, size_type size) = 0;
+        virtual void skip (size_type size) = 0;
         virtual ~reader () noexcept (false) {}
     };
     
@@ -95,13 +94,14 @@ namespace data {
         }
     }
 
-    template <typename result, Builder<result, byte> builder,
+    template <typename result, Builder<result, unref<decltype (std::declval<result> ()[0])>> builder,
         typename ...X>
     result build (X &&...x) {
         result r; {
             builder b {r};
             write_to_writer (b, std::forward<X> (x)...);
         }
+
         return r;
     }
 
@@ -115,8 +115,8 @@ namespace data {
 
         iterator_writer (it b, it e) : Begin {b}, End {e} {}
 
-        void write (const word *b, size_t size) final override {
-            for (int i = 0; i < size; i++) {
+        void write (const word *b, size_type size) final override {
+            for (size_type i = 0; i < size; i++) {
                 if (Begin == End) throw end_of_stream {};
                 *Begin = b[i];
                 ++Begin;
@@ -140,7 +140,7 @@ namespace data {
             return Begin == End;
         }
 
-        void read (word *b, size_t size) final override {
+        void read (word *b, size_type size) final override {
             for (int i = 0; i < size; i++) {
                 if (empty ()) throw end_of_stream {};
                 b[i] = *Begin;
@@ -148,7 +148,7 @@ namespace data {
             }
         }
 
-        void skip (size_t size) final override {
+        void skip (size_type size) final override {
             if (Begin + size > End) throw end_of_stream {};
             Begin += size;
         }
@@ -225,6 +225,4 @@ namespace data {
     }
     
 }
-
-#endif
 

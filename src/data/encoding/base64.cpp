@@ -2,27 +2,26 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-#include <iterator>
-#include <vector>
-#include <string>
-
 #include <data/encoding/base64.hpp>
 #include <data/string.hpp>
 
 namespace data::encoding::base64 {
     
-    size_t size (string_view source) {
-        size_t source_size = source.size ();
+    size_type size (string_view source) {
+        size_type source_size = source.size ();
+
         if (source_size < 4) return 0;
+
         if (source[source_size - 1] == '=') {
             if (source[source_size - 2] == '=') return ((source_size - 4) / 4) * 3 + 1;
             else return ((source_size - 4) / 4) * 3 + 2;
         }
+
         return (source_size / 4) * 3;
     }
     
     uint32 padding (string_view source) {
-        size_t source_size = source.size ();
+        size_type source_size = source.size ();
 
         if (source_size < 4) return 0;
 
@@ -45,7 +44,7 @@ namespace data::encoding::base64 {
 
         uint32_t value = 0;
         for (auto cursor = source.begin (); cursor < source.end ();) {
-            for (size_t position = 0; position < 4; position++) {
+            for (size_type position = 0; position < 4; position++) {
                 value <<= 6;
                 if (*cursor >= 0x41 && *cursor <= 0x5A)
                     value |= *cursor - 0x41;
@@ -63,10 +62,10 @@ namespace data::encoding::base64 {
                         case 1:
                             b.push_back ((value >> 16) & mask);
                             b.push_back ((value >> 8) & mask);
-                            return b;
+                            return bytes (std::move (b));
                         case 2:
                             b.push_back ((value >> 10) & mask);
-                            return b;
+                            return bytes (std::move (b));
                         default:
                             return {};
                     }
@@ -92,7 +91,7 @@ namespace data::encoding::base64 {
 
         uint32_t value;
         auto cursor = sourceBytes.begin ();
-        for (size_t position = 0; position < size / 3; position++)
+        for (size_type position = 0; position < size / 3; position++)
         {
             // Convert to big endian.
             value = (*cursor++) << 16;
@@ -131,15 +130,15 @@ namespace data::encoding::base64 {
     }
     
     string write (uint64 x) {
-        return write (byte_slice {uint64_big {x}.data (), sizeof (uint64)});
+        return write (byte_slice {uint64_big (x).data (), sizeof (uint64)});
     }
     
     string write (uint32 x) {
-        return write (byte_slice {uint32_big {x}.data (), sizeof (uint32)});
+        return write (byte_slice {uint32_big (x).data (), sizeof (uint32)});
     }
     
     string write (uint16 x) {
-        return write (byte_slice {uint16_big {x}.data (), sizeof (uint16)});
+        return write (byte_slice {uint16_big (x).data (), sizeof (uint16)});
     }
     
     string write (byte x) {

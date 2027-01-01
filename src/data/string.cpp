@@ -22,9 +22,9 @@ namespace data {
     }
 
     string::operator bytes () const {
-        bytes b (this->size ());
+        std::vector<byte> b (this->size ());
         std::copy (begin (), end (), b.data ());
-        return b;
+        return bytes (std::move (b));
     }
 
     template <typename X>
@@ -46,27 +46,27 @@ namespace data {
     }
 
     string substring (const std::string &x, int64 begin, int64 end) {
-        size_t size = x.size ();
-        size_t positive_begin;
-        size_t positive_end;
+        size_type size = x.size ();
+        size_type positive_begin;
+        size_type positive_end;
 
         if (begin < 0) {
             int back_begin = static_cast<int> (size) + begin;
             if (back_begin < 0) throw out_of_range
                 {write_error_string ("reading ", begin, " from the end of a string of size ", size)};
-            else positive_begin = static_cast<size_t> (back_begin);
+            else positive_begin = static_cast<size_type> (back_begin);
         } else if (begin > size) throw out_of_range
             {write_error_string ("reading ", begin, " from a string of size ", size)};
-        else positive_begin = static_cast<size_t> (begin);
+        else positive_begin = static_cast<size_type> (begin);
 
         if (end < 0) {
             int back_end = static_cast<int> (size) + end;
             if (back_end < 0) throw out_of_range
                 {write_error_string ("reading ", end, " from the end of a string of size ", size)};
-            else positive_end = static_cast<size_t> (back_end);
+            else positive_end = static_cast<size_type> (back_end);
         } else if (end > size) throw out_of_range
             {write_error_string ("reading ", end, " from a string of size ", size)};
-        else positive_end = static_cast<size_t> (end);
+        else positive_end = static_cast<size_type> (end);
 
         if (positive_begin > positive_end) throw out_of_range
             {write_error_string ("attempt to read a string backwards from ", begin, " to ", end)};
@@ -77,8 +77,8 @@ namespace data {
     stack<string_view> split (string_view s, string_view delimiter) {
         stack<string_view> pieces;
 
-        size_t begin_pos = 0;
-        size_t end_pos;
+        size_type begin_pos = 0;
+        size_type end_pos;
         while ((end_pos = s.find (delimiter, begin_pos)) != string::npos) {
             pieces = pieces >> string_view {s.data () + begin_pos, end_pos - begin_pos};
             begin_pos = end_pos + delimiter.length ();
